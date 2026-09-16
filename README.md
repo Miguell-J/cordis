@@ -1,6 +1,6 @@
 # Codex Orchestrator
 
-A reusable, auditable multi-agent orchestration architecture for **Codex**, designed to scale from large software-engineering work to scientific research and experimentation.
+A reusable, auditable multi-agent orchestration architecture for **Codex**, designed to scale from large software-engineering work to human-led scientific computational experimentation.
 
 > **Status:** `v0.1-foundation` — architecture, contracts, policies, base agents, and orchestration skill are being established. The project is intentionally layered so it can evolve into an installable Codex plugin without rewriting the core model.
 
@@ -9,8 +9,8 @@ A reusable, auditable multi-agent orchestration architecture for **Codex**, desi
 Using one coding agent for every task works until the task becomes large, ambiguous, risky, or multidisciplinary. At that point, reliability depends less on a single prompt and more on **workflow architecture**:
 
 - who explores the current state;
-- who formalizes requirements;
-- who proposes alternatives;
+- who formalizes requirements or experiment specifications;
+- who proposes computational/engineering alternatives;
 - who turns a decision into a task graph;
 - who executes each task;
 - who integrates concurrent work;
@@ -76,7 +76,7 @@ The main workflow is:
 ```text
 Goal
  → Discovery
- → Requirements / Problem Formalization
+ → Requirements / Experiment Specification
  → Options
  → Human Gate (when required)
  → Plan
@@ -187,9 +187,9 @@ Large runs are usually compositions of these patterns.
 
 ## Human-in-the-loop policy
 
-Human interaction is a **risk gate**, not a mandatory step after every failure.
+Human interaction is a **risk/authority gate**, not a mandatory step after every failure.
 
-Typical reasons to stop for a human:
+Typical reasons to stop for a human in software engineering:
 
 - ambiguous or contradictory requirements;
 - business/product trade-offs;
@@ -198,8 +198,9 @@ Typical reasons to stop for a human:
 - production deployment or irreversible operations;
 - introduction of major infrastructure/dependencies;
 - repeated architectural failure;
-- scientific hypothesis selection or interpretation changes;
 - safety/security decisions that exceed the configured autonomous risk budget.
+
+In scientific mode, the human additionally owns the scientific question, hypothesis, mathematical model, scientifically meaningful assumptions, interpretation, and final conclusions. The orchestrator is a computational laboratory operator, not an autonomous scientific decision-maker.
 
 Small local bugs should normally loop directly back to execution.
 
@@ -288,9 +289,9 @@ Otherwise, the orchestrator should serialize the tasks or isolate them using bra
 
 ---
 
-## Software and science use the same orchestration kernel
+## Software and scientific experimentation use the same orchestration kernel
 
-The control kernel remains generic. Domain profiles change the workers and evidence requirements.
+The control kernel remains generic. Domain profiles change workers, human-ownership boundaries, tool capabilities, and evidence requirements.
 
 ### Software profile
 
@@ -305,20 +306,26 @@ repo exploration
  → audit
 ```
 
-### Scientific profile
+### Scientific experimentation profile
 
 ```text
-problem formalization
- → literature/context
- → mathematical analysis
- → experiment design
- → symbolic/numerical/simulation work
- → reproducibility + numerical/mathematical validation
- → synthesis
- → audit
+human idea / equations / hypothesis
+ → experiment specification
+ → computational experiment design
+ → implementation DAG
+ → symbolic/numerical/simulation execution
+ → parameter sweeps
+ → metrics + benchmarks + figures
+ → computational + reproducibility validation
+ → result package
+ → human scientific interpretation
 ```
 
-MCP is the tool plane for both. A database worker may receive database tooling; a numerical worker may receive Jupyter; a literature agent may receive document/search tools. Tools are granted according to least privilege rather than globally.
+The scientific profile is deliberately **not a tutoring or autonomous-theory profile**. The human does the mathematics and owns the science. The system implements the supplied ideas, executes experiments, generates plots and metrics, benchmarks methods, checks numerical robustness, and packages reproducible evidence.
+
+MCP is the tool plane for both. A database worker may receive database tooling; a numerical worker may receive Jupyter; a simulation worker may receive a specialized runtime. Tools are granted according to least privilege rather than globally. MCP-One/MCP-Stack can serve as the capability routing and infrastructure layer beneath the orchestrator.
+
+See [`docs/SCIENCE_PROFILE.md`](docs/SCIENCE_PROFILE.md) for the full computational-laboratory contract.
 
 ---
 
@@ -375,16 +382,7 @@ codex-orchestrator/
 
 Codex currently supports project-level `AGENTS.md`, project-local skills under `.agents/skills`, repository-scoped configuration under `.codex`, and multi-agent configuration under `[agents]`. The project intentionally uses those primitives rather than inventing a second incompatible configuration system.
 
-Relevant OpenAI documentation:
-
-- Customization overview: https://learn.chatgpt.com/pt-BR/docs/customization/overview
-- `AGENTS.md`: https://learn.chatgpt.com/pt-BR/docs/agent-configuration/agents-md
-- Subagents: https://learn.chatgpt.com/de-DE/docs/agent-configuration/subagents
-- Build skills: https://learn.chatgpt.com/es-419/docs/build-skills
-- Skills and plugins: https://learn.chatgpt.com/es-419/docs/skills-and-plugins
-- Build plugins: https://learn.chatgpt.com/es-419/docs/build-plugins
-
-The documentation URLs may evolve; the repository design therefore keeps Codex-specific adapters thin and the orchestration contracts product-agnostic.
+The repository design keeps provider-specific adapters thin and the orchestration contracts product-agnostic so future Claude/other-provider adapters can reuse the same core.
 
 ---
 
@@ -403,7 +401,7 @@ v0.3  Isolation and recovery
       worktrees + concurrency control + retries + failure routing
 
 v0.4  Domain profiles
-      production-grade software profile + scientific profile
+      production-grade software profile + computational-experiment profile
 
 v0.5  MCP/tool governance
       capability registry + least privilege + tool policies
@@ -417,7 +415,7 @@ v0.7  CI/CD and organizational operation
 v0.8  Portable installer/package
       bootstrap + profile installation + configuration migration
 
-v0.9  Plugin candidate
+v0.9  Codex Plugin Candidate
       plugin manifest + packaged skills + integration testing
 
 v1.0  Stable Codex Orchestrator Plugin
@@ -440,6 +438,7 @@ See [`docs/ROADMAP.md`](docs/ROADMAP.md) for acceptance criteria for every stage
 8. **Recover locally before globally replanning.**
 9. **Everything important is versioned and replayable.**
 10. **The orchestration kernel stays portable; Codex is the first runtime.**
+11. **In science, human owns the theory; the system owns the computational experiment.**
 
 ---
 
