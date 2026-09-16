@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codex-orchestrator.local/schemas/run-state.schema.json",
+  "title": "Run State",
+  "type": "object",
+  "required": ["schema_version", "run_id", "goal", "state", "risk", "current_plan", "task_status", "required_gates", "completed_gates", "retry_counters"],
+  "properties": {
+    "schema_version": {"type": "string", "const": "0.1"},
+    "run_id": {"type": "string", "minLength": 1},
+    "goal": {"type": "string", "minLength": 1},
+    "state": {"enum": ["start", "intake", "discovery", "requirements", "options", "waiting_for_human", "plan", "plan_audit", "execution", "integration", "validation", "failure_triage", "global_audit", "done", "blocked", "failed"]},
+    "risk": {"enum": ["low", "medium", "high", "critical"]},
+    "current_plan": {"type": ["string", "null"]},
+    "task_status": {"type": "object", "additionalProperties": {"enum": ["pending", "ready", "running", "success", "blocked", "failed", "cancelled"]}},
+    "required_gates": {"type": "array", "items": {"type": "string"}},
+    "completed_gates": {"type": "array", "items": {"type": "string"}},
+    "retry_counters": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+    "human_decisions": {"type": "array", "items": {"type": "string"}},
+    "artifacts": {"type": "array", "items": {"type": "string"}},
+    "last_transition_reason": {"type": "string"},
+    "metadata": {"type": "object", "additionalProperties": true}
+  },
+  "additionalProperties": false
+}
