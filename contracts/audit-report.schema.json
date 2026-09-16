@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codex-orchestrator.local/schemas/audit-report.schema.json",
+  "title": "Audit Report",
+  "type": "object",
+  "required": ["schema_version", "run_id", "stage", "disposition", "findings", "evidence_reviewed", "blocking_issues"],
+  "properties": {
+    "schema_version": {"type": "string", "const": "0.1"},
+    "run_id": {"type": "string"},
+    "stage": {"enum": ["plan", "final", "ad-hoc"]},
+    "disposition": {"enum": ["approve", "reject", "needs-human"]},
+    "findings": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "evidence_reviewed": {"type": "array", "items": {"type": "string"}},
+    "blocking_issues": {"type": "array", "items": {"type": "string"}},
+    "residual_risks": {"type": "array", "items": {"type": "string"}},
+    "metadata": {"type": "object", "additionalProperties": true}
+  },
+  "additionalProperties": false
+}
