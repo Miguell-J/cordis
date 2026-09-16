@@ -1,6 +1,6 @@
 # Roadmap
 
-This roadmap evolves Codex Orchestrator from a documented multi-agent architecture into a reusable, observable, installable Codex plugin.
+This roadmap evolves Codex Orchestrator from a documented multi-agent architecture into a reusable, observable, installable orchestration product. Codex is the first runtime; the stable core remains provider-agnostic so future adapters such as Claude can reuse it.
 
 Each milestone has a concrete **Definition of Done**. Do not advance versions based only on feature count.
 
@@ -18,7 +18,7 @@ Establish a coherent architecture, vocabulary, contracts, policies, and base age
 - orchestration core skill;
 - task, plan, result, validation, audit, and run-state schemas;
 - human-gate, risk, retry, tool-access, and completion policies;
-- software/science profile documentation;
+- software/scientific-experiment profile documentation;
 - documented plugin migration path.
 
 ### Definition of Done
@@ -30,7 +30,8 @@ A new contributor can answer, using repository docs alone:
 - how failures are routed;
 - when a human is required;
 - what evidence is required for completion;
-- how software and science reuse the same kernel.
+- how software and scientific experimentation reuse the same kernel;
+- where scientific ownership ends and computational automation begins.
 
 No production-grade runtime enforcement is required yet.
 
@@ -52,7 +53,7 @@ Move orchestration semantics from convention toward machine-enforced execution.
 - CLI/bootstrap command for initializing a run.
 
 ### Suggested runtime components
-A small implementation may use Python or TypeScript, but the orchestration model must remain language-neutral.
+A small implementation may use Python or TypeScript, but the orchestration model must remain language-neutral and provider-neutral.
 
 ### Definition of Done
 Given a plan JSON document, the runtime can:
@@ -68,7 +69,7 @@ Given a plan JSON document, the runtime can:
 ## v0.3 — Isolation, Parallelism, and Recovery
 
 ### Goal
-Make concurrent multi-agent engineering safe enough for real repository work.
+Make concurrent multi-agent work safe enough for real repository and experiment work.
 
 ### Deliverables
 - write-scope conflict detection;
@@ -101,32 +102,51 @@ Add production-ready conventions for:
 - CI evidence;
 - PR integration.
 
-### Scientific profile
-Add conventions for:
+### Scientific computational-experiment profile
 
-- problem formalization;
-- mathematical derivations;
-- literature provenance;
-- symbolic computation;
-- numerical experiments;
-- simulations;
-- seeds/environments;
-- reproducibility and result validation.
+The human researcher owns the scientific question, hypothesis, mathematics, model, interpretation, and final conclusions. The orchestrator acts as a computational laboratory operator.
+
+Add production-ready conventions for:
+
+- extracting an experiment specification from human-supplied equations/assumptions;
+- computational experiment planning;
+- numerical-method selection within approved scientific meaning;
+- symbolic preprocessing when needed for implementation;
+- numerical experiments and simulations;
+- parameter sweeps;
+- data collection;
+- metrics;
+- figures;
+- benchmark protocols;
+- convergence and sensitivity analysis;
+- seeds/environments/hardware metadata;
+- implementation-fidelity validation;
+- numerical validation;
+- reproducibility;
+- result artifact packaging.
+
+Explicitly exclude autonomous ownership of:
+
+- scientific hypothesis selection;
+- mathematical-model replacement;
+- physical/mathematical interpretation;
+- final scientific conclusions.
 
 ### Definition of Done
-One non-trivial software project and one scientific experiment complete through the same orchestration kernel with domain-specific profiles only.
+One non-trivial software project and one non-trivial human-specified computational experiment complete through the same orchestration kernel with domain-specific profiles only. The scientific run must produce reproducible code, raw/summary results, figures, metrics, benchmarks, and validation evidence without the orchestrator taking ownership of the scientific hypothesis or interpretation.
 
 ---
 
 ## v0.5 — MCP and Capability Governance
 
 ### Goal
-Turn MCP/tool access into an explicit governed capability system.
+Turn MCP/tool access into an explicit governed capability system, with MCP-One/MCP-Stack able to serve as a capability routing/infrastructure layer.
 
 ### Deliverables
 - capability registry;
 - per-agent tool allowlists;
 - MCP server profiles;
+- abstract capability requests decoupled from concrete MCP providers where practical;
 - network-access policy;
 - credential boundary rules;
 - dangerous action classification;
@@ -134,7 +154,7 @@ Turn MCP/tool access into an explicit governed capability system.
 - tool-call evidence capture.
 
 ### Definition of Done
-A run can demonstrate that agents receive only their declared capabilities and that unauthorized tool use is blocked or escalated.
+A run can demonstrate that agents receive only their declared capabilities, that unauthorized tool use is blocked or escalated, and that at least one abstract capability can be resolved to a concrete MCP provider without changing the task contract.
 
 ---
 
@@ -158,6 +178,15 @@ Track at least:
 - audit rejection rate;
 - concurrency utilization;
 - retry counts.
+
+For scientific runs, additionally track where applicable:
+
+- experiment execution time;
+- reproducibility pass rate;
+- failed-run rate;
+- numerical-validation pass rate;
+- artifact completeness;
+- benchmark variance.
 
 ### Deliverables
 - structured traces;
@@ -236,10 +265,10 @@ The plugin can be installed into a clean supported Codex environment and pass th
 
 ---
 
-## v1.0 — Stable Plugin
+## v1.0 — Stable Codex Plugin
 
 ### Goal
-A stable, documented, tested orchestration product suitable for personal research and professional software engineering.
+A stable, documented, tested orchestration product suitable for professional software engineering and human-led computational research.
 
 ### Requirements
 - stable contract schema versioning;
@@ -248,8 +277,8 @@ A stable, documented, tested orchestration product suitable for personal researc
 - documented threat model;
 - complete test/eval suite;
 - production software profile;
-- scientific profile;
-- MCP least-privilege policy;
+- computational-experiment profile;
+- MCP least-privilege/capability policy;
 - observability;
 - recovery/resume;
 - installation/update/rollback;
@@ -265,6 +294,8 @@ A stable, documented, tested orchestration product suitable for personal researc
 
 Potential future work:
 
+- Claude/Claude Code adapter using the same core contracts;
+- other provider adapters;
 - distributed/remote agent execution;
 - budget-aware model routing;
 - learned task routing based on eval data;
@@ -275,7 +306,6 @@ Potential future work:
 - long-running project memory/state store;
 - multi-repository planning;
 - formal policy verification;
-- UI/dashboard for workflow graphs and interventions;
-- cross-provider agent adapters while keeping the same contracts.
+- UI/dashboard for workflow graphs and interventions.
 
 These are intentionally deferred until the kernel is stable and measurable.
