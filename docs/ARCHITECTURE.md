@@ -7,9 +7,11 @@ Codex Orchestrator is a reusable control architecture for multi-agent work. Its 
 The system is designed for two primary domains:
 
 - large-scale software engineering;
-- scientific research and experimentation.
+- scientific computational experimentation.
 
 The same orchestration kernel serves both. Domain profiles replace specialist roles, evidence requirements, and tool capabilities without changing the global control model.
+
+For scientific use, the architecture deliberately separates **scientific ownership** from **computational execution**: the human researcher owns the hypothesis, mathematics, model, interpretation, and final scientific conclusions; the system owns implementation, execution, metrics, figures, benchmarks, reproducibility, and computational validation.
 
 ---
 
@@ -32,7 +34,7 @@ Contains the domain work stages:
 
 1. intake;
 2. discovery;
-3. requirements/problem formalization;
+3. requirements/problem specification;
 4. option generation;
 5. planning;
 6. plan audit;
@@ -41,6 +43,8 @@ Contains the domain work stages:
 9. validation;
 10. final audit;
 11. completion.
+
+In scientific mode, "problem specification" means extracting a computational experiment from human-supplied scientific content, not autonomously reformulating the research question.
 
 ### 2.3 Tool Plane
 
@@ -287,8 +291,20 @@ Examples:
 - major dependency/infrastructure introduction;
 - budget/cost trade-offs;
 - conflicting business requirements;
-- scientific interpretation or hypothesis choice;
 - repeated failure beyond policy thresholds.
+
+For scientific experimentation, the following remain explicitly human-owned:
+
+- the scientific question;
+- the hypothesis;
+- the mathematical model and governing equations;
+- scientifically meaningful assumptions;
+- the definition of the scientific quantity being investigated;
+- physical or mathematical interpretation;
+- decisions to discard anomalous data for scientific reasons;
+- final scientific conclusions.
+
+The system may autonomously make bounded computational decisions such as implementation language, plotting library, parallelization strategy, ordinary solver tuning, file layout, and benchmark mechanics when those choices do not alter the scientific meaning of the experiment.
 
 The system should avoid unnecessary human interruption for local implementation defects.
 
@@ -330,6 +346,15 @@ human -> planning -> execution -> validation
 
 Use when the system lacks authority or information to resolve the decision.
 
+For scientific runs, distinguish computational failure from scientific ambiguity:
+
+```text
+code bug            -> implementation repair
+numerical pathology -> computational-method redesign
+missing control      -> experiment replan
+scientific ambiguity -> human gate
+```
+
 ---
 
 ## 10. Domain profiles
@@ -347,22 +372,37 @@ The kernel stays the same, but common specialists include:
 - security reviewer;
 - quality reviewer.
 
-### Scientific research
+### Scientific computational experimentation
 
-Replace domain specialists with roles such as:
+The human provides the scientific idea and mathematical specification. The system operationalizes and tests it computationally.
 
-- problem formalizer;
-- literature/context researcher;
-- mathematical reviewer;
-- experiment designer;
+Common dynamic specialists include:
+
+- experiment planner;
+- numerical-methods planner;
 - symbolic worker;
 - numerical worker;
 - simulation worker;
+- data worker;
+- benchmark worker;
+- figure worker;
 - notebook worker;
 - reproducibility reviewer;
-- statistical or numerical validator.
+- numerical validator;
+- implementation-fidelity reviewer.
 
-Science requires stronger provenance and reproducibility metadata than ordinary software work.
+The profile emphasizes:
+
+- faithful transcription of the supplied model;
+- reproducible execution;
+- parameter sweeps;
+- metrics and benchmarks;
+- convergence and robustness checks;
+- provenance;
+- traceable figures and result data;
+- implementation validation rather than autonomous scientific interpretation.
+
+Science requires stronger provenance and reproducibility metadata than ordinary software work, but scientific judgment remains with the researcher.
 
 ---
 
@@ -387,6 +427,7 @@ Adapters:
 - GitHub integration;
 - Jupyter/scientific runtime;
 - CI/CD systems;
-- future plugin packaging.
+- future plugin packaging;
+- future Claude/other-provider adapters.
 
 This separation is what allows the project to evolve without turning its initial Codex implementation into the architecture itself.
