@@ -1,0 +1,281 @@
+# Roadmap
+
+This roadmap evolves Codex Orchestrator from a documented multi-agent architecture into a reusable, observable, installable Codex plugin.
+
+Each milestone has a concrete **Definition of Done**. Do not advance versions based only on feature count.
+
+---
+
+## v0.1 — Foundation
+
+### Goal
+Establish a coherent architecture, vocabulary, contracts, policies, and base agent team.
+
+### Deliverables
+- architecture documentation;
+- control/work/tool/evidence plane model;
+- base agent definitions;
+- orchestration core skill;
+- task, plan, result, validation, audit, and run-state schemas;
+- human-gate, risk, retry, tool-access, and completion policies;
+- software/science profile documentation;
+- documented plugin migration path.
+
+### Definition of Done
+A new contributor can answer, using repository docs alone:
+
+- what every base agent does;
+- who owns workflow state;
+- when parallel work is legal;
+- how failures are routed;
+- when a human is required;
+- what evidence is required for completion;
+- how software and science reuse the same kernel.
+
+No production-grade runtime enforcement is required yet.
+
+---
+
+## v0.2 — Executable Orchestration Core
+
+### Goal
+Move orchestration semantics from convention toward machine-enforced execution.
+
+### Deliverables
+- executable run-state model;
+- schema validation for all contracts;
+- task-DAG loader and validator;
+- transition validator;
+- run directory/artifact convention;
+- stable run IDs and task IDs;
+- deterministic stage/gate logging;
+- CLI/bootstrap command for initializing a run.
+
+### Suggested runtime components
+A small implementation may use Python or TypeScript, but the orchestration model must remain language-neutral.
+
+### Definition of Done
+Given a plan JSON document, the runtime can:
+
+1. validate it;
+2. identify ready tasks;
+3. reject invalid dependencies/cycles;
+4. record state transitions;
+5. reject completion when mandatory gates are missing.
+
+---
+
+## v0.3 — Isolation, Parallelism, and Recovery
+
+### Goal
+Make concurrent multi-agent engineering safe enough for real repository work.
+
+### Deliverables
+- write-scope conflict detection;
+- task isolation through Git branches/worktrees;
+- integrator workflow;
+- retry budgets;
+- failure fingerprints;
+- failure triage routing;
+- idempotent/resumable task execution where possible;
+- stale-run recovery.
+
+### Definition of Done
+The runtime can execute at least three independent tasks concurrently, isolate writes, integrate results, detect one induced conflict/failure, route it correctly, and resume without restarting the full run.
+
+---
+
+## v0.4 — Production Domain Profiles
+
+### Goal
+Prove that the orchestration kernel is genuinely domain-generic.
+
+### Software profile
+Add production-ready conventions for:
+
+- repository discovery;
+- architecture change planning;
+- implementation;
+- test strategy;
+- security review;
+- CI evidence;
+- PR integration.
+
+### Scientific profile
+Add conventions for:
+
+- problem formalization;
+- mathematical derivations;
+- literature provenance;
+- symbolic computation;
+- numerical experiments;
+- simulations;
+- seeds/environments;
+- reproducibility and result validation.
+
+### Definition of Done
+One non-trivial software project and one scientific experiment complete through the same orchestration kernel with domain-specific profiles only.
+
+---
+
+## v0.5 — MCP and Capability Governance
+
+### Goal
+Turn MCP/tool access into an explicit governed capability system.
+
+### Deliverables
+- capability registry;
+- per-agent tool allowlists;
+- MCP server profiles;
+- network-access policy;
+- credential boundary rules;
+- dangerous action classification;
+- approval requirements for external side effects;
+- tool-call evidence capture.
+
+### Definition of Done
+A run can demonstrate that agents receive only their declared capabilities and that unauthorized tool use is blocked or escalated.
+
+---
+
+## v0.6 — Observability, Evaluation, and Cost Control
+
+### Goal
+Make the orchestrator measurable instead of anecdotal.
+
+### Metrics
+Track at least:
+
+- run success rate;
+- first-pass validation rate;
+- replan rate;
+- local-repair rate;
+- human-intervention rate;
+- task latency;
+- end-to-end latency;
+- model/token/tool cost where available;
+- validation defect escape rate;
+- audit rejection rate;
+- concurrency utilization;
+- retry counts.
+
+### Deliverables
+- structured traces;
+- run replay;
+- event schema;
+- baseline evaluation suite;
+- golden tasks;
+- regression evaluation;
+- cost/latency budgets;
+- dashboard/report output.
+
+### Definition of Done
+A release can be compared to the previous release using repeatable evals instead of subjective impressions.
+
+---
+
+## v0.7 — CI/CD and Organizational Operation
+
+### Goal
+Integrate orchestration into professional engineering workflows.
+
+### Deliverables
+- GitHub issue/PR adapters;
+- PR review and validation gates;
+- CI evidence ingestion;
+- deployment approval policy;
+- organization/project profiles;
+- environment-specific risk policies;
+- audit artifacts attached to change workflows;
+- branch protection recommendations.
+
+### Definition of Done
+A feature can move from issue/specification to reviewed PR using the orchestrator while preserving human approval at configured organizational gates.
+
+---
+
+## v0.8 — Packaging and Installation
+
+### Goal
+Remove manual repository copying and make upgrades controlled.
+
+### Deliverables
+- bootstrap installer;
+- Windows and Unix installation path;
+- global vs project-local install modes;
+- configuration migration mechanism;
+- version command;
+- doctor/diagnostics command;
+- update and rollback path;
+- profile installer;
+- example projects.
+
+### Definition of Done
+A fresh machine can install a tagged release, initialize a repository, run diagnostics, and remove/rollback the installation predictably.
+
+---
+
+## v0.9 — Codex Plugin Candidate
+
+### Goal
+Package the mature orchestration primitives in the native Codex plugin distribution model available at that time.
+
+### Deliverables
+- plugin manifest/metadata required by current Codex plugin APIs;
+- packaged skills;
+- agent/profile installation behavior;
+- MCP dependencies/capabilities declared explicitly;
+- integration tests against supported Codex versions;
+- plugin-specific upgrade and compatibility documentation.
+
+### Important rule
+Do not freeze plugin details early. Codex plugin APIs may evolve. The stable orchestration kernel should remain separate from the runtime adapter.
+
+### Definition of Done
+The plugin can be installed into a clean supported Codex environment and pass the complete acceptance suite without manual file copying.
+
+---
+
+## v1.0 — Stable Plugin
+
+### Goal
+A stable, documented, tested orchestration product suitable for personal research and professional software engineering.
+
+### Requirements
+- stable contract schema versioning;
+- migration policy;
+- backward compatibility policy;
+- documented threat model;
+- complete test/eval suite;
+- production software profile;
+- scientific profile;
+- MCP least-privilege policy;
+- observability;
+- recovery/resume;
+- installation/update/rollback;
+- examples and tutorials;
+- release process.
+
+### Definition of Done
+`v1.0` should be boring to operate. New power should not come at the cost of unpredictable control semantics.
+
+---
+
+# Post-v1 candidates
+
+Potential future work:
+
+- distributed/remote agent execution;
+- budget-aware model routing;
+- learned task routing based on eval data;
+- organization-wide policy server;
+- signed evidence/provenance;
+- reproducible containerized scientific workers;
+- experiment registry;
+- long-running project memory/state store;
+- multi-repository planning;
+- formal policy verification;
+- UI/dashboard for workflow graphs and interventions;
+- cross-provider agent adapters while keeping the same contracts.
+
+These are intentionally deferred until the kernel is stable and measurable.
