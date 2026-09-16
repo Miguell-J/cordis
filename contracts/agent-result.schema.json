@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codex-orchestrator.local/schemas/agent-result.schema.json",
+  "title": "Agent Result",
+  "type": "object",
+  "required": ["schema_version", "run_id", "task_id", "agent_role", "status", "summary", "evidence", "artifacts", "assumptions", "unresolved", "recommended_next_action"],
+  "properties": {
+    "schema_version": {"type": "string", "const": "0.1"},
+    "run_id": {"type": "string"},
+    "task_id": {"type": "string"},
+    "agent_role": {"type": "string"},
+    "status": {"enum": ["success", "blocked", "failed", "needs-human"]},
+    "summary": {"type": "string"},
+    "evidence": {"type": "array", "items": {"type": "string"}},
+    "artifacts": {"type": "array", "items": {"type": "string"}},
+    "changed_resources": {"type": "array", "items": {"type": "string"}},
+    "assumptions": {"type": "array", "items": {"type": "string"}},
+    "unresolved": {"type": "array", "items": {"type": "string"}},
+    "recommended_next_action": {"type": "string"},
+    "metadata": {"type": "object", "additionalProperties": true}
+  },
+  "additionalProperties": false
+}
