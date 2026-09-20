@@ -1,24 +1,446 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://codex-orchestrator.local/schemas/run-state.schema.json",
-  "title": "Run State",
+  "title": "Executable Run State v0.2",
   "type": "object",
-  "required": ["schema_version", "run_id", "goal", "state", "risk", "current_plan", "task_status", "required_gates", "completed_gates", "retry_counters"],
   "properties": {
-    "schema_version": {"type": "string", "const": "0.1"},
-    "run_id": {"type": "string", "minLength": 1},
-    "goal": {"type": "string", "minLength": 1},
-    "state": {"enum": ["start", "intake", "discovery", "requirements", "options", "waiting_for_human", "plan", "plan_audit", "execution", "integration", "validation", "failure_triage", "global_audit", "done", "blocked", "failed"]},
-    "risk": {"enum": ["low", "medium", "high", "critical"]},
-    "current_plan": {"type": ["string", "null"]},
-    "task_status": {"type": "object", "additionalProperties": {"enum": ["pending", "ready", "running", "success", "blocked", "failed", "cancelled"]}},
-    "required_gates": {"type": "array", "items": {"type": "string"}},
-    "completed_gates": {"type": "array", "items": {"type": "string"}},
-    "retry_counters": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
-    "human_decisions": {"type": "array", "items": {"type": "string"}},
-    "artifacts": {"type": "array", "items": {"type": "string"}},
-    "last_transition_reason": {"type": "string"},
-    "metadata": {"type": "object", "additionalProperties": true}
+    "schema_version": {
+      "const": "0.2"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$"
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 1
+    },
+    "profile": {
+      "enum": [
+        "software",
+        "science"
+      ]
+    },
+    "state": {
+      "enum": [
+        "start",
+        "intake",
+        "discovery",
+        "requirements",
+        "options",
+        "waiting_for_human",
+        "plan",
+        "plan_audit",
+        "execution",
+        "integration",
+        "validation",
+        "failure_triage",
+        "global_audit",
+        "done",
+        "blocked",
+        "failed"
+      ]
+    },
+    "status": {
+      "enum": [
+        "active",
+        "waiting",
+        "blocked",
+        "completed",
+        "failed"
+      ]
+    },
+    "risk": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "orchestrator_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.@-]{0,127}$"
+    },
+    "current_plan": {
+      "const": "plan.json"
+    },
+    "plan": {
+      "$ref": "plan.schema.json"
+    },
+    "plan_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "plan_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "work_revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "task_status": {
+      "type": "object",
+      "additionalProperties": {
+        "enum": [
+          "pending",
+          "ready",
+          "running",
+          "success",
+          "blocked",
+          "failed",
+          "cancelled"
+        ]
+      }
+    },
+    "task_actors": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/actor"
+      }
+    },
+    "task_results": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required_gates": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "extra_human_gates": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "completed_gates": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "gates": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/receipt"
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/evidence"
+      }
+    },
+    "history": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/event"
+      }
+    },
+    "blocking_reports": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "contributors": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "resume_state": {
+      "anyOf": [
+        {
+          "enum": [
+            "start",
+            "intake",
+            "discovery",
+            "requirements",
+            "options",
+            "waiting_for_human",
+            "plan",
+            "plan_audit",
+            "execution",
+            "integration",
+            "validation",
+            "failure_triage",
+            "global_audit",
+            "done",
+            "blocked",
+            "failed"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "resume_gates": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "retry_counters": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    }
   },
-  "additionalProperties": false
+  "required": [
+    "schema_version",
+    "run_id",
+    "goal",
+    "profile",
+    "state",
+    "status",
+    "risk",
+    "created_at",
+    "updated_at",
+    "orchestrator_id",
+    "current_plan",
+    "plan",
+    "plan_ref",
+    "plan_revision",
+    "work_revision",
+    "task_status",
+    "task_actors",
+    "task_results",
+    "required_gates",
+    "extra_human_gates",
+    "completed_gates",
+    "gates",
+    "evidence",
+    "history",
+    "blocking_reports",
+    "contributors",
+    "resume_state",
+    "resume_gates",
+    "retry_counters"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "actor": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.@-]{0,127}$"
+        },
+        "role": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.@-]{0,127}$"
+        }
+      },
+      "required": [
+        "id",
+        "role"
+      ],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16777216
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "size",
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "receipt": {
+      "type": "object",
+      "properties": {
+        "gate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "needs-human"
+          ]
+        },
+        "actor": {
+          "$ref": "#/$defs/actor"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "plan_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "work_revision": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "report": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "gate",
+        "status",
+        "actor",
+        "timestamp",
+        "plan_revision",
+        "work_revision",
+        "evidence",
+        "report"
+      ],
+      "additionalProperties": false
+    },
+    "event": {
+      "type": "object",
+      "properties": {
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actor": {
+          "$ref": "#/$defs/actor"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from_state": {
+          "enum": [
+            "start",
+            "intake",
+            "discovery",
+            "requirements",
+            "options",
+            "waiting_for_human",
+            "plan",
+            "plan_audit",
+            "execution",
+            "integration",
+            "validation",
+            "failure_triage",
+            "global_audit",
+            "done",
+            "blocked",
+            "failed"
+          ]
+        },
+        "to_state": {
+          "enum": [
+            "start",
+            "intake",
+            "discovery",
+            "requirements",
+            "options",
+            "waiting_for_human",
+            "plan",
+            "plan_audit",
+            "execution",
+            "integration",
+            "validation",
+            "failure_triage",
+            "global_audit",
+            "done",
+            "blocked",
+            "failed"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "details": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "sequence",
+        "timestamp",
+        "kind",
+        "actor",
+        "reason",
+        "from_state",
+        "to_state",
+        "evidence",
+        "details"
+      ],
+      "additionalProperties": false
+    }
+  }
 }

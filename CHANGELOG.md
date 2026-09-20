@@ -2,7 +2,31 @@
 
 All notable architectural and contract changes should be recorded here.
 
-## [Unreleased]
+## [0.2.0] - 2026-09-20
+
+### Added
+
+- provider-neutral Python control runtime with a scriptable JSON CLI;
+- authoritative validation of all six JSON Schemas, with offline references and timestamp checking;
+- deterministic task DAG validation, readiness, dependency blocking and completion evaluation;
+- guarded, auditable state transitions and explicit manual repair boundaries;
+- baseline and risk/profile/task-derived gates, independent declared actor identities, and human decision receipts;
+- current-revision report ingestion with registered evidence lineage and negative-report blocking;
+- atomic local RunState snapshots, content-addressed artifacts, per-run locking and recoverable projections;
+- regression, integration and CLI tests plus a runnable software example with real command evidence;
+- locked uv dependencies, source/wheel packaging, and a Python 3.12/3.14 CI matrix;
+- migration instructions and ADR 0001 documenting operational choices and trust limits.
+
+### Breaking operational changes
+
+- RunState schema is now 0.2; incomplete foundation snapshots are not auto-migrated or trusted as past approvals;
+- plan/task/report schemas stay 0.1, but runtime ingestion requires current plan/work revision metadata and managed evidence references;
+- empty gate lists do not bypass baseline plan audit, integration, validation or final audit.
+
+### Scope
+
+No model/agent execution, worktree manager, automatic retries, authenticated actors, tool capability resolver, MCP-One/MCP-Stack integration, or v0.3 features were added.
+
 
 ### Changed
 

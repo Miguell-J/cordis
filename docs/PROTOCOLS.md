@@ -15,7 +15,7 @@ Canonical artifacts:
 - `AuditReport`
 - `RunState`
 
-Schemas live in `contracts/`.
+Schemas live in `contracts/` and are loaded by the v0.2 runtime, including their local cross-references. They are also bundled in the Python wheel. Validation never fetches remote schemas. Plan/task/result/validation/audit contracts retain version `0.1`; executable `RunState` uses version `0.2`.
 
 ## 2. Context packet
 
@@ -96,7 +96,7 @@ Provide:
 - impact of deferring the decision;
 - exact workflow state that will resume after approval.
 
-The human response becomes a versioned decision artifact.
+The human response becomes a versioned decision artifact. v0.2 records an externally obtained decision through `gate human`; it neither contacts a human nor authenticates the supplied identity. Preserve the actual source, authority, scope, and evidence. Existing user authorization may be recorded when it applies; no actor may fabricate consent.
 
 ## 7. Failure triage protocol
 
@@ -145,7 +145,7 @@ Software:
 - runtime trace.
 
 Science:
-- derivation/notebook;
+- human-supplied equations/specification and computational notebook;
 - data source;
 - parameter set;
 - seed;
@@ -157,3 +157,36 @@ Science:
 ## 12. Versioning
 
 Contracts carry schema versions. Breaking changes require migration notes and should be introduced deliberately rather than by silently changing agent prose.
+
+
+## 13. Runtime ingestion rules
+
+Schema validation checks document shape. Runtime ingestion additionally checks the current run, stage, declared role, revisions, and registered evidence. Passing `validate` alone does not authorize a transition or approve a report.
+
+Every `AgentResult`, `ValidationReport`, and `AuditReport` ingested into a run must include integer `metadata.plan_revision` and `metadata.work_revision` matching `status`. These are runtime metadata requirements inside the existing v0.1 extension field. Missing or old values produce `REPORT_STALE`.
+
+- A task result must come from the same actor that recorded its start and must match the task owner role. `success` requires evidence, an artifact, and no unresolved issues.
+- Integration uses `AgentResult` with `task_id: "integration"` and `agent_role: "integrator"`. Its evidence must cover every current task result; integration must produce an artifact.
+- Validation requires the current integration report in `evidence`. A nonempty `checks` list identifies actual checks. Plain custom gate names match these check IDs after integration; task-level `required_validation` adds to the global post-integration validation set.
+- Plan audit requires `AuditReport.stage: "plan"` and the current `plan_ref`. Final audit requires `stage: "final"`, the current plan, and current work gate reports in `evidence_reviewed`.
+- All references must name artifacts already registered in this run. Ingested report bytes are themselves stored immutably and referenced by the resulting receipt/event.
+
+Validators and auditors cannot use the orchestrator's or a contributor's ID. This is a declared separation-of-duty check within a trusted local operator boundary, not identity authentication. Agent role TOMLs stay outside the kernel.
+
+Any `blocking_issues`, a finding with `blocking: true`, or severity `high`/`critical` forces a nonpassing result even when a report self-labels as approved. Negative/needs-human reports remain blockers until explicit repair/revalidation; a replacement pass cannot erase them. v0.2 has no risk acceptance/waiver mechanism. A `needs-human` gate report creates a persistent `human:report:r<digest-prefix>` obligation; repair alone cannot discard that decision.
+
+## 14. Gate names and revisions
+
+Built-in machine gates are `plan_audit`, `integration`, `validation`, and `global_audit`. A plain identifier such as `security` is a custom validation check; `human:release` is a human decision. Identifier segments start with a letter and contain letters, digits, underscores, dots, or hyphens, with a maximum of 128 characters per segment. Unsupported punctuation or non-human colon namespaces are rejected rather than treated as an unknown policy language.
+
+Plan/task risk `high` or `critical` adds `human:risk`; profile `science` adds `human:specification`; `human_gate_before: true` adds `human:task:Tnnn`. Task `required_validation` must contain plain validation check IDs, not built-in or human gate names. A run-wide human gate blocks execution; a task-specific gate blocks its task and final completion.
+
+Plan-audit and human receipts are scoped to a plan revision. Integration, validation, and final-audit receipts are also scoped to the work revision. Local or integration repair advances work revision and invalidates work receipts; installing a new plan advances plan revision and clears task/gate progress. All prior evidence and events remain auditable.
+
+## 15. Event and persistence protocol
+
+Every successful mutation adds an ordered event with `sequence`, `timestamp`, `kind`, `actor`, `reason`, `from_state`, `to_state`, `evidence`, and `details`. Only transition events change stages. Rejected input/policy operations return structured errors without accepting the requested state change. An I/O failure after atomic snapshot replacement can mean the mutation committed but its projection failed; reload and inspect state before retrying.
+
+The authoritative `run.json` embeds the plan and history. `plan.json` and `events.jsonl` are projections rebuilt from a verified snapshot. Evidence is content-addressed and checked on reload. Identical persisted state yields the same sorted ready/blocked tasks and gate/completion evaluation; event timestamps record when changes happened, not hidden eligibility deadlines.
+
+See [Operations](OPERATIONS.md) for command syntax and [Migration](MIGRATION_V0_2.md) for foundation-state compatibility.

@@ -23,3 +23,11 @@ Tool and MCP access follows least privilege.
 ## Capability conflicts
 
 If a task requires a capability outside its declared contract, the agent must report blocked and request a contract/tool-policy change rather than silently expanding authority.
+
+## v0.2 implementation boundary
+
+`Task.allowed_tools`, `write_scope`, and constraints remain declarative contracts. The kernel never executes shell commands, dispatches an agent, creates a worktree, calls a model provider, resolves an MCP capability, or fetches an evidence URL. Therefore v0.2 does not enforce an external worker's sandbox or tool allowlist; the surrounding operator/provider environment must do that.
+
+Future adapters depend on provider-neutral task/run/evidence interfaces. Capability resolution and MCP-One/MCP-Stack integration are explicitly deferred to v0.5. Do not import either project or a provider SDK into the core merely to interpret these declarations.
+
+Run directories are local trusted-operator storage. Evidence hashes detect changed bytes, not forged authorship. Role IDs are declared audit labels, not credentials. Protect directory access and never treat a report or plan as authority to perform a privileged external action.
