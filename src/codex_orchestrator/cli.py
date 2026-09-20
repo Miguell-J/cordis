@@ -1,0 +1,265 @@
+"""Small JSON command interface; all orchestration rules live below this boundary."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+from typing import TYPE_CHECKING, NoReturn, cast
+
+from codex_orchestrator import __version__
+from codex_orchestrator.core.contracts import (
+    CONTRACT_NAMES,
+    Contracts,
+    canonical_json,
+    read_json,
+)
+from codex_orchestrator.core.dag import TaskDAG
+from codex_orchestrator.core.errors import CoreError
+from codex_orchestrator.core.state import Actor, Profile, RunState, State
+from codex_orchestrator.storage import RunStore, checked_plan
+
+if TYPE_CHECKING:
+    from codex_orchestrator.application import Runtime
+
+
+class ArgumentParser(argparse.ArgumentParser):
+    """Keep command errors machine-readable without printing an extra usage banner."""
+
+    def error(self, message: str) -> NoReturn:
+        raise CoreError("ARGUMENT_INVALID", message)
+
+
+def _actor_options(parser: argparse.ArgumentParser, *, role: str | None = None) -> None:
+    parser.add_argument("--actor-id", required=True)
+    if role is None:
+        parser.add_argument("--actor-role", required=True)
+    else:
+        parser.set_defaults(actor_role=role)
+    parser.add_argument("--reason", required=True)
+
+
+def _evidence_options(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--evidence", action="append", default=[], metavar="REFERENCE")
+
+
+def build_parser() -> ArgumentParser:
+    parser = ArgumentParser(
+        prog="codex-orchestrator",
+        description="Record and validate orchestration state; never execute an agent.",
+        allow_abbrev=False,
+    )
+    parser.add_argument("--version", action="version", version=__version__)
+    parser.add_argument("--runs-dir", type=Path, default=Path(".runs"))
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("schemas", help="Check the six canonical JSON Schemas")
+
+    validate = commands.add_parser("validate", help="Validate a contract document")
+    validate.add_argument("kind", choices=CONTRACT_NAMES)
+    validate.add_argument("file", type=Path)
+
+    init = commands.add_parser("init", help="Create a run from a validated plan")
+    init.add_argument("file", type=Path, metavar="PLAN")
+    init.add_argument("--profile", choices=("software", "science"), default="software")
+    init.add_argument("--orchestrator", required=True, metavar="ID")
+
+    for name, help_text in (
+        ("status", "Inspect persisted state and current gate evaluation"),
+        ("ready", "List ready tasks and dependency blockers"),
+        ("check", "Evaluate completion; exit 1 when mandatory conditions are missing"),
+    ):
+        command = commands.add_parser(name, help=help_text)
+        command.add_argument("run_id", metavar="RUN")
+
+    transition = commands.add_parser("transition", help="Record a permitted stage transition")
+    transition.add_argument("run_id", metavar="RUN")
+    transition.add_argument("state", metavar="STATE")
+    _actor_options(transition, role="orchestrator")
+    _evidence_options(transition)
+    transition.add_argument("--resume", metavar="STATE")
+    transition.add_argument("--wait-gate", action="append", default=[], metavar="GATE")
+    transition.add_argument("--repair-task", action="append", default=[], metavar="TASK")
+
+    evidence = commands.add_parser("evidence", help="Import an immutable local evidence file")
+    evidence.add_argument("run_id", metavar="RUN")
+    evidence.add_argument("file", type=Path)
+    evidence.add_argument("--kind", choices=("evidence", "artifact"), default="evidence")
+    _actor_options(evidence)
+
+    task = commands.add_parser("task", help="Record externally executed task activity")
+    task_commands = task.add_subparsers(dest="task_command", required=True)
+    start = task_commands.add_parser("start", help="Record task start after eligibility checks")
+    start.add_argument("run_id", metavar="RUN")
+    start.add_argument("task_id", metavar="TASK")
+    _actor_options(start)
+    result = task_commands.add_parser("result", help="Ingest an AgentResult contract")
+    result.add_argument("run_id", metavar="RUN")
+    result.add_argument("file", type=Path)
+    _actor_options(result)
+
+    gate = commands.add_parser("gate", help="Record report-backed gates and human decisions")
+    gate_commands = gate.add_subparsers(dest="gate_command", required=True)
+    report = gate_commands.add_parser("report", help="Ingest a gate report")
+    report.add_argument("run_id", metavar="RUN")
+    report.add_argument("kind", choices=("plan_audit", "integration", "validation", "global_audit"))
+    report.add_argument("file", type=Path)
+    _actor_options(report)
+    human = gate_commands.add_parser("human", help="Record an externally obtained human decision")
+    human.add_argument("run_id", metavar="RUN")
+    human.add_argument("gate", metavar="GATE")
+    _actor_options(human, role="human")
+    _evidence_options(human)
+    human.add_argument("--deny", action="store_true")
+    require = gate_commands.add_parser("require", help="Require an explicit human gate")
+    require.add_argument("run_id", metavar="RUN")
+    require.add_argument("gate", metavar="GATE")
+    _actor_options(require, role="orchestrator")
+    _evidence_options(require)
+
+    plan = commands.add_parser("plan", help="Install a revised plan through the runtime")
+    plan_commands = plan.add_subparsers(dest="plan_command", required=True)
+    install = plan_commands.add_parser("install", help="Install a validated plan revision")
+    install.add_argument("run_id", metavar="RUN")
+    install.add_argument("file", type=Path)
+    _actor_options(install, role="orchestrator")
+    _evidence_options(install)
+    return parser
+
+
+def _text(args: argparse.Namespace, name: str) -> str:
+    return cast(str, getattr(args, name))
+
+
+def _references(args: argparse.Namespace, name: str = "evidence") -> list[str]:
+    return cast(list[str], getattr(args, name))
+
+
+def _file(args: argparse.Namespace) -> Path:
+    return cast(Path, args.file)
+
+
+def _actor(args: argparse.Namespace) -> Actor:
+    return Actor(id=_text(args, "actor_id"), role=_text(args, "actor_role"))
+
+
+def _summary(run: RunState) -> dict[str, object]:
+    return {
+        "run_id": run["run_id"],
+        "state": run["state"],
+        "status": run["status"],
+        "plan_revision": run["plan_revision"],
+        "work_revision": run["work_revision"],
+        "completed_gates": run["completed_gates"],
+    }
+
+
+def _mutate(runtime: Runtime, args: argparse.Namespace) -> dict[str, object]:
+    command = _text(args, "command")
+    run_id = _text(args, "run_id")
+    actor = _actor(args)
+    reason = _text(args, "reason")
+    if command == "evidence":
+        reference = runtime.import_evidence(
+            run_id, _file(args), actor, reason, kind=_text(args, "kind")
+        )
+        return {"run_id": run_id, "reference": reference}
+    if command == "transition":
+        return _summary(
+            runtime.transition(
+                run_id,
+                cast(State, args.state),
+                actor,
+                reason,
+                _references(args),
+                resume=cast(State | None, args.resume),
+                wait_gates=_references(args, "wait_gate"),
+                repair_tasks=_references(args, "repair_task"),
+            )
+        )
+    if command == "task":
+        if args.task_command == "start":
+            return _summary(runtime.start_task(run_id, _text(args, "task_id"), actor, reason))
+        return _summary(runtime.record_task(run_id, read_json(_file(args)), actor, reason))
+    if command == "gate":
+        if args.gate_command == "report":
+            return _summary(
+                runtime.record_report(
+                    run_id, _text(args, "kind"), read_json(_file(args)), actor, reason
+                )
+            )
+        if args.gate_command == "human":
+            return _summary(
+                runtime.human_decision(
+                    run_id,
+                    _text(args, "gate"),
+                    actor,
+                    reason,
+                    _references(args),
+                    approved=not args.deny,
+                )
+            )
+        return _summary(
+            runtime.require_human(run_id, _text(args, "gate"), actor, reason, _references(args))
+        )
+    if command == "plan":
+        return _summary(
+            runtime.install_plan(run_id, read_json(_file(args)), actor, reason, _references(args))
+        )
+    raise CoreError("ARGUMENT_INVALID", f"Unsupported command: {command}")
+
+
+def _dispatch(args: argparse.Namespace) -> tuple[dict[str, object], int]:
+    command = _text(args, "command")
+    if command in {"schemas", "validate"}:
+        contracts = Contracts()
+        if command == "schemas":
+            return {"valid": True, "schemas": contracts.check_all()}, 0
+        document = read_json(_file(args))
+        kind = _text(args, "kind")
+        if kind == "plan":
+            plan = checked_plan(contracts, document)
+            dag = TaskDAG(plan["tasks"])
+            return {
+                "valid": True,
+                "contract": kind,
+                "task_ids": list(dag.task_ids),
+                "ready": dag.ready({task_id: "pending" for task_id in dag.task_ids}),
+            }, 0
+        contracts.validate(kind, document)
+        return {"valid": True, "contract": kind}, 0
+    store = RunStore(cast(Path, args.runs_dir))
+    if command == "init":
+        run = store.create(
+            read_json(_file(args)), cast(Profile, args.profile), _text(args, "orchestrator")
+        )
+        return _summary(run), 0
+    from codex_orchestrator.application import Runtime
+
+    runtime = Runtime(store)
+    if command in {"status", "ready", "check"}:
+        status = runtime.inspect(_text(args, "run_id"))
+        if command == "ready":
+            return {
+                "run_id": _text(args, "run_id"),
+                "ready": status["ready"],
+                "blocked": status["blocked"],
+            }, 0
+        code = 1 if command == "check" and not status["completion_eligible"] else 0
+        return status, code
+    return _mutate(runtime, args), 0
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Exit 0 on success, 1 on unmet completion, 2 on invalid input/operation."""
+    try:
+        args = build_parser().parse_args(argv)
+        result, code = _dispatch(args)
+        sys.stdout.write(canonical_json(result).decode("utf-8"))
+        return code
+    except CoreError as error:
+        payload = {"error": {"code": error.code, "message": error.message}}
+    except OSError as error:
+        payload = {"error": {"code": "IO_ERROR", "message": str(error)}}
+    sys.stderr.write(canonical_json(payload).decode("utf-8"))
+    return 2

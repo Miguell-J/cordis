@@ -1,6 +1,6 @@
 # Codex Orchestrator — Repository Operating Rules
 
-This repository defines a reusable multi-agent orchestration system for Codex.
+This repository implements a provider-neutral orchestration control core and defines reusable agent roles for Codex. Codex performs agent reasoning; the Python runtime validates and persists control state.
 
 ## Prime directive
 
@@ -28,7 +28,7 @@ For non-trivial work, use:
 
 `intake -> discovery -> planning -> plan audit -> execution -> integration -> validation -> global audit -> completion`
 
-A stage may be skipped only when its contract is demonstrably unnecessary for the task risk level.
+For runs managed by v0.2, the executable baseline stages and gates are mandatory. Do not skip them by editing state or by treating a worker result as approval. Proportionality may reduce the size of a review, not remove an enforced gate.
 
 ## Failure routing
 
@@ -65,3 +65,18 @@ A run is not complete because an execution agent says it is complete. Completion
 ## Change discipline
 
 Changes to orchestration semantics must update the relevant docs, schemas, policies, and changelog together. Preserve backwards compatibility when reasonable; when not, document migration requirements.
+
+
+## Executable core discipline
+
+- Keep the kernel provider-neutral. Adapters depend on core; core never imports Codex, Claude, MCP-One/MCP-Stack, or agent TOML configuration.
+- Canonical JSON Schemas define document structure. Validate through `Contracts`; graph, revision, authority, evidence lineage, and gate rules belong to explicit code.
+- Use runtime commands for mutations. `run.json` is authoritative; `plan.json` and `events.jsonl` are rebuildable projections. Never hand-edit completion receipts or task statuses.
+- `ready` is dependency readiness. Only `status.startable` includes execution-state and gate eligibility; neither launches a task.
+- Reports must carry current `metadata.plan_revision` and `metadata.work_revision` and reference actual registered evidence. Never relabel old evidence as new validation after repair.
+- Actor IDs/roles are trusted local declarations, not authentication or cryptographic independence. Obtain real independent reviews and human decisions outside the runtime. Existing user authorization can be recorded when applicable; never fabricate it.
+- Scientific specification approval concerns the human-supplied computational experiment. The human owns hypotheses, mathematics, models, interpretation, and conclusions; the system implements and validates computation.
+- Automatic dispatch, retry scheduling, write isolation, execution concurrency, stale-lock recovery, capability enforcement, and MCP integration are outside v0.2. Keep v0.3+ roadmap work deferred.
+- Any critical graph/transition/gate/persistence change needs meaningful regression tests. Run the full suite, schema checks, static checks, and the executable example before claiming a milestone complete. Record the actual evidence; do not claim CI success without checking it.
+
+See `docs/OPERATIONS.md`, `docs/MIGRATION_V0_2.md`, and `docs/adr/0001-executable-core.md` for the implemented boundaries.

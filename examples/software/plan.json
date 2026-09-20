@@ -1,0 +1,37 @@
+{
+  "schema_version": "0.1",
+  "run_id": "demo-v02",
+  "goal": "Implement and validate a small square calculation with inspectable evidence.",
+  "risk": "low",
+  "required_gates": ["arithmetic"],
+  "tasks": [
+    {
+      "schema_version": "0.1",
+      "id": "T001",
+      "goal": "Implement the square function.",
+      "owner_role": "worker",
+      "dependencies": [],
+      "inputs": [],
+      "write_scope": ["calculation.py"],
+      "allowed_tools": ["filesystem", "shell"],
+      "constraints": ["Use only the Python standard library."],
+      "acceptance_criteria": ["square(-3) equals 9 and square(0) equals 0."],
+      "risk": "low",
+      "outputs": ["calculation source", "execution evidence"]
+    },
+    {
+      "schema_version": "0.1",
+      "id": "T002",
+      "goal": "Prepare exact reference input/output data.",
+      "owner_role": "worker",
+      "dependencies": [],
+      "inputs": [],
+      "write_scope": ["cases.json"],
+      "allowed_tools": ["filesystem"],
+      "constraints": ["Include negative, zero, and positive inputs."],
+      "acceptance_criteria": ["References contain -3:9, 0:0 and 4:16."],
+      "risk": "low",
+      "outputs": ["reference cases"]
+    }
+  ]
+}

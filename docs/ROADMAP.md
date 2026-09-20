@@ -39,6 +39,8 @@ No production-grade runtime enforcement is required yet.
 
 ## v0.2 — Executable Orchestration Core
 
+Implementation: local executable core. See [validation and Definition of Done evidence](VALIDATION_V0_2.md). Versions v0.3 and later below remain planned.
+
 ### Goal
 Move orchestration semantics from convention toward machine-enforced execution.
 

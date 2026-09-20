@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-Codex Orchestrator is a reusable control architecture for multi-agent work. Its first runtime is Codex, but the core design is intentionally runtime-agnostic.
+Codex Orchestrator is a reusable control architecture for multi-agent work. Codex is the first agent environment; the v0.2 Python control runtime remains provider-neutral and does not execute agents.
 
 The system is designed for two primary domains:
 
@@ -118,7 +118,13 @@ VALIDATION
                     └── AMBIGUOUS/RISKY ──> HUMAN_GATE
 ```
 
-Every transition should eventually be represented by a machine-checkable rule in later versions.
+v0.2 implements these stages as lowercase state identifiers. It enforces the full baseline path; no successful run skips plan audit, integration, validation, or global audit. The optional `HUMAN_GATE` label is a policy decision, not a persisted state: the actual suspension state is `waiting_for_human`.
+
+Additional legal edges are `plan_audit -> plan` for revision and `plan_audit|execution|integration|validation|global_audit -> failure_triage`. Triage can return to `execution`, `integration`, or `plan`. Local repair names affected tasks and invalidates their descendants. A work revision invalidates integration and downstream receipts; a plan replacement invalidates all task/gate progress. These are manual commands, not automatic retry or failure classification.
+
+Active stages may suspend as `blocked` or `waiting_for_human`, storing the resume destination and selected human gates. `blocked` resumes at the suspended stage; human waiting can resume there or at a legal next stage, with normal guards still enforced. Nested suspension is rejected. Waiting from `plan_audit` or `failure_triage` must resume at that exact stage, followed by an explicit normal transition; it cannot skip repair invalidation. `failed` requires evidence and is terminal, as is `done`.
+
+Only the recorded orchestrator identity may transition the run. Each accepted transition records a sequence number, UTC timestamp, actor, reason, previous/next state, and evidence references. Readiness and gates are deterministic functions of persisted state; wall-clock timestamps describe events and do not decide gate eligibility.
 
 ---
 
@@ -257,7 +263,7 @@ Each task has:
 - expected outputs;
 - validation requirements.
 
-The orchestrator may execute independent nodes concurrently.
+The DAG evaluator identifies independent ready nodes. In v0.2, the external orchestrator may schedule work; the control runtime never launches it. `ready` is a dependency view, while `status.startable` also checks the execution stage, human/plan gates, and blocking reports.
 
 ---
 
@@ -275,7 +281,7 @@ When write scopes overlap or are uncertain:
 2. isolate with branches/worktrees; then
 3. integrate explicitly.
 
-No agent should assume that passing its own local tests implies the integrated state is valid.
+No agent should assume that passing its own local tests implies the integrated state is valid. v0.2 records task activity with a per-run single-writer lock; it does not create worktrees, compare write globs, isolate workers, or coordinate actual parallel execution. Those controls belong to v0.3.
 
 ---
 
@@ -431,3 +437,46 @@ Adapters:
 - future Claude/other-provider adapters.
 
 This separation is what allows the project to evolve without turning its initial Codex implementation into the architecture itself.
+
+
+---
+
+## 12. Executable v0.2 modules
+
+```text
+cli.py                  JSON transport and command parsing
+   |
+application.py          command orchestration, report/evidence ingestion
+   |                 \
+core/                   storage.py
+state.py                RunStore: local files and per-run locking
+contracts.py            atomic authoritative run.json
+dag.py                 content-addressed immutable evidence
+transitions.py          rebuildable plan.json / events.jsonl
+gates.py
+reports.py
+evidence.py
+errors.py
+```
+
+The kernel imports no provider SDK, Codex configuration, MCP implementation, HTTP framework, or external execution client. `state.py` uses typed JSON records; `contracts.py` uses the existing JSON Schema 2020-12 documents with a local-only reference registry. `dag.py`, `transitions.py`, and `gates.py` contain explicit operational rules. `reports.py` checks authority, revision, and evidence lineage; `evidence.py` checks references and declared role separation. Filesystem mutation belongs to `RunStore`, with a small application service connecting commands to the kernel.
+
+Future adapters depend on these provider-neutral contracts and application operations. Task `allowed_tools` provides a declarative boundary for future capabilities; v0.2 does not implement a capability resolver, MCP binding, model adapter, or speculative execution interface.
+
+## 13. Gate and evidence model
+
+All plans require `plan_audit`, `integration`, `validation`, and `global_audit`. The runtime unions these with plan gates, task validation checks, and policy-derived human gates. Task risk cannot be hidden behind a lower plan risk. See [Completion policy](../policies/COMPLETION.md) for exact rules.
+
+An accepted gate is a receipt pointing to an immutable report and registered evidence, with its actor and plan/work revision. A passing boolean, worker status, or arbitrary path is insufficient. Integration reviews current task result references; validation reviews current integration; global audit reviews the current plan and work gate reports. Old artifacts remain available as history, but stale revisions cannot authorize new work or completion.
+
+Review identities must differ from the orchestrator and contributors. These checks make declared responsibilities explicit; they do not authenticate a person or prove independent reasoning. The trusted local operator must obtain actual review and human approval.
+
+## 14. Persistence and trust boundary
+
+`run.json` is the authoritative snapshot and contains the accepted plan, tasks, gate receipts, evidence registry, revisions, and full ordered history. `plan.json` and `events.jsonl` are projections rebuilt after verified reload. This keeps one commit point instead of relying on multiple independent files being updated transactionally.
+
+Managed artifacts use SHA-256 names and are verified on reload. Files are written atomically with fsync; a per-run `.lock` rejects competing writers. An interrupted projection update is repairable from the authoritative snapshot. Stale locks require operator inspection; there is no automatic stale-worker recovery.
+
+The storage model targets a trusted local directory on a filesystem supporting atomic rename and directory fsync. It is not a multi-user service, distributed database, sandbox, or signed evidence ledger. Actor declarations and locally supplied evidence are trusted inputs. The runtime detects structural errors, invalid transitions, missing/stale evidence, and accidental byte corruption; it cannot certify the truth of a fabricated test report or prevent an authorized local operator from replacing all files.
+
+[ADR 0001](adr/0001-executable-core.md) records these choices. [Migration](MIGRATION_V0_2.md) describes the versioned `RunState` change. Full replay, authenticated adapters, concurrency/recovery automation, and capability governance remain later milestones.
