@@ -76,8 +76,12 @@ Wheel and source distribution built. The standalone wheel loaded its bundled sch
 
 The documented v0.3 Definition of Done is satisfied by the local execution and test evidence. Remote publication status is reported separately.
 
+The first remote matrix exposed eagerly evaluated type annotations on Python 3.12 in two modules; Python 3.14 had masked this import failure. Both modules now postpone annotation evaluation while retaining conditional imports to avoid circular dependencies. The corrected remote matrix must pass before delivery is considered validated.
+
 ## Known boundaries and deferred work
 
 Managed execution/recovery targets Linux and local filesystems. Worktrees are not OS security sandboxes; commands retain the operator's filesystem, network and credential authority, and tool lists remain declarative. Actors are local trusted declarations. Arbitrary external side effects have no exactly-once guarantee; uncertain outcomes never cause automatic retries. Worktrees and evidence are retained rather than automatically pruned.
+
+Backups must preserve both the complete run directory and the configured Git repository, including its common Git objects: linked worktrees depend on that repository. Repository and workspace paths are absolute; relocating a run is a manual operation, not an automatic restore feature.
 
 Provider reasoning adapters, production domain profiles, MCP capability governance, distributed execution, authenticated/signed evidence and Windows recovery remain future milestones. No v0.4 or v0.5 integration was implemented.

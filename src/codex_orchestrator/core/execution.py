@@ -1,5 +1,7 @@
 """Persisted provider-neutral execution records and mutation fences."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING, Literal, TypedDict
 
 from .errors import CoreError
