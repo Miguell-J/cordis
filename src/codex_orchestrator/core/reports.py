@@ -101,6 +101,25 @@ def inspect_report(
         require_evidence(run, result["evidence"])
         require_evidence(run, result["artifacts"])
         require_coverage(result["evidence"], list(run["task_results"].values()))
+        managed = run.get("execution")
+        if managed is not None and result["status"] == "success":
+            integration_id = result.get("metadata", {}).get("integration_id")
+            operation = (
+                managed["integrations"].get(integration_id)
+                if isinstance(integration_id, str)
+                else None
+            )
+            if (
+                not operation
+                or operation["phase"] != "success"
+                or operation["plan_revision"] != run["plan_revision"]
+                or operation["work_revision"] != run["work_revision"]
+                or operation["evidence"] not in result["artifacts"]
+            ):
+                raise CoreError(
+                    "INTEGRATION_EVIDENCE_REQUIRED",
+                    "Managed integration requires its successful Git operation",
+                )
         add_contributor(run, actor)
         verdict: Verdict = (
             "pass" if result["status"] == "success" and not result["unresolved"] else "fail"

@@ -19,6 +19,7 @@ from codex_orchestrator.core.errors import CoreError
 MAX_JSON_BYTES = 16 * 1024 * 1024
 type JSONValue = None | bool | int | float | str | list[JSONValue] | dict[str, JSONValue]
 CONTRACT_NAMES = (
+    "execution-spec",
     "agent-result",
     "audit-report",
     "plan",
@@ -123,7 +124,7 @@ def _default_directory() -> Path:
 
 
 class Contracts:
-    """Load the six canonical contracts once and validate without network I/O."""
+    """Load canonical contracts once and validate without network I/O."""
 
     def __init__(self, directory: Path | None = None) -> None:
         self.directory = directory if directory is not None else _default_directory()

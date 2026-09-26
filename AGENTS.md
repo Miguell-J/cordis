@@ -28,7 +28,7 @@ For non-trivial work, use:
 
 `intake -> discovery -> planning -> plan audit -> execution -> integration -> validation -> global audit -> completion`
 
-For runs managed by v0.2, the executable baseline stages and gates are mandatory. Do not skip them by editing state or by treating a worker result as approval. Proportionality may reduce the size of a review, not remove an enforced gate.
+For runs managed by v0.2 or v0.3, the executable baseline stages and gates are mandatory. Do not skip them by editing state or by treating a worker result as approval. Proportionality may reduce the size of a review, not remove an enforced gate.
 
 ## Failure routing
 
@@ -76,7 +76,8 @@ Changes to orchestration semantics must update the relevant docs, schemas, polic
 - Reports must carry current `metadata.plan_revision` and `metadata.work_revision` and reference actual registered evidence. Never relabel old evidence as new validation after repair.
 - Actor IDs/roles are trusted local declarations, not authentication or cryptographic independence. Obtain real independent reviews and human decisions outside the runtime. Existing user authorization can be recorded when applicable; never fabricate it.
 - Scientific specification approval concerns the human-supplied computational experiment. The human owns hypotheses, mathematics, models, interpretation, and conclusions; the system implements and validates computation.
-- Automatic dispatch, retry scheduling, write isolation, execution concurrency, stale-lock recovery, capability enforcement, and MCP integration are outside v0.2. Keep v0.3+ roadmap work deferred.
+- v0.3 execution uses a separate trusted argv specification and outer local process/Git adapters. Keep core provider-neutral. Worktree checks are not an OS sandbox; capability enforcement/MCP remain v0.5, and production profiles remain v0.4.
+- Recover managed attempts explicitly, preserve successful siblings, and never automatically rerun an uncertain command outcome. Retry requires recorded changed information, evidence, classification, and policy budget. Drain live work before triage or revision changes.
 - Any critical graph/transition/gate/persistence change needs meaningful regression tests. Run the full suite, schema checks, static checks, and the executable example before claiming a milestone complete. Record the actual evidence; do not claim CI success without checking it.
 
-See `docs/OPERATIONS.md`, `docs/MIGRATION_V0_2.md`, and `docs/adr/0001-executable-core.md` for the implemented boundaries.
+See `docs/OPERATIONS.md`, `docs/MIGRATION_V0_3.md`, and `docs/adr/0002-isolated-execution.md` for the implemented boundaries.

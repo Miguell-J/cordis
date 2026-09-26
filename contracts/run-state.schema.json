@@ -1,11 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://codex-orchestrator.local/schemas/run-state.schema.json",
-  "title": "Executable Run State v0.2",
+  "title": "Executable Run State v0.3",
   "type": "object",
   "properties": {
     "schema_version": {
-      "const": "0.2"
+      "enum": [
+        "0.2",
+        "0.3"
+      ]
     },
     "run_id": {
       "type": "string",
@@ -215,6 +218,306 @@
         "type": "integer",
         "minimum": 0
       }
+    },
+    "execution": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "repository": {
+              "type": "string",
+              "minLength": 1
+            },
+            "base": {
+              "type": "string",
+              "minLength": 1
+            },
+            "attempts": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "task_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "plan_revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "work_revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "command": {
+                    "type": "object",
+                    "properties": {
+                      "argv": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 256,
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "timeout_seconds": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 86400
+                      }
+                    },
+                    "required": [
+                      "argv",
+                      "timeout_seconds"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "base": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "workspace": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "branch": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "phase": {
+                    "enum": [
+                      "reserved",
+                      "running",
+                      "success",
+                      "failed",
+                      "interrupted"
+                    ]
+                  },
+                  "commit": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "outcome_ref": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "failure": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "task_id",
+                  "plan_revision",
+                  "work_revision",
+                  "command",
+                  "base",
+                  "workspace",
+                  "branch",
+                  "phase",
+                  "commit",
+                  "outcome_ref",
+                  "failure"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "latest": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "failures": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "task_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "category": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "code": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "assumption": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "fingerprint": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "evidence": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "route": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "analyst": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "retry_authorized": {
+                    "type": "boolean"
+                  },
+                  "change": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "plan_revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "id",
+                  "task_id",
+                  "category",
+                  "code",
+                  "assumption",
+                  "fingerprint",
+                  "evidence",
+                  "route",
+                  "analyst",
+                  "retry_authorized",
+                  "change",
+                  "plan_revision"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "integrations": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "base": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "commits": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "workspace": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "branch": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "phase": {
+                    "enum": [
+                      "reserved",
+                      "success",
+                      "failed"
+                    ]
+                  },
+                  "commit": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "evidence": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "failure": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "plan_revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "work_revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "sequence": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "id",
+                  "base",
+                  "commits",
+                  "workspace",
+                  "branch",
+                  "phase",
+                  "commit",
+                  "evidence",
+                  "failure",
+                  "plan_revision",
+                  "work_revision",
+                  "sequence"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "repository",
+            "base",
+            "attempts",
+            "latest",
+            "failures",
+            "integrations"
+          ],
+          "additionalProperties": false
+        }
+      ]
     }
   },
   "required": [
@@ -441,6 +744,46 @@
         "details"
       ],
       "additionalProperties": false
+    },
+    "command": {
+      "type": "object",
+      "properties": {
+        "argv": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "timeout_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 86400
+        }
+      },
+      "required": [
+        "argv",
+        "timeout_seconds"
+      ],
+      "additionalProperties": false
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "0.3"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "execution"
+        ]
+      }
+    }
+  ]
 }

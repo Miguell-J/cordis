@@ -1,6 +1,7 @@
 """Local single-writer store. run.json is authoritative; projections are replaceable."""
 
 import hashlib
+import json
 import os
 import re
 import stat
@@ -15,6 +16,7 @@ from .core.contracts import MAX_JSON_BYTES, Contracts, canonical_json, read_json
 from .core.dag import TaskDAG
 from .core.errors import CoreError
 from .core.evidence import require_evidence, validate_actor
+from .core.execution import verify_execution
 from .core.gates import evaluate, required_gates, synchronize
 from .core.state import (
     Actor,
@@ -26,6 +28,7 @@ from .core.state import (
     record_event,
     status_for,
 )
+from .locking import ProcessIdentity, exclusive_lock, process_alive, process_identity
 
 MAX_ARTIFACT_BYTES = 16 * 1024 * 1024
 RUN_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}")
@@ -84,18 +87,77 @@ class RunStore:
         if not directory.is_dir():
             raise CoreError("RUN_NOT_FOUND", f"Run does not exist: {run_id}")
         lock = self.path(run_id, ".lock")
+        with exclusive_lock(self.path(run_id, ".writer-lock")):
+            if lock.exists() and not self._dead_marker(lock):
+                raise CoreError(
+                    "RUN_BUSY", "Lock owner is live, unknown, or legacy; inspect recovery"
+                )
+            self._atomic(lock, canonical_json(process_identity()))
+            try:
+                yield
+            finally:
+                lock.unlink()
+
+    def _dead_marker(self, path: Path) -> bool:
         try:
-            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-        except FileExistsError as exc:
-            raise CoreError(
-                "RUN_BUSY", "Run lock exists; inspect the writer before removing a stale .lock"
-            ) from exc
-        try:
-            with os.fdopen(fd, "w") as handle:
-                handle.write(f"pid={os.getpid()}\n")
-            yield
-        finally:
-            lock.unlink()
+            raw = json.loads(self._read_bytes(path))
+            if not isinstance(raw, dict) or set(raw) != {"pid", "host", "boot_id", "start"}:
+                return False
+            if type(raw["pid"]) is not int or raw["pid"] <= 0:
+                return False
+            if not all(isinstance(raw[key], str) for key in ("host", "boot_id", "start")):
+                return False
+            return process_alive(cast(ProcessIdentity, raw)) is False
+        except (ValueError, CoreError):
+            return False
+
+    def recover_lock(self, run_id: str, actor: Actor, reason: str) -> RunState:
+        """Explicitly clear an absent legacy PID, retaining an auditable recovery event."""
+        from .core.evidence import require_orchestrator
+
+        with exclusive_lock(self.path(run_id, ".writer-lock")):
+            run = self._load(run_id)
+            require_orchestrator(run, actor)
+            if not reason.strip():
+                raise CoreError("REASON_REQUIRED", "Recovery requires a reason")
+            marker = self.path(run_id, ".lock")
+            if not marker.exists():
+                raise CoreError("LOCK_NOT_STALE", "No diagnostic marker requires recovery")
+            raw = self._read_bytes(marker)
+            legacy = re.fullmatch(rb"pid=([1-9][0-9]*)\n?", raw)
+            dead = self._dead_marker(marker)
+            if legacy and Path("/proc/self/stat").exists():
+                try:
+                    os.kill(int(legacy[1]), 0)
+                except ProcessLookupError:
+                    dead = True
+                except (PermissionError, OverflowError):
+                    pass
+            if not dead:
+                raise CoreError("RUN_BUSY", "Cannot prove the diagnostic lock owner is absent")
+            record_event(run, "lock_recovered", actor, reason, details={"legacy": bool(legacy)})
+            self.verify(run)
+            self._commit(run)
+            marker.unlink()
+        return run
+
+    def migrate(self, run_id: str, actor: Actor, reason: str) -> RunState:
+        """Preserve validated v0.2 evidence and initialize v0.3 execution bookkeeping."""
+        from .core.evidence import require_orchestrator
+
+        with self.locked(run_id):
+            run = self._load(run_id)
+            require_orchestrator(run, actor)
+            if not reason.strip():
+                raise CoreError("REASON_REQUIRED", "Migration requires a reason")
+            if run["schema_version"] != "0.2":
+                raise CoreError("MIGRATION_INVALID", "Migration requires a v0.2 snapshot")
+            run["schema_version"] = "0.3"
+            run["execution"] = None
+            record_event(run, "migrated", actor, reason, details={"from": "0.2", "to": "0.3"})
+            self.verify(run)
+            self._commit(run)
+        return run
 
     @staticmethod
     def _atomic(path: Path, data: bytes) -> None:
@@ -186,6 +248,7 @@ class RunStore:
             run, [run["plan_ref"], *run["task_results"].values(), *run["blocking_reports"]]
         )
         self._verify_tasks(run)
+        verify_execution(run)
         if self._read_bytes(self.path(run["run_id"], run["plan_ref"])) != canonical_json(plan):
             raise CoreError("STATE_CORRUPT", "Accepted plan differs from immutable plan artifact")
         last_state = "start"

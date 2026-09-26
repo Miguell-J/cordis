@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-Codex Orchestrator is a reusable control architecture for multi-agent work. Codex is the first agent environment; the v0.2 Python control runtime remains provider-neutral and does not execute agents.
+Codex Orchestrator is a reusable control architecture for multi-agent work. Codex is the first agent environment; the Python control kernel remains provider-neutral. The v0.3 outer adapter executes explicit local command specifications in Git worktrees.
 
 The system is designed for two primary domains:
 
@@ -118,9 +118,9 @@ VALIDATION
                     └── AMBIGUOUS/RISKY ──> HUMAN_GATE
 ```
 
-v0.2 implements these stages as lowercase state identifiers. It enforces the full baseline path; no successful run skips plan audit, integration, validation, or global audit. The optional `HUMAN_GATE` label is a policy decision, not a persisted state: the actual suspension state is `waiting_for_human`.
+The runtime implements these stages as lowercase state identifiers. It enforces the full baseline path; no successful run skips plan audit, integration, validation, or global audit. The optional `HUMAN_GATE` label is a policy decision, not a persisted state: the actual suspension state is `waiting_for_human`.
 
-Additional legal edges are `plan_audit -> plan` for revision and `plan_audit|execution|integration|validation|global_audit -> failure_triage`. Triage can return to `execution`, `integration`, or `plan`. Local repair names affected tasks and invalidates their descendants. A work revision invalidates integration and downstream receipts; a plan replacement invalidates all task/gate progress. These are manual commands, not automatic retry or failure classification.
+Additional legal edges are `plan_audit -> plan` for revision and `plan_audit|execution|integration|validation|global_audit -> failure_triage`. Triage can return to `execution`, `integration`, or `plan`. Local repair names affected tasks and invalidates their descendants. A work revision invalidates integration and downstream receipts; a plan replacement invalidates all task/gate progress. Managed retries additionally require a recorded failure classification, changed information, evidence, and remaining budget. Classification is an explicit operator/analyst decision.
 
 Active stages may suspend as `blocked` or `waiting_for_human`, storing the resume destination and selected human gates. `blocked` resumes at the suspended stage; human waiting can resume there or at a legal next stage, with normal guards still enforced. Nested suspension is rejected. Waiting from `plan_audit` or `failure_triage` must resume at that exact stage, followed by an explicit normal transition; it cannot skip repair invalidation. `failed` requires evidence and is terminal, as is `done`.
 
@@ -263,7 +263,7 @@ Each task has:
 - expected outputs;
 - validation requirements.
 
-The DAG evaluator identifies independent ready nodes. In v0.2, the external orchestrator may schedule work; the control runtime never launches it. `ready` is a dependency view, while `status.startable` also checks the execution stage, human/plan gates, and blocking reports.
+The DAG evaluator identifies independent ready nodes. In v0.3, the execution adapter may launch eligible tasks from a separate trusted command specification; the pure core never launches them. `ready` is a dependency view, while `status.startable` also checks the execution stage, human/plan gates, and blocking reports.
 
 ---
 
@@ -281,7 +281,9 @@ When write scopes overlap or are uncertain:
 2. isolate with branches/worktrees; then
 3. integrate explicitly.
 
-No agent should assume that passing its own local tests implies the integrated state is valid. v0.2 records task activity with a per-run single-writer lock; it does not create worktrees, compare write globs, isolate workers, or coordinate actual parallel execution. Those controls belong to v0.3.
+No agent should assume that passing its own local tests implies the integrated state is valid. The v0.3 adapter gives each attempt a separate Git worktree and branch. Exact files, trailing-slash subtrees, and terminal `/**` form the supported write-scope language; other globs are rejected. Changed paths are checked before accepting work. An integrator combines outputs in a dedicated worktree and supplies an integration report before independent validation.
+
+The scheduler drains a running wave before failure triage changes stage or revision. This preserves valid sibling results. Attempt records and durable process receipts allow reconciliation after interruption; missing receipts mean uncertain execution, not permission to run the command again. Worktrees isolate repository changes operationally, not hostile process capabilities.
 
 ---
 
@@ -441,7 +443,7 @@ This separation is what allows the project to evolve without turning its initial
 
 ---
 
-## 12. Executable v0.2 modules
+## 12. Executable modules
 
 ```text
 cli.py                  JSON transport and command parsing
@@ -461,7 +463,7 @@ errors.py
 
 The kernel imports no provider SDK, Codex configuration, MCP implementation, HTTP framework, or external execution client. `state.py` uses typed JSON records; `contracts.py` uses the existing JSON Schema 2020-12 documents with a local-only reference registry. `dag.py`, `transitions.py`, and `gates.py` contain explicit operational rules. `reports.py` checks authority, revision, and evidence lineage; `evidence.py` checks references and declared role separation. Filesystem mutation belongs to `RunStore`, with a small application service connecting commands to the kernel.
 
-Future adapters depend on these provider-neutral contracts and application operations. Task `allowed_tools` provides a declarative boundary for future capabilities; v0.2 does not implement a capability resolver, MCP binding, model adapter, or speculative execution interface.
+The `execution/` adapter owns subprocesses and Git operations; core isolation and recovery modules contain pure scope, fingerprint, and retry rules. Adapters depend on provider-neutral contracts and application operations. Task `allowed_tools` remains declarative; v0.3 does not implement a capability resolver, MCP binding, or model adapter.
 
 ## 13. Gate and evidence model
 
@@ -475,8 +477,8 @@ Review identities must differ from the orchestrator and contributors. These chec
 
 `run.json` is the authoritative snapshot and contains the accepted plan, tasks, gate receipts, evidence registry, revisions, and full ordered history. `plan.json` and `events.jsonl` are projections rebuilt after verified reload. This keeps one commit point instead of relying on multiple independent files being updated transactionally.
 
-Managed artifacts use SHA-256 names and are verified on reload. Files are written atomically with fsync; a per-run `.lock` rejects competing writers. An interrupted projection update is repairable from the authoritative snapshot. Stale locks require operator inspection; there is no automatic stale-worker recovery.
+Managed artifacts use SHA-256 names and are verified on reload. Files are written atomically with fsync. A persistent `.writer-lock` inode carries the kernel flock; `.lock` is transient diagnostic ownership metadata. Explicit stale-marker recovery obtains the kernel lock and checks dead ownership before clearing the marker. A separate execution lease is inherited by command processes so a surviving worker prevents concurrent dispatch/recovery. An interrupted projection update is repairable from the authoritative snapshot.
 
-The storage model targets a trusted local directory on a filesystem supporting atomic rename and directory fsync. It is not a multi-user service, distributed database, sandbox, or signed evidence ledger. Actor declarations and locally supplied evidence are trusted inputs. The runtime detects structural errors, invalid transitions, missing/stale evidence, and accidental byte corruption; it cannot certify the truth of a fabricated test report or prevent an authorized local operator from replacing all files.
+The storage model targets Linux and a trusted local filesystem supporting flock, atomic rename, and directory fsync. It is not a multi-user service, distributed database, sandbox, or signed evidence ledger. Actor declarations and locally supplied evidence are trusted inputs. The runtime detects structural errors, invalid transitions, missing/stale evidence, and accidental byte corruption; it cannot certify the truth of a fabricated test report or prevent an authorized local operator from replacing all files.
 
-[ADR 0001](adr/0001-executable-core.md) records these choices. [Migration](MIGRATION_V0_2.md) describes the versioned `RunState` change. Full replay, authenticated adapters, concurrency/recovery automation, and capability governance remain later milestones.
+[ADR 0001](adr/0001-executable-core.md) records the original core; [ADR 0002](adr/0002-isolated-execution.md) records v0.3 execution. [Migration](MIGRATION_V0_3.md) describes the versioned `RunState` change. Full replay, authenticated adapters, production domain profiles, and capability governance remain later milestones.

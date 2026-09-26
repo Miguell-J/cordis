@@ -2,6 +2,7 @@
 
 from .dag import TaskDAG
 from .errors import CoreError
+from .execution import check_repair, require_settled
 from .gates import evaluate, execution_gates, invalidate_work, require_passed, synchronize
 from .state import Actor, RunState, State, record_event, status_for
 
@@ -42,6 +43,7 @@ def transition(
     repair_tasks: list[str] | None = None,
 ) -> None:
     active(run)
+    require_settled(run)
     source = run["state"]
     if actor != {"id": run["orchestrator_id"], "role": "orchestrator"}:
         raise CoreError("AUTHORITY_DENIED", "Only the recorded orchestrator may transition the run")
@@ -103,6 +105,8 @@ def transition(
         if (target == "failure_triage" or source == "failure_triage") and not evidence:
             raise CoreError("EVIDENCE_REQUIRED", "Failure and repair transitions require evidence")
         if source == "failure_triage" and target in {"execution", "integration"}:
+            affected = sorted(dag.descendants(repair_tasks or [])) if target == "execution" else []
+            check_repair(run, affected, target)
             if target == "execution":
                 if not repair_tasks:
                     raise CoreError(

@@ -15,7 +15,7 @@ Canonical artifacts:
 - `AuditReport`
 - `RunState`
 
-Schemas live in `contracts/` and are loaded by the v0.2 runtime, including their local cross-references. They are also bundled in the Python wheel. Validation never fetches remote schemas. Plan/task/result/validation/audit contracts retain version `0.1`; executable `RunState` uses version `0.2`.
+Schemas live in `contracts/` and are loaded by the runtime, including their local cross-references. They are also bundled in the Python wheel. Validation never fetches remote schemas. Plan/task/result/validation/audit contracts retain version `0.1`; new executable `RunState` documents use version `0.3`. Existing v0.2 snapshots require explicit migration before managed execution. The separate execution specification uses `schema_version: "0.3"`.
 
 ## 2. Context packet
 
@@ -96,22 +96,11 @@ Provide:
 - impact of deferring the decision;
 - exact workflow state that will resume after approval.
 
-The human response becomes a versioned decision artifact. v0.2 records an externally obtained decision through `gate human`; it neither contacts a human nor authenticates the supplied identity. Preserve the actual source, authority, scope, and evidence. Existing user authorization may be recorded when it applies; no actor may fabricate consent.
+The human response becomes a versioned decision artifact. The runtime records an externally obtained decision through `gate human`; it neither contacts a human nor authenticates the supplied identity. Preserve the actual source, authority, scope, and evidence. Existing user authorization may be recorded when it applies; no actor may fabricate consent.
 
 ## 7. Failure triage protocol
 
-Classify failures into one of:
-
-- `local_implementation`
-- `integration`
-- `plan_or_contract`
-- `requirements_or_goal`
-- `tool_or_environment`
-- `security_or_safety`
-- `scientific_validity`
-- `unknown`
-
-Then route to the smallest loop that can resolve the failure.
+Managed classification accepts `local`, `tool`, or `environment` for execution repair; `integration` or `interface` for integration repair; `architecture` or `contract` for planning; and `ambiguous`, `security`, or `safety` for a human decision. Unknown categories are rejected. Scientific ambiguity belongs to the human decision route. Preserve diagnostic evidence and route to the smallest loop that can resolve the failure.
 
 ## 8. Retry protocol
 
@@ -173,7 +162,7 @@ Every `AgentResult`, `ValidationReport`, and `AuditReport` ingested into a run m
 
 Validators and auditors cannot use the orchestrator's or a contributor's ID. This is a declared separation-of-duty check within a trusted local operator boundary, not identity authentication. Agent role TOMLs stay outside the kernel.
 
-Any `blocking_issues`, a finding with `blocking: true`, or severity `high`/`critical` forces a nonpassing result even when a report self-labels as approved. Negative/needs-human reports remain blockers until explicit repair/revalidation; a replacement pass cannot erase them. v0.2 has no risk acceptance/waiver mechanism. A `needs-human` gate report creates a persistent `human:report:r<digest-prefix>` obligation; repair alone cannot discard that decision.
+Any `blocking_issues`, a finding with `blocking: true`, or severity `high`/`critical` forces a nonpassing result even when a report self-labels as approved. Negative/needs-human reports remain blockers until explicit repair/revalidation; a replacement pass cannot erase them. The runtime has no risk acceptance/waiver mechanism. A `needs-human` gate report creates a persistent `human:report:r<digest-prefix>` obligation; repair alone cannot discard that decision.
 
 ## 14. Gate names and revisions
 
@@ -189,4 +178,15 @@ Every successful mutation adds an ordered event with `sequence`, `timestamp`, `k
 
 The authoritative `run.json` embeds the plan and history. `plan.json` and `events.jsonl` are projections rebuilt from a verified snapshot. Evidence is content-addressed and checked on reload. Identical persisted state yields the same sorted ready/blocked tasks and gate/completion evaluation; event timestamps record when changes happened, not hidden eligibility deadlines.
 
-See [Operations](OPERATIONS.md) for command syntax and [Migration](MIGRATION_V0_2.md) for foundation-state compatibility.
+See [Operations](OPERATIONS.md) for command syntax and [v0.3 migration](MIGRATION_V0_3.md) for snapshot compatibility.
+
+
+## 16. Managed execution and recovery
+
+The execution specification is separate from the plan. Its `schema_version` is `0.3`; `max_workers` bounds concurrency; `commands` maps task IDs to `{argv, timeout_seconds}`. `argv` is a list of literal command arguments. The runtime does not derive executable code from task prose. Treat the specification as trusted operator input.
+
+Attempt records bind task ID, plan/work revision, command, base commit, branch, worktree, phase, outcome evidence, and resulting commit. A settled outcome is not dispatched again during resume. Live attempts prevent revision-changing transitions; a running wave is drained before triage. An interrupted attempt without a reliable receipt is uncertain and requires explicit classification and repair authority.
+
+Integration records bind the ordered task commits and integration workspace to the current revision. Integration failure keeps task outcomes available for scoped repair. Integration success still requires a report carrying current task-result evidence, then independent validation and final audit.
+
+Failure records carry category, code, assumption, fingerprint, evidence, route, analyst attribution, and changed-information/retry authorization. Actor IDs are declarations: the operator must actually obtain the independent analysis they record. Neither an exit code nor the adapter fabricates an independent reviewer or human decision.
