@@ -242,3 +242,15 @@ Replace illustrative references with actual import results. Retry requires at le
 Changed output checks include ignored files, symlinks, submodules, FIFOs, sockets, devices, and empty directories that Git cannot preserve. Unchanged baseline symlinks and submodule placeholders remain allowed. Unsupported new outputs fail explicitly; ignored files require an explicit tracking decision instead of silently disappearing from the accepted commit. Git commands inherit execution ownership, so recovery cannot race a surviving Git child after dispatcher death.
 
 Back up the complete run directory together with the configured Git repository, including its common Git objects. Linked worktrees depend on that repository; copying only the run directory is insufficient. Repository and workspace paths are absolute, so relocation requires manual repair rather than automatic restore.
+
+## Versioned domain profiles
+
+Use [v0.4 migration](MIGRATION_V0_4.md) for full preparation/package commands. `profiles show` returns a canonical definition; `profiles prepare PROFILE PLAN SPEC` emits a pinned plan on stdout. Initialize with the matching `--profile`. Preparation does not approve a plan or launch work. Replanning keeps the adopted definition and invalidates old approvals when input changes.
+
+After successful managed integration, validate its worktree through real commands using the profile's reviewer roles. Import bounded result/review files and register a `result-package` manifest with `profiles package RUN MANIFEST --actor-id ID --actor-role recorder --reason TEXT`. This requires the validation stage. `profiles verify RUN REFERENCE` is read-only and checks current lineage and integrated Git bytes. Registration never completes a gate.
+
+An `artifact-reviewer` submits a current ValidationReport naming `profile-package`, the registered `metadata.package_ref`, all package members and the integration report. Generic test success cannot stand in for a security or numerical review role. The runtime checks declared identities/roles and artifacts; it does not authenticate reviewers or infer substantive meaning from category labels.
+
+Scientific runs additionally require actual approval of the pinned computational input. The shared driver accepts an explicit digest-bound authorization packet and otherwise refuses execution. Never fabricate consent or treat a test fixture receipt as a real researcher decision. The human owns the science.
+
+Integrated files are read from immutable Git blobs with per-file 16 MiB bounds; symlink/submodule members and mismatched hashes/bytes fail. External evidence is preserved locally, not fetched from URLs. The whole run and original Git objects must be retained for verification. Large artifact federation, pruning, signed evidence, remote CI/PR adapters and MCP tools remain deferred.

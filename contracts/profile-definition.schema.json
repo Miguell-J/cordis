@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codex-orchestrator.local/schemas/profile-definition.schema.json",
+  "title": "Canonical production profile definitions",
+  "enum": [
+    {
+      "id": "software",
+      "version": "0.4",
+      "checks": {
+        "functional": "tester",
+        "regression": "tester",
+        "security": "security-reviewer",
+        "quality": "quality-reviewer",
+        "ci": "tester",
+        "profile-package": "artifact-reviewer"
+      },
+      "artifact_categories": {
+        "code": "integration",
+        "discovery": "evidence",
+        "architecture": "evidence",
+        "test-strategy": "evidence",
+        "security": "evidence",
+        "ci": "evidence",
+        "pr-handoff": "evidence",
+        "validation": "evidence",
+        "environment": "evidence",
+        "specification": "integration"
+      },
+      "human_gates": []
+    },
+    {
+      "id": "science",
+      "version": "0.4",
+      "checks": {
+        "fidelity": "implementation-validator",
+        "numerical": "numerical-validator",
+        "reproducibility": "reproducibility-validator",
+        "benchmark": "benchmark-validator",
+        "result-integrity": "artifact-reviewer",
+        "profile-package": "artifact-reviewer"
+      },
+      "artifact_categories": {
+        "code": "integration",
+        "specification": "integration",
+        "environment": "evidence",
+        "raw-data": "integration",
+        "summary": "integration",
+        "figures": "integration",
+        "metrics": "integration",
+        "benchmark": "integration",
+        "validation": "evidence",
+        "reproduction": "evidence"
+      },
+      "human_gates": [
+        "human:specification"
+      ]
+    }
+  ]
+}

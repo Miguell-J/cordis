@@ -1,0 +1,3 @@
+# Architecture decision
+
+Use Python standard library CSV streaming instead of pandas: the workload is one-pass grouped scalar statistics, so a dataframe dependency and full input materialization are unnecessary. Parsing yields typed group/value pairs; aggregation is independent of files and CLI; CLI owns input path and safe failure response. Welford computes population variance, Neumaier compensation stabilizes sums. State is bounded by group count; there is no server or cross-user state. T001/T002/T004 write independent scopes; T003 depends on parser and accumulator.

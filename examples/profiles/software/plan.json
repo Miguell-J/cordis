@@ -1,0 +1,164 @@
+{
+  "schema_version": "0.1",
+  "run_id": "software-profile-demo",
+  "goal": "Build and validate bounded streaming CSV group statistics CLI",
+  "risk": "low",
+  "assumptions": [
+    "Trusted fixture commands demonstrate a repeatable software profile, not intelligent adapters"
+  ],
+  "tasks": [
+    {
+      "schema_version": "0.1",
+      "id": "T001",
+      "goal": "Implement bounded streaming CSV parser",
+      "owner_role": "worker",
+      "dependencies": [],
+      "inputs": [
+        "specification.json"
+      ],
+      "write_scope": [
+        "csvstats/__init__.py",
+        "csvstats/reading.py"
+      ],
+      "allowed_tools": [
+        "filesystem",
+        "shell"
+      ],
+      "constraints": [
+        "Standard library only; edit only assigned scope; no network or deployment"
+      ],
+      "acceptance_criteria": [
+        "Implement bounded streaming CSV parser according to specification and integrated validation"
+      ],
+      "risk": "low",
+      "outputs": [
+        "csvstats/__init__.py",
+        "csvstats/reading.py"
+      ],
+      "required_validation": [
+        "functional",
+        "regression",
+        "security",
+        "quality",
+        "ci"
+      ]
+    },
+    {
+      "schema_version": "0.1",
+      "id": "T002",
+      "goal": "Implement Welford grouped statistics",
+      "owner_role": "worker",
+      "dependencies": [],
+      "inputs": [
+        "specification.json"
+      ],
+      "write_scope": [
+        "csvstats/statistics.py"
+      ],
+      "allowed_tools": [
+        "filesystem",
+        "shell"
+      ],
+      "constraints": [
+        "Standard library only; edit only assigned scope; no network or deployment"
+      ],
+      "acceptance_criteria": [
+        "Implement Welford grouped statistics according to specification and integrated validation"
+      ],
+      "risk": "low",
+      "outputs": [
+        "csvstats/statistics.py"
+      ],
+      "required_validation": [
+        "functional",
+        "regression",
+        "security",
+        "quality",
+        "ci"
+      ]
+    },
+    {
+      "schema_version": "0.1",
+      "id": "T003",
+      "goal": "Implement stable CLI JSON interface",
+      "owner_role": "worker",
+      "dependencies": [
+        "T001",
+        "T002"
+      ],
+      "inputs": [
+        "specification.json"
+      ],
+      "write_scope": [
+        "csvstats/cli.py"
+      ],
+      "allowed_tools": [
+        "filesystem",
+        "shell"
+      ],
+      "constraints": [
+        "Standard library only; edit only assigned scope; no network or deployment"
+      ],
+      "acceptance_criteria": [
+        "Implement stable CLI JSON interface according to specification and integrated validation"
+      ],
+      "risk": "low",
+      "outputs": [
+        "csvstats/cli.py"
+      ],
+      "required_validation": [
+        "functional",
+        "regression",
+        "security",
+        "quality",
+        "ci"
+      ]
+    },
+    {
+      "schema_version": "0.1",
+      "id": "T004",
+      "goal": "Implement validation suites and engineering handoff",
+      "owner_role": "worker",
+      "dependencies": [],
+      "inputs": [
+        "specification.json"
+      ],
+      "write_scope": [
+        "tests/test_project.py",
+        "docs/**",
+        "README.md"
+      ],
+      "allowed_tools": [
+        "filesystem",
+        "shell"
+      ],
+      "constraints": [
+        "Standard library only; edit only assigned scope; no network or deployment"
+      ],
+      "acceptance_criteria": [
+        "Implement validation suites and engineering handoff according to specification and integrated validation"
+      ],
+      "risk": "low",
+      "outputs": [
+        "tests/test_project.py",
+        "docs/**",
+        "README.md"
+      ],
+      "required_validation": [
+        "functional",
+        "regression",
+        "security",
+        "quality",
+        "ci"
+      ]
+    }
+  ],
+  "required_gates": [
+    "functional",
+    "regression",
+    "security",
+    "quality",
+    "ci",
+    "profile-package"
+  ]
+}

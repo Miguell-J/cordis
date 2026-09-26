@@ -25,6 +25,7 @@ jobs:
       - run: make lint test schemas
       - run: uv run --locked python examples/software/run.py --runs-dir /tmp/orchestration-example
       - run: uv run --locked python examples/parallel/run.py --runs-dir /tmp/orchestration-parallel
+      - run: uv run --locked python examples/profiles/run.py software --runs-dir /tmp/software-profile
       - run: uv build
       - name: Verify standalone wheel with bundled contracts
         run: |
@@ -32,3 +33,4 @@ jobs:
           uv pip install --python /tmp/orchestrator-wheel/bin/python dist/*.whl
           cd /tmp
           /tmp/orchestrator-wheel/bin/codex-orchestrator schemas
+          /tmp/orchestrator-wheel/bin/codex-orchestrator profiles show software

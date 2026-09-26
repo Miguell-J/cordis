@@ -1,0 +1,22 @@
+{
+  "schema_version": "0.1",
+  "run_id": "science-profile-fixture",
+  "goal": "Produce a reproducible computational results package for the approved oscillator fixture, leaving interpretation to the human.",
+  "risk": "low",
+  "required_gates": ["fidelity", "numerical", "reproducibility", "benchmark", "result-integrity", "profile-package"],
+  "assumptions": ["Actual human approval of specification.json is required before execution", "No scientific conclusion is delegated to the runtime"],
+  "tasks": [
+    {
+      "schema_version": "0.1", "id": "T001", "goal": "Implement the approved equations and fixed-step methods from the reviewed source template.", "owner_role": "numerical-worker", "dependencies": [], "inputs": ["specification.json", "templates/solver.py"], "write_scope": ["code/"], "allowed_tools": ["filesystem", "shell"], "constraints": ["Standard library only", "Do not change the model or human specification"], "acceptance_criteria": ["Generated solver implements RK4 and velocity Verlet for the exact approved equations"], "risk": "low", "outputs": ["code/solver.py"], "required_validation": ["fidelity"]
+    },
+    {
+      "schema_version": "0.1", "id": "T002", "goal": "Record baseline and seeded perturbed trajectories for every approved configuration.", "owner_role": "numerical-worker", "dependencies": ["T001"], "inputs": ["code/solver.py", "specification.json"], "write_scope": ["results/raw/"], "allowed_tools": ["filesystem", "shell"], "constraints": ["Cover all 18 configurations", "Preserve raw data and seed"], "acceptance_criteria": ["36 trajectories include all time samples and initial inputs"], "risk": "low", "outputs": ["results/raw/trajectories.csv", "results/raw/perturbation.json"], "required_validation": ["reproducibility"]
+    },
+    {
+      "schema_version": "0.1", "id": "T003", "goal": "Measure development timings under the approved warmup and repetition protocol.", "owner_role": "benchmark-worker", "dependencies": ["T001"], "inputs": ["code/solver.py", "specification.json"], "write_scope": ["results/benchmark.json", "results/environment.json"], "allowed_tools": ["filesystem", "shell"], "constraints": ["Record all raw timings and environment", "Do not claim equivalent accuracy or general performance superiority"], "acceptance_criteria": ["Each configuration has one warmup and five measured solver calls"], "risk": "low", "outputs": ["results/benchmark.json", "results/environment.json"], "required_validation": ["benchmark"]
+    },
+    {
+      "schema_version": "0.1", "id": "T004", "goal": "Derive metrics, summary tables and traceable figures from recorded data.", "owner_role": "figure-worker", "dependencies": ["T002", "T003"], "inputs": ["results/raw/trajectories.csv", "results/benchmark.json", "specification.json"], "write_scope": ["results/metrics.json", "results/summary.csv", "figures/"], "allowed_tools": ["filesystem", "shell"], "constraints": ["No fabricated observations", "No autonomous scientific interpretation"], "acceptance_criteria": ["Metrics include reference error, energy drift, sensitivity and refinement", "SVG plotted coordinates match recorded measurements"], "risk": "low", "outputs": ["results/metrics.json", "results/summary.csv", "figures/trajectory.svg", "figures/convergence.svg", "figures/performance.svg"], "required_validation": ["numerical", "result-integrity"]
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+"""Meaningful checks on the integrated software product, standard library only."""
+
+from __future__ import annotations
+
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from csvstats.reading import MAX_LINE_CHARS, DataError, rows
+from csvstats.statistics import aggregate
+
+
+class FunctionalTests(unittest.TestCase):
+    def test_multiple_groups_population_variance(self) -> None:
+        actual = aggregate(rows(io.StringIO("group,value\nb,5\na,1\na,3\nb,9\n")))
+        self.assertEqual(list(actual), ["a", "b"])
+        self.assertEqual(actual["a"], {"count": 2, "sum": 4.0, "mean": 2.0, "variance": 1.0})
+        self.assertEqual(actual["b"], {"count": 2, "sum": 14.0, "mean": 7.0, "variance": 4.0})
+
+    def test_streaming_consumption(self) -> None:
+        consumed = []
+
+        def source():
+            for value in range(10000):
+                consumed.append(value)
+                yield "g", float(value)
+
+        actual = aggregate(source())
+        self.assertEqual(len(consumed), 10000)
+        self.assertEqual(actual["g"]["count"], 10000)
+        self.assertEqual(actual["g"]["sum"], 49995000.0)
+        self.assertAlmostEqual(actual["g"]["variance"], (10000**2 - 1) / 12)
+
+    def test_cli_contract(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "input.csv"
+            source.write_text("group,value\nquoted,2\nquoted,4\n", encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, "-m", "csvstats.cli", "--input", str(source)],
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, "")
+        value = json.loads(result.stdout)
+        self.assertEqual(value["schema_version"], "1")
+        self.assertEqual(value["groups"]["quoted"]["mean"], 3.0)
+
+
+class RegressionTests(unittest.TestCase):
+    def test_large_offset_variance(self) -> None:
+        actual = aggregate(("g", float(10**12 + i)) for i in (1, 2, 3, 4))
+        self.assertEqual(actual["g"]["variance"], 1.25)
+
+    def test_compensated_sum(self) -> None:
+        actual = aggregate(("g", x) for x in (1e16, 1.0, -1e16))
+        self.assertEqual(actual["g"]["sum"], 1.0)
+        self.assertAlmostEqual(actual["g"]["mean"], 1.0 / 3.0)
+
+    def test_empty_and_singleton(self) -> None:
+        self.assertEqual(aggregate(rows(io.StringIO("group,value\n"))), {})
+        actual = aggregate(rows(io.StringIO("group,value\na,-7\n")))
+        self.assertEqual(actual["a"]["variance"], 0.0)
+        self.assertEqual(actual["a"]["mean"], -7.0)
+
+    def test_quoted_delimiter(self) -> None:
+        actual = aggregate(rows(io.StringIO('group,value\n"a,b",3\n')))
+        self.assertEqual(actual["a,b"]["sum"], 3.0)
+
+
+class SecurityTests(unittest.TestCase):
+    def test_total_input_limit(self) -> None:
+        text = "group,value\n" + (("a" * 1000) + ",1\n") * 18000
+        with self.assertRaisesRegex(DataError, "input exceeds"):
+            list(rows(io.StringIO(text)))
+
+    def test_fifo_cannot_hang_cli(self) -> None:
+        if not hasattr(os, "mkfifo"):
+            self.skipTest("FIFO requires POSIX")
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "fifo"
+            os.mkfifo(source)
+            result = subprocess.run(
+                [sys.executable, "-m", "csvstats.cli", "--input", str(source)],
+                capture_output=True,
+                text=True,
+                timeout=3,
+            )
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(json.loads(result.stderr)["error"], "INVALID_INPUT")
+
+    def test_reject_invalid_numbers_and_headers(self) -> None:
+        for value in ("nan", "inf", "-inf", "1e101", "__import__('os').system('bad')"):
+            with self.subTest(value=value), self.assertRaises(DataError):
+                list(rows(io.StringIO(f"group,value\na,{value}\n")))
+        for header in ("group,value,value", "value,group", "", "group"):
+            with self.subTest(header=header), self.assertRaises(DataError):
+                list(rows(io.StringIO(header + "\n")))
+
+    def test_row_group_field_and_line_limits(self) -> None:
+        with self.assertRaisesRegex(DataError, "row limit"):
+            list(rows(io.StringIO("group,value\na,1\na,2\n"), max_rows=1))
+        with self.assertRaisesRegex(ValueError, "Group limit"):
+            aggregate((("a", 1.0), ("b", 2.0)), max_groups=1)
+        with self.assertRaisesRegex(DataError, "field character"):
+            list(rows(io.StringIO("group,value\n" + "x" * 1025 + ",1\n")))
+        with self.assertRaisesRegex(DataError, "line"):
+            list(rows(io.StringIO("group,value\n" + "x" * MAX_LINE_CHARS + ",1\n")))
+
+    def test_safe_cli_errors_do_not_echo_secret(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "private-input.csv"
+            source.write_text("group,value\na,private-token-do-not-echo\n", encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, "-m", "csvstats.cli", "--input", str(source)],
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, "")
+        self.assertNotIn("private-token", result.stderr)
+        self.assertNotIn("private-input", result.stderr)
+        self.assertEqual(json.loads(result.stderr)["error"], "INVALID_INPUT")
+
+    def test_invalid_utf8_cli_error(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "invalid.csv"
+            source.write_bytes(b"group,value\na,\xff\n")
+            result = subprocess.run(
+                [sys.executable, "-m", "csvstats.cli", "--input", str(source)],
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(json.loads(result.stderr)["error"], "INVALID_INPUT")
+
+    def test_malformed_csv_and_bounds(self) -> None:
+        for text in ('group,value\n"unterminated,1\n', "group,value\na,1,2\n", "group,value\n,1\n"):
+            with self.subTest(text=text), self.assertRaises(DataError):
+                list(rows(io.StringIO(text)))
+        for bound in (0, -1, 100001):
+            with self.subTest(bound=bound), self.assertRaises(DataError):
+                list(rows(io.StringIO("group,value\n"), max_rows=bound))
+
+
+if __name__ == "__main__":
+    unittest.main()

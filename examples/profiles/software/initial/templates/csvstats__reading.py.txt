@@ -1,0 +1,58 @@
+"""CSV input contract and bounded incremental parsing."""
+
+from __future__ import annotations
+
+import csv
+import math
+from collections.abc import Iterator
+from typing import TextIO
+
+MAX_ROWS = 100_000
+MAX_FIELD_CHARS = 1_024
+MAX_LINE_CHARS = 16_384
+MAX_INPUT_CHARS = 16 * 1024 * 1024
+MAX_ABSOLUTE_VALUE = 1e100
+
+
+class DataError(ValueError):
+    """Safe user-facing error; never include original record bodies."""
+
+
+def _bounded_lines(stream: TextIO) -> Iterator[str]:
+    total = 0
+    while line := stream.readline(MAX_LINE_CHARS + 1):
+        total += len(line)
+        if len(line) > MAX_LINE_CHARS:
+            raise DataError("CSV physical line exceeds character limit")
+        if total > MAX_INPUT_CHARS:
+            raise DataError("CSV input exceeds character limit")
+        yield line
+
+
+def rows(stream: TextIO, *, max_rows: int = MAX_ROWS) -> Iterator[tuple[str, float]]:
+    if not 1 <= max_rows <= MAX_ROWS:
+        raise DataError("max_rows must be between 1 and 100000")
+    reader = csv.reader(_bounded_lines(stream), strict=True)
+    try:
+        header = next(reader, None)
+        if header != ["group", "value"]:
+            raise DataError("CSV header must be exactly group,value")
+        for count, record in enumerate(reader, start=1):
+            if count > max_rows:
+                raise DataError("CSV row limit exceeded")
+            if len(record) != 2:
+                raise DataError(f"CSV record {count} must have two fields")
+            if any(len(field) > MAX_FIELD_CHARS for field in record):
+                raise DataError(f"CSV record {count} exceeds field character limit")
+            group = record[0].strip()
+            if not group or any(ord(char) < 32 for char in group):
+                raise DataError(f"CSV record {count} has an invalid group")
+            try:
+                value = float(record[1])
+            except ValueError as error:
+                raise DataError(f"CSV record {count} has a nonnumeric value") from error
+            if not math.isfinite(value) or abs(value) > MAX_ABSOLUTE_VALUE:
+                raise DataError(f"CSV record {count} has an unsupported numeric value")
+            yield group, value
+    except csv.Error as error:
+        raise DataError("CSV syntax is invalid or exceeds parser field limits") from error

@@ -13,7 +13,7 @@
     "tasks": {"type": "array", "minItems": 1, "items": {"$ref": "task.schema.json"}},
     "required_gates": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
     "human_decisions": {"type": "array", "items": {"type": "string"}},
-    "metadata": {"type": "object", "additionalProperties": true}
+    "metadata": {"type": "object", "properties": {"domain_profile": {"$ref": "profile-binding.schema.json"}}, "additionalProperties": true}
   },
   "additionalProperties": false
 }

@@ -226,6 +226,11 @@ class RunStore:
     def verify(self, run: RunState) -> None:
         self.contracts.validate("run-state", run)
         plan = checked_plan(self.contracts, run["plan"])
+        from .core.packages import binding
+
+        bound = binding(plan)
+        if bound and bound["definition"]["id"] != run["profile"]:
+            raise CoreError("PROFILE_MISMATCH", "Pinned profile differs from run profile")
         if plan["run_id"] != run["run_id"] or plan["goal"] != run["goal"]:
             raise CoreError("STATE_CORRUPT", "Run and accepted plan identities differ")
         TaskDAG(plan["tasks"]).ready(run["task_status"])
@@ -350,6 +355,11 @@ class RunStore:
         plan = checked_plan(self.contracts, document)
         if profile not in {"software", "science"}:
             raise CoreError("PROFILE_INVALID", "Profile must be software or science")
+        from .core.packages import binding
+
+        bound = binding(plan)
+        if bound and bound["definition"]["id"] != profile:
+            raise CoreError("PROFILE_MISMATCH", "Pinned profile differs from run profile")
         actor = Actor(id=orchestrator_id, role="orchestrator")
         validate_actor(actor)
         run = new_run(plan, profile, orchestrator_id)

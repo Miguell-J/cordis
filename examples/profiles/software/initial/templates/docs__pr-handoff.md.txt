@@ -1,0 +1,3 @@
+# PR handoff
+
+Proposed base: main. Change: bounded streaming CSV grouped statistics CLI plus tests and engineering documentation. Review integrated commit/diff, JSON contract, parser limits, Welford variance semantics and local validation evidence. No migration or credentials. Source baseline is retained and rollback is its Git commit. External PR publication/release/deployment is not performed by this fixture; use current run artifacts and actual Git commit for a human-reviewed handoff. Any production deployment, API break or unresolved security issue requires separate authorization.

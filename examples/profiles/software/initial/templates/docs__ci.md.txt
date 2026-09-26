@@ -1,0 +1,3 @@
+# Local CI evidence
+
+Run `python validate.py ci` from the integrated workspace; it executes all functional/regression/security unittest checks plus compile validation. The scenario driver preserves actual command, exit status and output as evidence. Mode is local: this document does not claim a remote GitHub Actions run for the disposable product, nor a deployment. Host orchestrator CI separately validates this fixture.

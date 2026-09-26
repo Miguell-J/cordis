@@ -482,3 +482,9 @@ Managed artifacts use SHA-256 names and are verified on reload. Files are writte
 The storage model targets Linux and a trusted local filesystem supporting flock, atomic rename, and directory fsync. It is not a multi-user service, distributed database, sandbox, or signed evidence ledger. Actor declarations and locally supplied evidence are trusted inputs. The runtime detects structural errors, invalid transitions, missing/stale evidence, and accidental byte corruption; it cannot certify the truth of a fabricated test report or prevent an authorized local operator from replacing all files.
 
 [ADR 0001](adr/0001-executable-core.md) records the original core; [ADR 0002](adr/0002-isolated-execution.md) records v0.3 execution. [Migration](MIGRATION_V0_3.md) describes the versioned `RunState` change. Full replay, authenticated adapters, production domain profiles, and capability governance remain later milestones.
+
+## v0.4 domain adapters
+
+`profiles/` compiles canonical specification/definition snapshots into plan metadata and verifies immutable result manifests. Generic `core/packages.py` handles pinned check roles, identity/revision/digest/category rules; it contains no equations, solvers or provider dispatch. Schemas are the single authority for canonical profile definitions.
+
+The existing state machine/DAG/executor remains shared. Software and numerical algorithms live in external projects/examples. Result packaging requires current successful integration and ordinary Git blob equality for integrated outputs, separating external review evidence. Registration grants no gate; independent validation and final audit still govern completion. See [ADR 0003](adr/0003-production-domain-profiles.md).

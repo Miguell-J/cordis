@@ -1,0 +1,62 @@
+{
+  "schema_version": "0.4",
+  "objective": "Deliver a bounded, dependency-free streaming CSV grouped statistics CLI with audited engineering artifacts",
+  "repository": {
+    "entrypoints": [
+      "python -m csvstats.cli --input INPUT.csv"
+    ],
+    "interfaces": [
+      "UTF-8 CSV header exactly group,value",
+      "JSON schema_version=1 groups mapping with count,sum,mean,population variance",
+      "Invalid input exits 2 with safe JSON stderr and no stdout"
+    ],
+    "dependencies": [
+      "Python 3.12+ standard library only"
+    ]
+  },
+  "constraints": [
+    "No network, deployment, credentials, eval or input-derived commands",
+    "Maximum 100000 rows,10000 groups,1024 characters per field,16384 per physical line,16Mi characters total",
+    "Finite numeric magnitude <=1e100; one-pass statistics; memory proportional to group count",
+    "No production release or external PR creation in this fixture"
+  ],
+  "acceptance_criteria": [
+    "Correct grouped count,sum,mean,population variance",
+    "Deterministic group ordering and JSON envelope",
+    "Cancellation regression sum preserved; offset variance stable for tested range",
+    "Reject malformed CSV,nonfinite numbers,oversized input and invalid UTF-8 without input leaks"
+  ],
+  "test_strategy": [
+    "Functional API and real CLI integration tests",
+    "Regression tests for cancellation,offset variance,empty input,singleton,quoted delimiter",
+    "Security tests for malformed data,bounds,UTF-8 and no secret echo",
+    "Local CI runs entire unittest suite and parses/compiles product sources"
+  ],
+  "security_review": [
+    "Untrusted CSV crosses parser boundary with explicit character,row,group,numeric limits",
+    "Input path is trusted operator configuration; no arbitrary tool network requests",
+    "CSV text is data, never executable; output JSON does not execute spreadsheet formulas",
+    "Worktrees isolate writes but do not sandbox trusted shell commands"
+  ],
+  "migration": "New CLI version 1; no existing API/database to migrate",
+  "rollout": "Review integrated diff and attach local evidence before external PR Deploy/release only after separate human authorization; rollback to baseline Git commit",
+  "ci": {
+    "mode": "local",
+    "commands": [
+      [
+        "{python}",
+        "validate.py",
+        "ci"
+      ]
+    ]
+  },
+  "pr": {
+    "base": "main",
+    "summary": "Add bounded CSV grouped statistics CLI and engineering validation package",
+    "review_requirements": [
+      "Review parser trust boundary and resource limits",
+      "Review Welford population variance contract and cancellation regression",
+      "Review local CI evidence; external CI not claimed"
+    ]
+  }
+}

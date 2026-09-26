@@ -16,7 +16,8 @@ from .core.gates import (
     require_passed,
     validate_gate_name,
 )
-from .core.reports import inspect_report, receipt, require_revision, same_run
+from .core.packages import binding
+from .core.reports import inspect_report, receipt, require_coverage, require_revision, same_run
 from .core.state import (
     Actor,
     AgentResult,
@@ -216,6 +217,10 @@ class Runtime:
             names, verdict, references = inspect_report(
                 self.store.contracts, run, kind, document, actor
             )
+            if kind == "validation":
+                from .profiles.service import report_package
+
+                report_package(self.store, run, document)
             folder = "audit" if kind in {"plan_audit", "global_audit"} else "validation"
             ref = self.store.put(run, canonical_json(document), kind=kind, folder=folder)
             if verdict != "pass":
@@ -260,6 +265,9 @@ class Runtime:
             if gate not in run["required_gates"] or not gate.startswith("human:"):
                 raise CoreError("GATE_INVALID", "Decision must name a required human gate")
             require_evidence(run, evidence)
+            bound = binding(run["plan"])
+            if bound and gate in bound["definition"]["human_gates"]:
+                require_coverage(evidence, [run["plan_ref"]])
             payload = {
                 "gate": gate,
                 "approved": approved,
@@ -327,6 +335,15 @@ class Runtime:
                     "Replacement requires PLAN and the original goal; new goals need a new run",
                 )
             require_settled(run)
+            previous_profile = binding(run["plan"])
+            replacement_profile = binding(plan)
+            if previous_profile and (
+                replacement_profile is None
+                or replacement_profile["definition"] != previous_profile["definition"]
+            ):
+                raise CoreError(
+                    "PROFILE_DOWNGRADE", "Replanning cannot remove or weaken the bound profile"
+                )
             run["plan"] = plan
             run["plan_revision"] += 1
             run["risk"] = effective_risk(plan)

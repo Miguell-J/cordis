@@ -156,4 +156,12 @@ Failures return through explicit `failure_triage` and the smallest repair scope.
 
 The v0.3 adapter runs bounded concurrent tasks in Git worktrees and integrates separately. Use `execution configure RUN --repository PATH` before tasks start; dispatch with `execution run RUN SPEC` only after stage/gate eligibility. Configuration does not take a specification. Commands are trusted argv vectors with timeouts and bounded captured output; do not infer them from task prose. Scopes are exact files, directory paths ending in `/`, or terminal `/**`.
 
-Worktrees are not a security sandbox and confer no new network/credential authority. Capability/MCP governance is deferred to v0.5; production domain profiles remain v0.4. No provider-specific execution details belong in the kernel. Verified v0.2 manual runs remain compatible; managed execution requires explicit `migrate RUN`, which preserves prior evidence without inventing attempts.
+Worktrees are not a security sandbox and confer no new network/credential authority. Capability/MCP governance is deferred to v0.5; production domain profiles are explicit v0.4 adoption. No provider-specific execution details belong in the kernel. Verified v0.2 manual runs remain compatible; managed execution requires explicit `migrate RUN`, which preserves prior evidence without inventing attempts.
+
+
+## v0.4 profile discipline
+
+- Adopt canonical profile definitions/specifications explicitly; preserve the immutable plan snapshot and required reviewer roles. Do not weaken the profile during replan.
+- Register actual integrated code/data/specification and review evidence separately. Package registration is not approval; cite the package and all children in the independent artifact validation.
+- Scientific input changes require fresh actual human approval of the current plan/specification; test fixture declarations cannot stand in for researcher consent. Never insert solvers, product algorithms, provider SDKs or MCP dispatch into the generic kernel.
+- Validate integrated outputs with substantive commands and domain checks, then obtain actual independent final review. Record local vs remote CI/handoff honestly. v0.5 capabilities remain deferred.
