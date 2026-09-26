@@ -1,0 +1,3 @@
+# Repository discovery
+
+Disposable baseline has a trusted task materializer, source templates and validator. There is no service/database/deployment, third-party runtime dependency, credential, prior public API or application history to migrate. Target modules: CSV parsing, grouped accumulators, CLI, tests. Entry point is `python -m csvstats.cli`; data is UTF-8 CSV and output is JSON stdout. Git baseline and integration commits are recorded by the common kernel.

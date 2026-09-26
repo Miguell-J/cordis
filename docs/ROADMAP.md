@@ -39,7 +39,7 @@ No production-grade runtime enforcement is required yet.
 
 ## v0.2 — Executable Orchestration Core
 
-Implementation: local executable core. See [validation and Definition of Done evidence](VALIDATION_V0_2.md). v0.3 implementation is described below; v0.4 and later remain planned.
+Implementation: local executable core. See [validation and Definition of Done evidence](VALIDATION_V0_2.md). v0.3 implementation is described below; v0.4 implementation/validation status is recorded in [its evidence report](VALIDATION_V0_4.md); v0.5 and later remain planned.
 
 ### Goal
 Move orchestration semantics from convention toward machine-enforced execution.
@@ -70,7 +70,7 @@ Given a plan JSON document, the runtime can:
 
 ## v0.3 — Isolation, Parallelism, and Recovery
 
-Implementation scope: local trusted-command adapter, isolated Git worktrees, explicit integration, bounded retries, and resumable attempt records. See [ADR 0002](adr/0002-isolated-execution.md) and [Operations](OPERATIONS.md). [Validation and Definition of Done evidence](VALIDATION_V0_3.md) records the executed acceptance checks. v0.4 and later remain planned.
+Implementation scope: local trusted-command adapter, isolated Git worktrees, explicit integration, bounded retries, and resumable attempt records. See [ADR 0002](adr/0002-isolated-execution.md) and [Operations](OPERATIONS.md). [Validation and Definition of Done evidence](VALIDATION_V0_3.md) records the executed acceptance checks. v0.4 implementation/validation status is recorded in [its evidence report](VALIDATION_V0_4.md); v0.5 and later remain planned.
 
 ### Goal
 Make concurrent multi-agent work safe enough for real repository and experiment work.
@@ -91,6 +91,8 @@ The runtime can execute at least three independent tasks concurrently, isolate w
 ---
 
 ## v0.4 — Production Domain Profiles
+
+Implementation: pinned canonical definitions/specifications, role-specific validation and current integrated result packages. See [ADR 0003](adr/0003-production-domain-profiles.md), [migration](MIGRATION_V0_4.md) and [validation status](VALIDATION_V0_4.md). Human scientific approval and actual acceptance evidence determine completion; implementation alone does not.
 
 ### Goal
 Prove that the orchestration kernel is genuinely domain-generic.

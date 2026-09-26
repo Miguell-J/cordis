@@ -76,8 +76,16 @@ Changes to orchestration semantics must update the relevant docs, schemas, polic
 - Reports must carry current `metadata.plan_revision` and `metadata.work_revision` and reference actual registered evidence. Never relabel old evidence as new validation after repair.
 - Actor IDs/roles are trusted local declarations, not authentication or cryptographic independence. Obtain real independent reviews and human decisions outside the runtime. Existing user authorization can be recorded when applicable; never fabricate it.
 - Scientific specification approval concerns the human-supplied computational experiment. The human owns hypotheses, mathematics, models, interpretation, and conclusions; the system implements and validates computation.
-- v0.3 execution uses a separate trusted argv specification and outer local process/Git adapters. Keep core provider-neutral. Worktree checks are not an OS sandbox; capability enforcement/MCP remain v0.5, and production profiles remain v0.4.
+- v0.3 execution uses a separate trusted argv specification and outer local process/Git adapters. Keep core provider-neutral. Worktree checks are not an OS sandbox; capability enforcement/MCP remain v0.5, and production profiles are explicit v0.4 adoption.
 - Recover managed attempts explicitly, preserve successful siblings, and never automatically rerun an uncertain command outcome. Retry requires recorded changed information, evidence, classification, and policy budget. Drain live work before triage or revision changes.
 - Any critical graph/transition/gate/persistence change needs meaningful regression tests. Run the full suite, schema checks, static checks, and the executable example before claiming a milestone complete. Record the actual evidence; do not claim CI success without checking it.
 
 See `docs/OPERATIONS.md`, `docs/MIGRATION_V0_3.md`, and `docs/adr/0002-isolated-execution.md` for the implemented boundaries.
+
+
+## v0.4 profile discipline
+
+- Adopt canonical profile definitions/specifications explicitly; preserve the immutable plan snapshot and required reviewer roles. Do not weaken the profile during replan.
+- Register actual integrated code/data/specification and review evidence separately. Package registration is not approval; cite the package and all children in the independent artifact validation.
+- Scientific input changes require fresh actual human approval of the current plan/specification; test fixture declarations cannot stand in for researcher consent. Never insert solvers, product algorithms, provider SDKs or MCP dispatch into the generic kernel.
+- Validate integrated outputs with substantive commands and domain checks, then obtain actual independent final review. Record local vs remote CI/handoff honestly. v0.5 capabilities remain deferred.

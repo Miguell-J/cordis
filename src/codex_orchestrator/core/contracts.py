@@ -19,6 +19,11 @@ from codex_orchestrator.core.errors import CoreError
 MAX_JSON_BYTES = 16 * 1024 * 1024
 type JSONValue = None | bool | int | float | str | list[JSONValue] | dict[str, JSONValue]
 CONTRACT_NAMES = (
+    "profile-definition",
+    "software-spec",
+    "experiment-spec",
+    "profile-binding",
+    "result-package",
     "execution-spec",
     "agent-result",
     "audit-report",

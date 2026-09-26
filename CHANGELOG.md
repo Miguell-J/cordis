@@ -2,6 +2,20 @@
 
 All notable architectural and contract changes should be recorded here.
 
+## [0.4.0] - Unreleased
+
+### Added
+
+- Canonical versioned software and computational-experiment profile definitions and input schemas, pinned explicitly in immutable plan metadata.
+- Automatic profile validation gates, declared reviewer-role enforcement, and guarded profile/specification replanning.
+- Result-package schema and CLI preparation, registration and verification; manifests bind current revisions and compare integrated artifact bytes to Git blobs.
+- Substantial streaming CSV project and numerical reference fixture using the same managed executor, integration, evidence and report gates.
+- Domain-specific regression/tamper tests, profile migration notes and ADR 0003.
+
+### Compatibility and boundaries
+
+RunState/execution schema 0.3 and plan/report schema 0.1 remain supported. Unbound legacy runs keep their behavior. Profile registration is not validation approval; human scientific authorization must be real and reference the pinned input. Linux/trusted-command/declared-identity boundaries remain. No v0.5 capability/MCP/provider integration, deployment or scientific conclusions are added. Executed acceptance and outstanding authority gates are recorded separately in `docs/VALIDATION_V0_4.md`.
+
 ## [0.3.0] - Unreleased
 
 ### Added

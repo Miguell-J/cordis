@@ -1,0 +1,54 @@
+"""JSON stdout, bounded safe errors on stderr, no writes or network access."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import stat
+import sys
+from pathlib import Path
+from typing import TextIO
+
+from .reading import MAX_ROWS, DataError, rows
+from .statistics import MAX_GROUPS, aggregate
+
+
+def _open_input(path: Path) -> TextIO:
+    flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_NOFOLLOW", 0)
+    descriptor = os.open(path, flags)
+    try:
+        if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+            raise DataError("Input must be a regular local file")
+        return os.fdopen(descriptor, encoding="utf-8", newline="")
+    except BaseException:
+        os.close(descriptor)
+        raise
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", required=True, type=Path)
+    parser.add_argument("--max-rows", type=int, default=MAX_ROWS)
+    parser.add_argument("--max-groups", type=int, default=MAX_GROUPS)
+    options = parser.parse_args(argv)
+    try:
+        with _open_input(options.input) as stream:
+            result = aggregate(
+                rows(stream, max_rows=options.max_rows), max_groups=options.max_groups
+            )
+        print(
+            json.dumps({"schema_version": "1", "groups": result}, sort_keys=True, allow_nan=False)
+        )
+    except (DataError, ValueError, OSError, UnicodeError):
+        # Do not print paths, raw records or traceback bodies from untrusted CSV input.
+        print(
+            json.dumps({"error": "INVALID_INPUT", "message": "CSV or input limits invalid"}),
+            file=sys.stderr,
+        )
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

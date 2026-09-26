@@ -190,3 +190,11 @@ Attempt records bind task ID, plan/work revision, command, base commit, branch, 
 Integration records bind the ordered task commits and integration workspace to the current revision. Integration failure keeps task outcomes available for scoped repair. Integration success still requires a report carrying current task-result evidence, then independent validation and final audit.
 
 Failure records carry category, code, assumption, fingerprint, evidence, route, analyst attribution, and changed-information/retry authorization. Actor IDs are declarations: the operator must actually obtain the independent analysis they record. Neither an exit code nor the adapter fabricates an independent reviewer or human decision.
+
+## v0.4 profile and package artifacts
+
+Optional `Plan.metadata.domain_profile` contains schema version 0.4, a complete canonical definition and schema-valid software/experiment specification. The definition adds required checks/roles/category origins/human gates. Existing plan/report versions remain 0.1 and RunState remains 0.3. Profiles are explicit adoption; old snapshots are not relabeled.
+
+A `result-package` manifest identifies the current run/profile version, immutable plan reference/revisions, specification digest, current integration reference/commit and registered members with path/category/origin/reference/digest/size. Paths are relative and nontraversing. Integrated members are ordinary Git blobs, not symlinks or arbitrary URLs. `origin: evidence` explicitly denotes external review/provenance bytes.
+
+The independent artifact reviewer's ValidationReport includes check `profile-package`, `metadata.package_ref`, the package and all member references plus current integration lineage. Package registration alone does not pass validation. Stale packages cannot authorize repaired work. Bound human specification receipts reference the current plan snapshot; real external consent remains an operator responsibility.

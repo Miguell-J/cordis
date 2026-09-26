@@ -1,0 +1,95 @@
+{
+  "schema_version": "0.4",
+  "experiment_id": "harmonic-oscillator-computational-fixture",
+  "human_specification": {
+    "source": "Proposed bounded demonstration fixture; execution requires an actual human specification receipt.",
+    "question": "How do the two approved fixed-step implementations behave against the analytic reference across the specified steps and frequencies?",
+    "hypothesis": "No research hypothesis is asserted; this is a computational validation fixture.",
+    "model_id": "dimensionless-harmonic-oscillator-v1",
+    "equations": [
+      "dx/dt = v",
+      "dv/dt = -omega^2*x"
+    ],
+    "assumptions": [
+      "Constant positive omega",
+      "Dimensionless variables",
+      "Closed deterministic system",
+      "Analytic reference x=cos(omega*t), v=-omega*sin(omega*t) for baseline inputs"
+    ],
+    "units": "All variables dimensionless: t, x, v and omega.",
+    "initial_conditions": {
+      "x": 1.0,
+      "v": 0.0
+    },
+    "observables": [
+      "scaled trajectory error",
+      "relative energy drift",
+      "refinement order",
+      "initial perturbation sensitivity residual",
+      "development timing"
+    ],
+    "interpretation_owner": "human"
+  },
+  "computation": {
+    "parameters": {
+      "omega": [
+        0.5,
+        1.0,
+        2.0
+      ],
+      "dt": [
+        0.1,
+        0.05,
+        0.025
+      ],
+      "end_time": 10.0,
+      "perturbation_epsilon": 1e-06,
+      "rk4_order": [
+        3.7,
+        4.3
+      ],
+      "verlet_order": [
+        1.7,
+        2.3
+      ]
+    },
+    "methods": [
+      "rk4",
+      "velocity_verlet"
+    ],
+    "precision": "IEEE-754 binary64 Python float",
+    "tolerances": {
+      "rk4_max_scaled_error": 0.001,
+      "verlet_max_scaled_error": 0.05,
+      "max_relative_energy_drift": 0.02,
+      "max_sensitivity_error": 1e-07,
+      "reproduction_absolute": 1e-11
+    },
+    "seeds": [
+      4217
+    ],
+    "validation": [
+      "fidelity",
+      "numerical",
+      "reproducibility",
+      "benchmark",
+      "result-integrity"
+    ],
+    "benchmark": {
+      "warmup": 1,
+      "repetitions": 5
+    }
+  },
+  "outputs": [
+    "code/solver.py",
+    "results/raw/trajectories.csv",
+    "results/raw/perturbation.json",
+    "results/summary.csv",
+    "results/metrics.json",
+    "results/benchmark.json",
+    "results/environment.json",
+    "figures/trajectory.svg",
+    "figures/convergence.svg",
+    "figures/performance.svg"
+  ]
+}

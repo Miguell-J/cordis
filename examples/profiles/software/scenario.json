@@ -1,0 +1,159 @@
+{
+  "profile": "software",
+  "specification": "specification.json",
+  "plan": "plan.json",
+  "max_workers": 3,
+  "tasks": {
+    "T001": {
+      "argv": [
+        "{python}",
+        "fixture_worker.py",
+        "T001"
+      ],
+      "timeout_seconds": 30
+    },
+    "T002": {
+      "argv": [
+        "{python}",
+        "fixture_worker.py",
+        "T002"
+      ],
+      "timeout_seconds": 30
+    },
+    "T003": {
+      "argv": [
+        "{python}",
+        "fixture_worker.py",
+        "T003"
+      ],
+      "timeout_seconds": 30
+    },
+    "T004": {
+      "argv": [
+        "{python}",
+        "fixture_worker.py",
+        "T004"
+      ],
+      "timeout_seconds": 30
+    }
+  },
+  "validators": [
+    {
+      "role": "tester",
+      "checks": [
+        "functional"
+      ],
+      "argv": [
+        "{python}",
+        "validate.py",
+        "functional"
+      ]
+    },
+    {
+      "role": "tester",
+      "checks": [
+        "regression"
+      ],
+      "argv": [
+        "{python}",
+        "validate.py",
+        "regression"
+      ]
+    },
+    {
+      "role": "security-reviewer",
+      "checks": [
+        "security"
+      ],
+      "argv": [
+        "{python}",
+        "validate.py",
+        "security"
+      ]
+    },
+    {
+      "role": "quality-reviewer",
+      "checks": [
+        "quality"
+      ],
+      "argv": [
+        "{python}",
+        "validate.py",
+        "quality"
+      ]
+    },
+    {
+      "role": "tester",
+      "checks": [
+        "ci"
+      ],
+      "argv": [
+        "{python}",
+        "validate.py",
+        "ci"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "csvstats/reading.py",
+      "category": "code",
+      "origin": "integration"
+    },
+    {
+      "path": "csvstats/statistics.py",
+      "category": "code",
+      "origin": "integration"
+    },
+    {
+      "path": "csvstats/cli.py",
+      "category": "code",
+      "origin": "integration"
+    },
+    {
+      "path": "tests/test_project.py",
+      "category": "code",
+      "origin": "integration"
+    },
+    {
+      "path": "docs/discovery.md",
+      "category": "discovery",
+      "origin": "evidence"
+    },
+    {
+      "path": "docs/architecture.md",
+      "category": "architecture",
+      "origin": "evidence"
+    },
+    {
+      "path": "docs/test-strategy.md",
+      "category": "test-strategy",
+      "origin": "evidence"
+    },
+    {
+      "path": "docs/security.md",
+      "category": "security",
+      "origin": "evidence"
+    },
+    {
+      "path": "docs/ci.md",
+      "category": "ci",
+      "origin": "evidence"
+    },
+    {
+      "path": "docs/pr-handoff.md",
+      "category": "pr-handoff",
+      "origin": "evidence"
+    },
+    {
+      "path": "README.md",
+      "category": "architecture",
+      "origin": "evidence"
+    },
+    {
+      "path": "validate.py",
+      "category": "code",
+      "origin": "integration"
+    }
+  ]
+}

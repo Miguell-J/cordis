@@ -7,6 +7,7 @@ from .dag import TaskDAG
 from .errors import CoreError
 from .evidence import add_contributor, require_evidence, require_independent
 from .gates import BASE_GATES, require_passed
+from .packages import validation_roles
 from .state import (
     Actor,
     AgentResult,
@@ -130,6 +131,7 @@ def inspect_report(
     if kind == "validation":
         contracts.validate("validation-report", document)
         validation = cast(ValidationReport, document)
+        validation_roles(run, validation, actor)
         same_run(run, validation["run_id"])
         require_revision(run, validation.get("metadata", {}))
         if run["state"] != "validation" or actor["role"] != validation["validator_role"]:

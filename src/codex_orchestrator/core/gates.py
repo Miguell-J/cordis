@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from .dag import TaskDAG
 from .errors import CoreError
+from .packages import binding
 from .state import Plan, Receipt, RunState, effective_risk
 
 BASE_GATES = frozenset({"plan_audit", "integration", "validation", "global_audit"})
@@ -19,6 +20,10 @@ def validate_gate_name(name: str) -> None:
 
 def required_gates(plan: Plan, profile: str, extra: list[str] | None = None) -> list[str]:
     gates = set(BASE_GATES) | set(plan["required_gates"]) | set(extra or [])
+    bound = binding(plan)
+    if bound:
+        gates.update(bound["definition"]["checks"])
+        gates.update(bound["definition"]["human_gates"])
     for task in plan["tasks"]:
         for name in task.get("required_validation", []):
             if name in BASE_GATES or name.startswith("human:"):

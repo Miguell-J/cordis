@@ -515,3 +515,13 @@ Scientific experiments are still software and therefore inherit core engineering
 The scientific profile adds experiment-specific requirements such as numerical robustness, benchmark fairness, configuration provenance, and result traceability.
 
 The orchestrator is therefore best understood as a **computational laboratory operator**: it converts the researcher's mathematical specification into reliable experimental evidence while leaving the science itself under human ownership.
+
+## Executable v0.4 contract
+
+Adopt `profiles prepare science PLAN SPEC` using an `experiment-spec` document. Preserve the supplied equations/model/assumptions/initial conditions and record methods, precision, parameters, seeds, tolerances, validation and a benchmark protocol. The canonical definition and input are fixed in plan evidence; scientific changes require replan and fresh real human authorization. A bound `human:specification` receipt must cite the current immutable plan/specification.
+
+Mandatory checks: `fidelity` by `implementation-validator`, `numerical` by `numerical-validator`, `reproducibility` by `reproducibility-validator`, `benchmark` by `benchmark-validator`, and `result-integrity`/`profile-package` by `artifact-reviewer`. Check labels do not substitute for actual independent numerical/code review.
+
+The result package requires integrated code, canonical specification, raw data, summaries, figures, metrics and benchmark artifacts; environment, validation and reproduction commands/results are explicit registered evidence. Integrated bytes are compared with current Git objects. SVG is an accepted figure format; figures must be traceable to recorded data. Reproduction compares deterministic numerical outputs using declared tolerances, excluding volatile timing and hardware fields.
+
+The [reference fixture](../examples/profiles/science/README.md) proposes an oscillator computation for human approval. Its controlled tests do not establish researcher consent or theoretical validity. The shared example refuses real execution without digest-bound authorization. Scientific interpretation remains outside the kernel and outside computational completion. MCP capability resolution described above remains future v0.5 work.

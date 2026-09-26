@@ -55,6 +55,22 @@ def build_parser() -> ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("schemas", help="Check canonical JSON Schemas")
 
+    profiles = commands.add_parser("profiles", help="Prepare pinned domain policies and packages")
+    profile_commands = profiles.add_subparsers(dest="profile_command", required=True)
+    show = profile_commands.add_parser("show")
+    show.add_argument("profile", choices=("software", "science"))
+    prepare = profile_commands.add_parser("prepare")
+    prepare.add_argument("profile", choices=("software", "science"))
+    prepare.add_argument("file", type=Path, metavar="PLAN")
+    prepare.add_argument("specification", type=Path, metavar="SPEC")
+    package = profile_commands.add_parser("package")
+    package.add_argument("run_id", metavar="RUN")
+    package.add_argument("file", type=Path, metavar="MANIFEST")
+    _actor_options(package)
+    verify_package = profile_commands.add_parser("verify")
+    verify_package.add_argument("run_id", metavar="RUN")
+    verify_package.add_argument("reference", metavar="REFERENCE")
+
     validate = commands.add_parser("validate", help="Validate a contract document")
     validate.add_argument("kind", choices=CONTRACT_NAMES)
     validate.add_argument("file", type=Path)
@@ -282,6 +298,32 @@ def _mutate(runtime: Runtime, args: argparse.Namespace) -> dict[str, object]:
 
 def _dispatch(args: argparse.Namespace) -> tuple[dict[str, object], int]:
     command = _text(args, "command")
+    if command == "profiles":
+        from .profiles.service import ProfileService, definition, prepare
+
+        contracts = Contracts()
+        operation = _text(args, "profile_command")
+        if operation == "show":
+            return dict(definition(contracts, _text(args, "profile"))), 0
+        if operation == "prepare":
+            return dict(
+                prepare(
+                    contracts,
+                    _text(args, "profile"),
+                    read_json(_file(args)),
+                    read_json(cast(Path, args.specification)),
+                )
+            ), 0
+        from .application import Runtime
+
+        service = ProfileService(Runtime(RunStore(cast(Path, args.runs_dir), contracts)))
+        run_id = _text(args, "run_id")
+        if operation == "verify":
+            return {"valid": True, "package": service.verify(run_id, _text(args, "reference"))}, 0
+        reference = service.package(
+            run_id, read_json(_file(args)), _actor(args), _text(args, "reason")
+        )
+        return {"run_id": run_id, "reference": reference}, 0
     if command in {"schemas", "validate"}:
         contracts = Contracts()
         if command == "schemas":

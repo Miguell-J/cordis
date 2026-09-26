@@ -107,3 +107,11 @@ Do not create technology-specific permanent roles unless recurring workloads jus
 ## Completion
 
 Software completion means the integrated result—not merely isolated worker branches—has passed configured validation and audit gates.
+
+## Executable v0.4 contract
+
+Adopt the canonical software definition with `profiles prepare software PLAN SPEC`. The `software-spec` schema captures discovery context, interfaces/dependencies, acceptance criteria, tests, security, migration/rollout and CI/PR handoff. Definitions are pinned in immutable plan evidence, not looked up anew from a mutable role prompt.
+
+Mandatory checks: `functional`/`regression`/`ci` by `tester`, `security` by `security-reviewer`, `quality` by `quality-reviewer`, and `profile-package` by `artifact-reviewer`. All reviewers remain independent of contributors. Actual local CI evidence must be labeled local; it does not prove a remote CI run or a published PR. PR integration in v0.4 is a reviewable handoff, not a GitHub workflow adapter.
+
+The package requires integrated code/specification plus registered discovery, architecture, test strategy, security, CI, PR handoff, validation and environment evidence. See [migration](MIGRATION_V0_4.md) and the [CSV project fixture](../examples/profiles/software/README.md). Generic kernel stages and completion gates are unchanged.

@@ -1,0 +1,56 @@
+"""One-pass, bounded grouped accumulators, independent of CSV and CLI."""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Iterable
+from dataclasses import dataclass
+
+MAX_GROUPS = 10_000
+
+
+@dataclass
+class Accumulator:
+    count: int = 0
+    total: float = 0.0
+    correction: float = 0.0
+    mean: float = 0.0
+    m2: float = 0.0
+
+    def add(self, value: float) -> None:
+        if not math.isfinite(value) or abs(value) > 1e100:
+            raise ValueError("Unsupported numeric value")
+        self.count += 1
+        delta = value - self.mean
+        self.mean += delta / self.count
+        self.m2 += delta * (value - self.mean)
+        # Neumaier compensated sum preserves cancellation better than naive summation.
+        combined = self.total + value
+        if abs(self.total) >= abs(value):
+            self.correction += (self.total - combined) + value
+        else:
+            self.correction += (value - combined) + self.total
+        self.total = combined
+
+    def result(self) -> dict[str, int | float]:
+        return {
+            "count": self.count,
+            "sum": self.total + self.correction,
+            "mean": (self.total + self.correction) / self.count if self.count else 0.0,
+            "variance": max(0.0, self.m2 / self.count) if self.count else 0.0,
+        }
+
+
+def aggregate(
+    records: Iterable[tuple[str, float]], *, max_groups: int = MAX_GROUPS
+) -> dict[str, dict[str, int | float]]:
+    if not 1 <= max_groups <= MAX_GROUPS:
+        raise ValueError("max_groups must be between 1 and 10000")
+    groups: dict[str, Accumulator] = {}
+    for group, value in records:
+        if group not in groups:
+            if len(groups) == max_groups:
+                raise ValueError("Group limit exceeded")
+            groups[group] = Accumulator()
+        groups[group].add(value)
+    return {group: groups[group].result() for group in sorted(groups)}

@@ -1,0 +1,160 @@
+{
+  "profile": "science",
+  "specification": "specification.json",
+  "plan": "plan.json",
+  "max_workers": 3,
+  "tasks": {
+    "T001": {
+      "argv": [
+        "{python}",
+        "tasks.py",
+        "implement"
+      ],
+      "timeout_seconds": 30
+    },
+    "T002": {
+      "argv": [
+        "{python}",
+        "tasks.py",
+        "sweep"
+      ],
+      "timeout_seconds": 30
+    },
+    "T003": {
+      "argv": [
+        "{python}",
+        "tasks.py",
+        "benchmark"
+      ],
+      "timeout_seconds": 30
+    },
+    "T004": {
+      "argv": [
+        "{python}",
+        "tasks.py",
+        "analyze"
+      ],
+      "timeout_seconds": 30
+    }
+  },
+  "validators": [
+    {
+      "role": "implementation-validator",
+      "checks": [
+        "fidelity"
+      ],
+      "argv": [
+        "{python}",
+        "validate.py",
+        "fidelity"
+      ]
+    },
+    {
+      "role": "numerical-validator",
+      "checks": [
+        "numerical"
+      ],
+      "argv": [
+        "{python}",
+        "validate.py",
+        "numerical"
+      ]
+    },
+    {
+      "role": "reproducibility-validator",
+      "checks": [
+        "reproducibility"
+      ],
+      "argv": [
+        "{python}",
+        "validate.py",
+        "reproducibility"
+      ]
+    },
+    {
+      "role": "benchmark-validator",
+      "checks": [
+        "benchmark"
+      ],
+      "argv": [
+        "{python}",
+        "validate.py",
+        "benchmark"
+      ]
+    },
+    {
+      "role": "artifact-reviewer",
+      "checks": [
+        "result-integrity"
+      ],
+      "argv": [
+        "{python}",
+        "validate.py",
+        "result-integrity"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "tasks.py",
+      "category": "code",
+      "origin": "integration"
+    },
+    {
+      "path": "validate.py",
+      "category": "code",
+      "origin": "integration"
+    },
+    {
+      "path": "code/solver.py",
+      "category": "code",
+      "origin": "integration"
+    },
+    {
+      "path": "results/environment.json",
+      "category": "environment",
+      "origin": "evidence"
+    },
+    {
+      "path": "results/raw/trajectories.csv",
+      "category": "raw-data",
+      "origin": "integration"
+    },
+    {
+      "path": "results/raw/perturbation.json",
+      "category": "raw-data",
+      "origin": "integration"
+    },
+    {
+      "path": "results/summary.csv",
+      "category": "summary",
+      "origin": "integration"
+    },
+    {
+      "path": "results/metrics.json",
+      "category": "metrics",
+      "origin": "integration"
+    },
+    {
+      "path": "results/benchmark.json",
+      "category": "benchmark",
+      "origin": "integration"
+    },
+    {
+      "path": "figures/trajectory.svg",
+      "category": "figures",
+      "origin": "integration"
+    },
+    {
+      "path": "figures/convergence.svg",
+      "category": "figures",
+      "origin": "integration"
+    },
+    {
+      "path": "figures/performance.svg",
+      "category": "figures",
+      "origin": "integration"
+    }
+  ],
+  "repository": "."
+}
