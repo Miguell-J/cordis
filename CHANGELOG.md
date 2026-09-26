@@ -2,6 +2,27 @@
 
 All notable architectural and contract changes should be recorded here.
 
+## [0.3.0] - Unreleased
+
+### Added
+
+- explicit trusted argv execution specifications, with bounded local subprocess concurrency, timeouts, and 1 MiB captured output outside the provider-neutral core;
+- task Git branches/worktrees, conservative write-scope conflict checks, changed-path checks, and dedicated integration worktrees;
+- persisted attempts, command outcomes, integration records, failure fingerprints, and explicit classification/retry decisions;
+- bounded retry policy requiring changed information, evidence, and independent failure analysis at the repeated-failure threshold;
+- recovery through durable receipts, execution leases inherited by child processes, and guarded stale-marker recovery;
+- explicit v0.2 RunState migration to v0.3, preserving validated existing evidence and review history.
+
+### Changed
+
+- new RunState snapshots use schema version 0.3 with nullable execution bookkeeping; verified v0.2 snapshots retain compatible manual operation until explicit migration;
+- write scopes support exact files, trailing-slash directories, and terminal `/**`; unsupported wildcard syntax fails closed;
+- operations, migration notes, ADR 0002, and a disposable parallel execution example describe the local execution boundary and retained report gates.
+
+### Boundaries
+
+Worktrees are not a security sandbox. Commands retain operator authority; no capability registry, MCP integration, model dispatch, or production domain profiles are introduced. Successful commands and merges do not replace independent integration/validation/audit reports. Missing execution receipts remain uncertain and are not automatically rerun. Milestone completion and validation results require separate recorded evidence.
+
 ## [0.2.0] - 2026-09-20
 
 ### Added

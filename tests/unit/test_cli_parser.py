@@ -133,4 +133,4 @@ def test_version_is_small_and_side_effect_free(capsys: pytest.CaptureFixture[str
     with pytest.raises(SystemExit) as stop:
         main(["--version"])
     assert stop.value.code == 0
-    assert capsys.readouterr().out.strip() == "0.2.0"
+    assert capsys.readouterr().out.strip() == "0.3.0"

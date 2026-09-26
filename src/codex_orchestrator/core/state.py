@@ -3,6 +3,8 @@
 from datetime import UTC, datetime
 from typing import Literal, NotRequired, TypedDict
 
+from .execution import Execution
+
 type Json = None | bool | int | float | str | list[Json] | dict[str, Json]
 type Risk = Literal["low", "medium", "high", "critical"]
 type Profile = Literal["software", "science"]
@@ -166,6 +168,7 @@ class RunState(TypedDict):
     resume_state: State | None
     resume_gates: list[str]
     retry_counters: dict[str, int]
+    execution: NotRequired[Execution | None]
 
 
 def timestamp() -> str:
@@ -219,7 +222,7 @@ def record_event(
 def new_run(plan: Plan, profile: Profile, orchestrator_id: str) -> RunState:
     now = timestamp()
     return RunState(
-        schema_version="0.2",
+        schema_version="0.3",
         run_id=plan["run_id"],
         goal=plan["goal"],
         profile=profile,
@@ -248,4 +251,5 @@ def new_run(plan: Plan, profile: Profile, orchestrator_id: str) -> RunState:
         resume_state=None,
         resume_gates=[],
         retry_counters={},
+        execution=None,
     )

@@ -60,7 +60,7 @@ Do not execute a rejected plan.
 
 ### 6. Execution
 
-Inspect DAG-ready tasks and verify state/gate eligibility before scheduling. In v0.2, `status.startable` is the eligible subset; the runtime records task starts/results and does not execute the worker.
+Inspect DAG-ready tasks and verify state/gate eligibility before scheduling. `status.startable` is the eligible subset. v0.3 managed execution launches only an explicitly configured trusted argv specification through an outer adapter, in task worktrees.
 
 Use concurrent execution only when dependencies and isolation permit it.
 
@@ -68,7 +68,7 @@ Workers must follow task contracts. They may not silently widen scope.
 
 ### 7. Integration
 
-Delegate integration to `integrator` before global validation. v0.2 requires an explicit integration report even for a one-task plan; scale the review to the work while preserving its evidence lineage.
+Delegate integration to `integrator` before global validation. The runtime requires an explicit integration report even for a one-task plan; scale the review to the work while preserving its evidence lineage.
 
 ### 8. Validation
 
@@ -141,15 +141,19 @@ For scientific work, reinterpret:
 - worker -> implement symbolic/numerical/simulation/notebook tasks;
 - validation -> implementation fidelity, numerical reliability, applicable statistical procedure, provenance, and reproducibility checks.
 
-The human owns the scientific question, hypothesis, mathematics, model, interpretation, and conclusions. Record actual approval of the computational specification (`human:specification` in v0.2); do not create an autonomous scientific interpretation stage. Escalate a meaningful scientific ambiguity to the human instead of resolving it by silently substituting a different model.
+The human owns the scientific question, hypothesis, mathematics, model, interpretation, and conclusions. Record actual approval of the computational specification (`human:specification`); do not create an autonomous scientific interpretation stage. Escalate a meaningful scientific ambiguity to the human instead of resolving it by silently substituting a different model.
 
 Do not conflate an experiment running successfully with a scientific conclusion being valid.
 
 
-## v0.2 runtime use
+## Runtime use
 
 Use the CLI described in `docs/OPERATIONS.md` to initialize a run from a schema-valid plan, inspect eligibility, import evidence, record transitions, ingest results/reports, and check completion. A report's schema validity alone is insufficient: current plan/work revision, actor separation, stage, and evidence lineage must also pass.
 
 Capture real commands and their outputs outside the core. Register the files before citing their immutable references. Keep the orchestrator and independent reviewers separate. Local role IDs are declarations, not authentication; do not impersonate a human to satisfy a gate. Prior user consent may be recorded when it actually authorizes the current decision.
 
-Failures return through explicit `failure_triage` and the smallest repair scope. The runtime invalidates stale work gates and descendants; it does not automatically dispatch repairs or enforce retry budgets. Worktree/concurrency automation is deferred to v0.3; capability/MCP governance is deferred to v0.5. No provider-specific execution details belong in the kernel.
+Failures return through explicit `failure_triage` and the smallest repair scope. The runtime invalidates stale work gates and descendants. Managed retries require classification, changed information, registered evidence, and remaining budget; repeated similar failures require an actual failure analyst review. Drain live attempts before repair changes stage/revision. Use explicit recovery to reconcile completed receipts; an uncertain missing receipt must not trigger an automatic rerun.
+
+The v0.3 adapter runs bounded concurrent tasks in Git worktrees and integrates separately. Use `execution configure RUN --repository PATH` before tasks start; dispatch with `execution run RUN SPEC` only after stage/gate eligibility. Configuration does not take a specification. Commands are trusted argv vectors with timeouts and bounded captured output; do not infer them from task prose. Scopes are exact files, directory paths ending in `/`, or terminal `/**`.
+
+Worktrees are not a security sandbox and confer no new network/credential authority. Capability/MCP governance is deferred to v0.5; production domain profiles remain v0.4. No provider-specific execution details belong in the kernel. Verified v0.2 manual runs remain compatible; managed execution requires explicit `migrate RUN`, which preserves prior evidence without inventing attempts.

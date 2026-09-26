@@ -1,8 +1,8 @@
 # Codex Orchestrator
 
-A small, provider-neutral control system for auditable multi-agent work. **v0.2 — Executable Orchestration Core** turns the documented workflow into a Python runtime with contract validation, task dependencies, guarded transitions, evidence-backed gates, and persisted runs.
+A small, provider-neutral control system for auditable multi-agent work. **v0.3 — Isolation, Parallelism, and Recovery** extends the Python control runtime with bounded local command execution in Git worktrees, explicit integration, failure routing, and resumable attempt records.
 
-Codex remains responsible for agent reasoning and execution. The runtime records and checks the work performed outside it. It does not call models, launch agents, run shell commands from plans, or connect to MCP-One/MCP-Stack.
+Codex remains responsible for agent reasoning. The provider-neutral core validates state and evidence; a separate local execution adapter launches trusted argv commands from an explicit execution specification. It does not infer commands from plans or call a model provider. MCP integration remains deferred.
 
 ## Quick start
 
@@ -30,7 +30,27 @@ uv run codex-orchestrator check demo-v02-complete
 
 Use a fresh run ID each time; existing runs are never silently overwritten. The example exercises the real CLI, records its evidence, and reloads persisted state between commands. Its local role identities are demonstration labels, not authenticated independent agents.
 
-See [Operations](docs/OPERATIONS.md) for report ingestion, human gates, repair transitions, and persistence. [Validation evidence](docs/VALIDATION_V0_2.md) records the milestone's actual checks; this README does not imply a release or green remote CI.
+See [Operations](docs/OPERATIONS.md) for report ingestion, human gates, repair transitions, and persistence. [v0.3 validation evidence](docs/VALIDATION_V0_3.md) records the current milestone's actual checks; [v0.2 evidence](docs/VALIDATION_V0_2.md) remains historical. This README does not imply a release or green remote CI.
+
+For managed execution, bind a clean committed Git repository before tasks start, then supply a separate trusted command specification after the normal execution gates pass:
+
+```bash
+uv run codex-orchestrator execution configure RUN --repository /path/to/repository \
+  --actor-id coordinator --reason 'Bind the approved repository'
+uv run codex-orchestrator execution scopes RUN
+uv run codex-orchestrator execution run RUN execution.json \
+  --actor-id coordinator --reason 'Run eligible isolated tasks'
+```
+
+The specification maps exactly the plan's task IDs to `{argv, timeout_seconds}` and sets `max_workers`. These commands do not obtain plan approval or independent reviews. See [Operations](docs/OPERATIONS.md#managed-local-execution) for integration, classification, retry, and recovery.
+
+The [parallel example](examples/parallel/README.md) creates a disposable committed repository and exercises three isolated tasks, a deliberate failure, scoped retry, integration, and report gates:
+
+```bash
+uv run python examples/parallel/run.py --runs-dir /tmp/parallel-demo-runs
+```
+
+Its reviewer IDs are fixture declarations. Inspect its emitted paths and evidence; the example description is not a milestone validation claim.
 
 ## Control model
 
@@ -57,11 +77,11 @@ start -> intake -> discovery -> requirements -> options -> plan
 
 Human waiting, blocking, failure triage, and explicit repair branches are documented in [Architecture](docs/ARCHITECTURE.md). The runtime preserves orchestration state; it does not choose the plan or decide whether the science is correct.
 
-**The orchestrator is not the auditor.** The orchestrator coordinates and checks task contracts. An independent auditor assesses plan alignment, evidence sufficiency, risks, and completion. v0.2 checks declared role/identity separation; the local operator remains responsible for the truth of those declarations.
+**The orchestrator is not the auditor.** The orchestrator coordinates and checks task contracts. An independent auditor assesses plan alignment, evidence sufficiency, risks, and completion. The runtime checks declared role/identity separation; the local operator remains responsible for the truth of those declarations.
 
-## What v0.2 enforces
+## What the runtime enforces
 
-- The six canonical JSON Schemas are loaded locally with JSON Schema 2020-12 validation.
+- The canonical JSON Schemas are loaded locally with JSON Schema 2020-12 validation.
 - Task IDs are unique, dependencies exist, and DAGs are acyclic. Ready/blocked results are sorted and deterministic.
 - Only legal state transitions are recorded, with actor, reason, timestamp, previous/next state, and evidence references.
 - Baseline plan audit, integration, validation, and global audit gates always apply. Additional validation and human gates follow the plan, task risk, and profile.
@@ -82,6 +102,7 @@ The `science` profile requires `human:specification`: approval of the computatio
 ```text
 src/codex_orchestrator/
   core/                  typed state, schemas, DAG, transitions, gates, reports, evidence
+  execution/             local process and Git worktree adapters
   application.py         small command service
   storage.py             local persistence and immutable artifacts
   cli.py                 JSON command interface
@@ -90,6 +111,7 @@ policies/                completion, risk, human gates, retries, tool boundaries
 .codex/agents/           provider-specific role definitions, outside the kernel
 .agents/skills/          orchestration procedure for agents
 examples/software/      runnable CLI demonstration
+examples/parallel/      isolated local execution and recovery demonstration
 tests/                   unit and integration verification
 docs/                    architecture, operations, migration, ADR, validation
 ```
@@ -108,8 +130,8 @@ Runtime dependencies are `jsonschema`, `referencing`, and the small `rfc3339-val
 
 ## Boundaries and next milestones
 
-v0.2 is a local, trusted-operator, single-writer runtime. Actor IDs are not authentication, hashes are not signatures, and recorded evidence is not proof that an untrusted author ran the claimed command. Keep the run directory private and review evidence independently.
+v0.3 targets Linux and a local filesystem, with trusted operators and serialized state mutations. Actor IDs are not authentication, hashes are not signatures, and recorded evidence is not proof that an untrusted author ran the claimed command. Keep the run directory private and review evidence independently.
 
-Automatic agent dispatch, worktree isolation, execution concurrency, retry budgets, failure fingerprints, and stale-lock recovery are not implemented. Capability resolution, tool enforcement, and MCP integrations remain future work. No external tools are executed by the core.
+Managed execution uses isolated worktrees, a bounded concurrent wave, changed-path checks, durable attempt receipts, and explicit retry/recovery decisions. Worktrees are not a security sandbox: commands retain the operator’s filesystem, network, and credential authority. Capability resolution, tool enforcement, and MCP integrations remain future work. No external tools are executed by the core.
 
-[Roadmap](docs/ROADMAP.md) retains v0.3+ as separate milestones. [Migration](docs/MIGRATION_V0_2.md) explains the breaking `RunState` v0.2 contract and unchanged v0.1 plan/task/report schemas. [ADR 0001](docs/adr/0001-executable-core.md) records the implementation choices.
+[Roadmap](docs/ROADMAP.md) keeps v0.4 and later separate. [v0.3 migration](docs/MIGRATION_V0_3.md) explains explicit migration from v0.2; plan/task/report documents remain v0.1. [ADR 0002](docs/adr/0002-isolated-execution.md) records execution and recovery boundaries. Milestone validation must be established by actual evidence, not this feature description.

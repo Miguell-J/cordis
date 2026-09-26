@@ -24,10 +24,12 @@ Tool and MCP access follows least privilege.
 
 If a task requires a capability outside its declared contract, the agent must report blocked and request a contract/tool-policy change rather than silently expanding authority.
 
-## v0.2 implementation boundary
+## v0.3 implementation boundary
 
-`Task.allowed_tools`, `write_scope`, and constraints remain declarative contracts. The kernel never executes shell commands, dispatches an agent, creates a worktree, calls a model provider, resolves an MCP capability, or fetches an evidence URL. Therefore v0.2 does not enforce an external worker's sandbox or tool allowlist; the surrounding operator/provider environment must do that.
+The pure kernel never executes commands, creates worktrees, calls a model provider, resolves an MCP capability, or fetches an evidence URL. The outer local execution adapter runs a separate, explicit trusted argv specification and checks resulting Git paths against `Task.write_scope`. The supported scope syntax is an exact repository-relative path, a trailing-slash directory subtree, or terminal `/**`; other globs, traversal, absolute paths, and `.git` paths are rejected.
 
-Future adapters depend on provider-neutral task/run/evidence interfaces. Capability resolution and MCP-One/MCP-Stack integration are explicitly deferred to v0.5. Do not import either project or a provider SDK into the core merely to interpret these declarations.
+Worktree isolation separates repository outputs for integration. It is not an OS security sandbox and does not constrain a command's network, credentials, other filesystem writes, or side effects. `Task.allowed_tools` remains declarative. The surrounding operator/provider environment must enforce its own permissions; execution configuration never grants additional authority.
 
-Run directories are local trusted-operator storage. Evidence hashes detect changed bytes, not forged authorship. Role IDs are declared audit labels, not credentials. Protect directory access and never treat a report or plan as authority to perform a privileged external action.
+Future adapters depend on provider-neutral task/run/evidence interfaces. Capability resolution and MCP-One/MCP-Stack integration remain deferred to v0.5. No provider SDK belongs in the core. Production software/science profiles remain v0.4.
+
+Run directories and command specifications are trusted local inputs. Evidence hashes detect changed bytes, not forged authorship. Role IDs are declared audit labels, not credentials. Protect directory access and never treat a report or plan as authority for a privileged external action. Independent review is still required after successful subprocess execution and integration.

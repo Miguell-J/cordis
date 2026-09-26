@@ -47,13 +47,13 @@ def _evidence_options(parser: argparse.ArgumentParser) -> None:
 def build_parser() -> ArgumentParser:
     parser = ArgumentParser(
         prog="codex-orchestrator",
-        description="Record and validate orchestration state; never execute an agent.",
+        description="Audit orchestration state and run explicitly authorized local commands.",
         allow_abbrev=False,
     )
     parser.add_argument("--version", action="version", version=__version__)
     parser.add_argument("--runs-dir", type=Path, default=Path(".runs"))
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("schemas", help="Check the six canonical JSON Schemas")
+    commands.add_parser("schemas", help="Check canonical JSON Schemas")
 
     validate = commands.add_parser("validate", help="Validate a contract document")
     validate.add_argument("kind", choices=CONTRACT_NAMES)
@@ -124,6 +124,37 @@ def build_parser() -> ArgumentParser:
     install.add_argument("file", type=Path)
     _actor_options(install, role="orchestrator")
     _evidence_options(install)
+    for name in ("migrate", "recover-lock"):
+        mutation = commands.add_parser(name, help="Explicit snapshot/legacy lock recovery")
+        mutation.add_argument("run_id", metavar="RUN")
+        _actor_options(mutation, role="orchestrator")
+
+    execution = commands.add_parser("execution", help="Trusted local isolated execution adapter")
+    operations = execution.add_subparsers(dest="execution_command", required=True)
+    scopes = operations.add_parser("scopes", help="Inspect declared scope overlaps")
+    scopes.add_argument("run_id", metavar="RUN")
+    for name in ("configure", "run", "recover", "integrate", "retry", "classify"):
+        operation = operations.add_parser(name)
+        operation.add_argument("run_id", metavar="RUN")
+        role = (
+            "integrator"
+            if name == "integrate"
+            else "failure-analyst"
+            if name == "classify"
+            else "orchestrator"
+        )
+        _actor_options(operation, role=role)
+        if name == "configure":
+            operation.add_argument("--repository", type=Path, required=True)
+        if name == "run":
+            operation.add_argument("file", type=Path, metavar="SPEC")
+        if name in {"retry", "classify"}:
+            operation.add_argument("failure_id", metavar="FAILURE")
+            _evidence_options(operation)
+        if name == "retry":
+            operation.add_argument("--change", required=True)
+        if name == "classify":
+            operation.add_argument("category", metavar="CATEGORY")
     return parser
 
 
@@ -159,6 +190,46 @@ def _mutate(runtime: Runtime, args: argparse.Namespace) -> dict[str, object]:
     run_id = _text(args, "run_id")
     actor = _actor(args)
     reason = _text(args, "reason")
+    if command == "migrate":
+        return _summary(runtime.store.migrate(run_id, actor, reason))
+    if command == "recover-lock":
+        runtime.store.recover_lock(run_id, actor, reason)
+        return _summary(runtime.store.load(run_id))
+    if command == "execution":
+        from codex_orchestrator.execution.service import Executor
+
+        executor = Executor(runtime)
+        operation = _text(args, "execution_command")
+        if operation == "configure":
+            run = executor.configure(run_id, cast(Path, args.repository), actor, reason)
+        elif operation == "run":
+            run = executor.run(run_id, read_json(_file(args)), actor, reason)
+        elif operation == "recover":
+            run = executor.recover(run_id, actor, reason)
+        elif operation == "integrate":
+            from codex_orchestrator.execution.integration import integrate
+
+            run = integrate(executor, run_id, actor, reason)
+        elif operation == "retry":
+            run = executor.retry(
+                run_id,
+                _text(args, "failure_id"),
+                _text(args, "change"),
+                actor,
+                reason,
+                _references(args),
+            )
+        else:
+            run = executor.classify(
+                run_id,
+                _text(args, "failure_id"),
+                _text(args, "category"),
+                actor,
+                reason,
+                _references(args),
+            )
+        failures = run.get("execution")
+        return {**_summary(run), "failures": failures["failures"] if failures else {}}
     if command == "evidence":
         reference = runtime.import_evidence(
             run_id, _file(args), actor, reason, kind=_text(args, "kind")
@@ -247,6 +318,13 @@ def _dispatch(args: argparse.Namespace) -> tuple[dict[str, object], int]:
             }, 0
         code = 1 if command == "check" and not status["completion_eligible"] else 0
         return status, code
+    if command == "execution" and args.execution_command == "scopes":
+        from codex_orchestrator.execution.service import Executor
+
+        return {
+            "run_id": _text(args, "run_id"),
+            "overlaps": Executor(runtime).overlaps(_text(args, "run_id")),
+        }, 0
     return _mutate(runtime, args), 0
 
 
