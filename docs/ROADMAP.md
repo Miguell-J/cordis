@@ -92,7 +92,7 @@ The runtime can execute at least three independent tasks concurrently, isolate w
 
 ## v0.4 — Production Domain Profiles
 
-Implementation: pinned canonical definitions/specifications, role-specific validation and current integrated result packages. See [ADR 0003](adr/0003-production-domain-profiles.md), [migration](MIGRATION_V0_4.md) and [validation status](VALIDATION_V0_4.md). Human scientific approval and actual acceptance evidence determine completion; implementation alone does not.
+Implementation: pinned canonical definitions/specifications, role-specific validation and current integrated result packages. Local acceptance completed with actual human approval and independent result/final reviews on 2026-09-27. See [ADR 0003](adr/0003-production-domain-profiles.md), [migration](MIGRATION_V0_4.md) and [validation evidence](VALIDATION_V0_4.md). Remote CI and release status are separate.
 
 ### Goal
 Prove that the orchestration kernel is genuinely domain-generic.
@@ -144,6 +144,8 @@ One non-trivial software project and one non-trivial human-specified computation
 ---
 
 ## v0.5 — MCP and Capability Governance
+
+Status: proposed, not implemented. See the [incremental implementation plan](V0_5_PLAN.md) for the first governed local MCP slice and its acceptance boundaries.
 
 ### Goal
 Turn MCP/tool access into an explicit governed capability system, with MCP-One/MCP-Stack able to serve as a capability routing/infrastructure layer.

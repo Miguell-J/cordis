@@ -16,6 +16,12 @@ All notable architectural and contract changes should be recorded here.
 
 RunState/execution schema 0.3 and plan/report schema 0.1 remain supported. Unbound legacy runs keep their behavior. Profile registration is not validation approval; human scientific authorization must be real and reference the pinned input. Linux/trusted-command/declared-identity boundaries remain. No v0.5 capability/MCP/provider integration, deployment or scientific conclusions are added. Executed acceptance and outstanding authority gates are recorded separately in `docs/VALIDATION_V0_4.md`.
 
+### v0.4 acceptance follow-up
+
+- Optional digest-bound external plan review and an explicit pause before package/final approval in the profile example driver; defaults remain illustrative fixtures.
+- Regression coverage rejects missing/stale review input and confirms paused runs cannot complete.
+- Actual human-approved science acceptance and independent-review evidence are recorded in docs/VALIDATION_V0_4.md; v0.5 is only planned in docs/V0_5_PLAN.md.
+
 ## [0.3.0] - Unreleased
 
 ### Added

@@ -50,3 +50,5 @@ uv run python examples/profiles/run.py science --runs-dir /tmp/science-profile-r
 The driver rejects absent or mismatched authorization before creating/executing a run.
 Its illustrative reviewer IDs demonstrate protocol enforcement; actual independent
 reviews are still needed for research use. See [migration](../../../docs/MIGRATION_V0_4.md).
+
+For actual acceptance with external reviews, use `--plan-review plan-review.json --await-independent-review` in addition to the real human authorization. The plan packet binds the canonical checked-in plan/specification template and identifies the actual auditor/source; it does not authenticate that identity. The driver stops in validation before profile-package/final audit/completion. Record actual current role-specific review reports through the CLI before resuming; see [Operations](../../../docs/OPERATIONS.md#actual-review-boundary-in-profile-examples).
