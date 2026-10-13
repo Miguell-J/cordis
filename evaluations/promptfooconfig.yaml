@@ -1,0 +1,13 @@
+description: Offline recommendations and real canonical plan validation; no LLM provider
+prompts:
+  - '{{case}}'
+providers:
+  - id: exec:../.venv/bin/python baseline.py
+    label: deterministic-reference
+    config:
+      timeout: 10000
+tests: file://results/cases.json
+defaultTest:
+  assert:
+    - type: equals
+      value: '{{expected}}'

@@ -1,0 +1,6 @@
+interface:
+  display_name: "agent-evaluation"
+  short_description: "Agent evaluation checks"
+  default_prompt: "Use $agent-evaluation for this repository and report actual validation evidence."
+policy:
+  allow_implicit_invocation: false

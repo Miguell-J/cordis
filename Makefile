@@ -26,3 +26,14 @@ software-profile-example:
 
 build:
 	$(UV) build
+
+.PHONY: eval-offline eval-promptfoo
+# Offline reference experiments have no vendor, network, token or paid model dependency.
+eval-offline:
+	.venv/bin/python -m evaluations.baseline --output evaluations/results/baseline.json
+	.venv/bin/python -m evaluations.model_routing
+
+eval-promptfoo:
+	@test -n "$(PROMPTFOO_BIN)" && test -x "$(PROMPTFOO_BIN)" || { echo 'Set PROMPTFOO_BIN to an explicitly installed and audited executable'; exit 2; }
+	.venv/bin/python -m evaluations.generate_promptfoo
+	cd evaluations && PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_CONFIG_DIR="$(CURDIR)/evaluations/.promptfoo" "$(PROMPTFOO_BIN)" eval --config promptfooconfig.yaml --no-cache --max-concurrency 1 --output results/promptfoo.json

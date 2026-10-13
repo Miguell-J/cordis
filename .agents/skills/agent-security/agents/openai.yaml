@@ -1,0 +1,6 @@
+interface:
+  display_name: "agent-security"
+  short_description: "Agent security checks"
+  default_prompt: "Use $agent-security for this repository and report actual validation evidence."
+policy:
+  allow_implicit_invocation: false

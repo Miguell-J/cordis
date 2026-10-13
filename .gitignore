@@ -11,3 +11,6 @@ dist/
 build/
 *.egg-info/
 .uv-cache/
+evaluations/node_modules/
+evaluations/results/
+evaluations/.promptfoo/

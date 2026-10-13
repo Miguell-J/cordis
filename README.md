@@ -152,3 +152,15 @@ uv run python examples/profiles/run.py software --runs-dir /tmp/software-profile
 The [science fixture](examples/profiles/science/README.md) compares two numerical implementations with raw data, refinement, sensitivity, SVG figures, timing distributions and independent reproduction. It requires actual digest-bound human authorization before execution. Controlled test approvals and example reviewer labels are fixtures, not researcher consent or authenticated reviews.
 
 See [ADR 0003](docs/adr/0003-production-domain-profiles.md), [migration](docs/MIGRATION_V0_4.md) and [Operations](docs/OPERATIONS.md). Domain computation remains outside the kernel; MCP integration is deferred to v0.5.
+
+## Evaluation experiments and local skills
+
+[Offline evaluation](docs/EVALUATIONS.md) adds versioned golden fixtures and
+`make eval-offline`, with no model calls or provider dependencies. Promptfoo was
+trialed through an optional external adapter; unpatched transitive advisories
+prevent default adoption. Langfuse and TypeSafe/Jev remain evaluated alternatives.
+The provider-neutral kernel and execution/gate policies are unchanged.
+
+Opt-in repository skills in `.agents/skills/`: `agent-evaluation`, `model-routing`
+and `agent-security`. They reuse existing validation and document the difference
+between fixture outcomes and live agent evidence.

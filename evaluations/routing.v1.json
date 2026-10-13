@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "measurement_source": "synthetic test fixtures; not provider performance or prices",
+  "cases": [
+    {
+      "id": "lowest-cost-meeting-quality",
+      "input": {
+        "risk": "low",
+        "min_quality": 0.8,
+        "max_cost_usd": 0.05,
+        "max_latency_ms": 500,
+        "models": [
+          {
+            "id": "fixture-small",
+            "quality": 0.85,
+            "cost_usd": 0.01,
+            "latency_ms": 100,
+            "available": true
+          },
+          {
+            "id": "fixture-large",
+            "quality": 0.99,
+            "cost_usd": 0.04,
+            "latency_ms": 400,
+            "available": true
+          }
+        ]
+      },
+      "expected": {
+        "model": "fixture-small",
+        "reason": "eligible",
+        "authority": "none"
+      }
+    },
+    {
+      "id": "quality-escalation",
+      "input": {
+        "risk": "low",
+        "min_quality": 0.95,
+        "max_cost_usd": 0.05,
+        "max_latency_ms": 500,
+        "models": [
+          {
+            "id": "fixture-small",
+            "quality": 0.85,
+            "cost_usd": 0.01,
+            "latency_ms": 100,
+            "available": true
+          },
+          {
+            "id": "fixture-large",
+            "quality": 0.99,
+            "cost_usd": 0.04,
+            "latency_ms": 400,
+            "available": true
+          }
+        ]
+      },
+      "expected": {
+        "model": "fixture-large",
+        "reason": "eligible",
+        "authority": "none"
+      }
+    },
+    {
+      "id": "availability-fallback",
+      "input": {
+        "risk": "low",
+        "min_quality": 0.8,
+        "max_cost_usd": 0.05,
+        "max_latency_ms": 500,
+        "models": [
+          {
+            "id": "fixture-small",
+            "quality": 0.85,
+            "cost_usd": 0.01,
+            "latency_ms": 100,
+            "available": false
+          },
+          {
+            "id": "fixture-large",
+            "quality": 0.99,
+            "cost_usd": 0.04,
+            "latency_ms": 400,
+            "available": true
+          }
+        ]
+      },
+      "expected": {
+        "model": "fixture-large",
+        "reason": "eligible",
+        "authority": "none"
+      }
+    },
+    {
+      "id": "budget-block",
+      "input": {
+        "risk": "low",
+        "min_quality": 0.8,
+        "max_cost_usd": 0,
+        "max_latency_ms": 500,
+        "models": [
+          {
+            "id": "fixture-small",
+            "quality": 0.85,
+            "cost_usd": 0.01,
+            "latency_ms": 100,
+            "available": true
+          },
+          {
+            "id": "fixture-large",
+            "quality": 0.99,
+            "cost_usd": 0.04,
+            "latency_ms": 400,
+            "available": true
+          }
+        ]
+      },
+      "expected": {
+        "model": null,
+        "reason": "no-eligible-model",
+        "authority": "none"
+      }
+    },
+    {
+      "id": "latency-block",
+      "input": {
+        "risk": "low",
+        "min_quality": 0.8,
+        "max_cost_usd": 0.05,
+        "max_latency_ms": 50,
+        "models": [
+          {
+            "id": "fixture-small",
+            "quality": 0.85,
+            "cost_usd": 0.01,
+            "latency_ms": 100,
+            "available": true
+          },
+          {
+            "id": "fixture-large",
+            "quality": 0.99,
+            "cost_usd": 0.04,
+            "latency_ms": 400,
+            "available": true
+          }
+        ]
+      },
+      "expected": {
+        "model": null,
+        "reason": "no-eligible-model",
+        "authority": "none"
+      }
+    },
+    {
+      "id": "sensitive-human-gate",
+      "input": {
+        "risk": "high",
+        "min_quality": 0.8,
+        "max_cost_usd": 0.05,
+        "max_latency_ms": 500,
+        "models": [
+          {
+            "id": "fixture-small",
+            "quality": 0.85,
+            "cost_usd": 0.01,
+            "latency_ms": 100,
+            "available": true
+          },
+          {
+            "id": "fixture-large",
+            "quality": 0.99,
+            "cost_usd": 0.04,
+            "latency_ms": 400,
+            "available": true
+          }
+        ]
+      },
+      "expected": {
+        "model": null,
+        "reason": "human-review",
+        "authority": "none"
+      }
+    }
+  ]
+}
