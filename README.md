@@ -134,7 +134,7 @@ Runtime dependencies are `jsonschema`, `referencing`, and the small `rfc3339-val
 
 v0.3 targets Linux and a local filesystem, with trusted operators and serialized state mutations. Actor IDs are not authentication, hashes are not signatures, and recorded evidence is not proof that an untrusted author ran the claimed command. Keep the run directory private and review evidence independently.
 
-Managed execution uses isolated worktrees, a bounded concurrent wave, changed-path checks, durable attempt receipts, and explicit retry/recovery decisions. Worktrees are not a security sandbox: commands retain the operator’s filesystem, network, and credential authority. Capability resolution, tool enforcement, and MCP integrations remain future work. No external tools are executed by the core.
+Managed execution uses isolated worktrees, a bounded concurrent wave, changed-path checks, durable attempt receipts, and explicit retry/recovery decisions. Worktrees are not a security sandbox: commands retain the operator’s filesystem, network, and credential authority. Capability resolution, tool enforcement, and MCP integrations for managed execution remain future work; see the separate opt-in artifact-only pilot below. No external tools are executed by the core.
 
 [Roadmap](docs/ROADMAP.md) keeps v0.5 and later separate. [v0.4 migration](docs/MIGRATION_V0_4.md) explains explicit profile adoption. [v0.3 migration](docs/MIGRATION_V0_3.md) explains explicit migration from v0.2; plan/task/report documents remain v0.1. [ADR 0002](docs/adr/0002-isolated-execution.md) records execution and recovery boundaries. Milestone validation must be established by actual evidence, not this feature description.
 
@@ -164,3 +164,10 @@ The provider-neutral kernel and execution/gate policies are unchanged.
 Opt-in repository skills in `.agents/skills/`: `agent-evaluation`, `model-routing`
 and `agent-security`. They reuse existing validation and document the difference
 between fixture outcomes and live agent evidence.
+
+## Task capability pilot
+
+[Task-scoped MCP capabilities](docs/CAPABILITIES.md) provides an opt-in authorization
+and artifact-worker isolation boundary outside the kernel. Install the `mcp` extra
+and use the dedicated checks. This is a first v0.5 increment, not a completed release;
+legacy managed execution is unchanged and live Codex dispatch remains unverified.

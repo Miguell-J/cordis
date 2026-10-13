@@ -315,3 +315,12 @@ Potential future work:
 - UI/dashboard for workflow graphs and interventions.
 
 These are intentionally deferred until the kernel is stable and measurable.
+
+### v0.5 implementation note — capability pilot
+
+An optional task-scoped MCP facade and artifact-only Docker boundary now implement
+one governed execution path; see [Capabilities](CAPABILITIES.md) and ADR 0005.
+Current gates/actor/revisions are checked per dispatch, direct concrete-name calls
+are denied, and worker outputs are evidence data. The legacy managed executor is
+unchanged. General repository work, managed leases, real Codex dispatch and full
+v0.5 acceptance remain future work; no version milestone is inferred from this pilot.

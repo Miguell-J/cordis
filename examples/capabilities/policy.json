@@ -1,0 +1,1 @@
+{"schema_version":"1","gateway_url":"http://127.0.0.1:8765/mcp","capabilities":{"echo.read":{"tool":"demo.echo"}},"call_seconds":30,"session_seconds":300}

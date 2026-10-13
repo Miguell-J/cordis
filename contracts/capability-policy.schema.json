@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codex-orchestrator.local/schemas/capability-policy.schema.json",
+  "title": "Trusted task capability bindings v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "gateway_url", "capabilities"],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "gateway_url": {"type": "string", "maxLength": 2048},
+    "gateway_token_env": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"},
+    "call_seconds": {"type": "number", "minimum": 0.1, "maximum": 300},
+    "session_seconds": {"type": "number", "minimum": 1, "maximum": 3600},
+    "capabilities": {
+      "type": "object", "minProperties": 1, "maxProperties": 128,
+      "propertyNames": {"pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,127}$"},
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["tool"],
+        "properties": {
+          "tool": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,127}$"},
+          "human_gate": {"type": "string", "pattern": "^human:[A-Za-z][A-Za-z0-9_.:-]{0,127}$"}
+        }
+      }
+    }
+  }
+}

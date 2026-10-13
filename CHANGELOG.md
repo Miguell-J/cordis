@@ -125,3 +125,14 @@ The system may report measurements, anomalies, uncertainty, numerical failures, 
 - packaged Codex plugin.
 
 These are intentionally deferred to subsequent roadmap milestones.
+
+## [Unreleased capability pilot]
+
+- Optional `mcp` extra and task-scoped authorization adapter outside the kernel.
+- Trusted capability-policy schema v1, expiring per-actor/task/revision grants,
+  authenticated UDS facade, current gate checks and mutation fencing.
+- Artifact-only Docker isolation, bounded descriptor-relative export and metadata-only
+  evidence, with explicit cleanup failure and no automatic task completion/retry.
+- Real SDK/UDS and Docker acceptance tests plus ADR 0005. Existing state/task schemas,
+  managed executor, v0.4 profiles and MCP Stack pin remain unchanged. Full v0.5 and
+  live Codex dispatch are not declared complete; CLI startup is blocked in this machine.

@@ -12,7 +12,7 @@ from codex_orchestrator.core.errors import CoreError
 
 def test_core_has_no_provider_execution_or_outer_layer_dependency() -> None:
     forbidden = {"openai", "anthropic", "mcp", "httpx", "requests", "subprocess"}
-    outer_layers = {"application", "storage", "cli"}
+    outer_layers = {"application", "storage", "cli", "capabilities"}
     for path in Path(contracts.__file__).parent.glob("*.py"):
         tree = ast.parse(path.read_text())
         for node in ast.walk(tree):

@@ -21,17 +21,19 @@ receber patches ocultos para incorporar as novas métricas.
 
 ## 2. Entregar um incremento v0.5 com permissões efetivas
 
-O próximo incremento prioritário é capability governance, conforme ROADMAP.md.
-`allowed_tools` ainda é declarativo, IDs de agentes não são autenticação e
-worktrees não isolam rede/credenciais/execução de sistema operacional.
+Um piloto opcional já implementa autorização por tarefa e execução Docker para
+artefatos; veja [CAPABILITIES.md](CAPABILITIES.md) e a ADR 0005. No executor legado,
+`allowed_tools` continua declarativo e worktrees não isolam rede ou credenciais.
+IDs de agentes continuam declarações locais, não autenticação multiusuário.
 
-Implementar um adapter externo ao kernel que resolva capacidades abstratas para
-ferramentas MCP concretas, valide a permissão por tarefa e produza evidência
-limitada dos resultados. Usar somente APIs públicas do SDK. O kernel continua
+O piloto oferece um adapter externo ao kernel que resolve capacidades abstratas para
+ferramentas MCP concretas, valida a permissão por tarefa e produz evidência
+limitada dos resultados usando APIs públicas do SDK. O kernel continua
 controlando estado, gates, revisões e evidências, sem importar SDKs MCP/modelos.
 Não ampliar o contrato público sem ADR e análise de compatibilidade.
 
-O desenho precisa impedir bypass da autorização, não apenas ocultar ferramentas
+Ampliar agora o piloto para leases/recuperação e trabalho no repositório, preservando
+a execução restrita atual. O desenho precisa impedir bypass da autorização, não apenas ocultar ferramentas
 na lista: acesso direto ao gateway, credenciais compartilhadas ou shell arbitrário
 podem contornar um wrapper. Escolher explicitamente a fronteira de execução que
 enforce filesystem, rede, credenciais e comandos. Respeitar o limite real do

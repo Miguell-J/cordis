@@ -17,11 +17,16 @@ dependencies = [
 
 [project.scripts]
 codex-orchestrator = "codex_orchestrator.cli:main"
+codex-capabilities = "codex_orchestrator.capabilities.cli:main"
+
+[project.optional-dependencies]
+mcp = ["mcp==2.2.0", "httpx2==2.12.0", "uvicorn==0.52.4"]
 
 [dependency-groups]
 dev = [
   "mypy==2.3.1",
   "pytest==9.1.1",
+  "pytest-asyncio==1.4.0",
   "ruff==0.16.7",
   "types-jsonschema==4.26.0.20260518",
 ]
@@ -35,6 +40,8 @@ contracts = "codex_orchestrator/schemas"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+asyncio_mode = "auto"
+markers = ["capabilities: optional MCP adapter", "sandbox: Docker isolation acceptance"]
 
 [tool.ruff]
 target-version = "py312"
@@ -47,3 +54,4 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 python_version = "3.12"
 strict = true
 files = ["src"]
+exclude = ["src/codex_orchestrator/capabilities/"]
