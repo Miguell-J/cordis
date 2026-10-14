@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "active_profiles": ["software-engineering"],
+  "preferred_browser": "playwright",
+  "servers": {
+    "gateway": {
+      "url": "http://127.0.0.1:8765/mcp",
+      "enabled": false,
+      "allow_tools": ["demo.echo"],
+      "read_only_tools": ["demo.echo"],
+      "timeout_seconds": 10
+    }
+  }
+}

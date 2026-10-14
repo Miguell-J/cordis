@@ -31,9 +31,9 @@ class Worktrees:
             GIT_TERMINAL_PROMPT="0",
             GIT_EDITOR="true",
             GIT_MERGE_AUTOEDIT="no",
-            GIT_AUTHOR_NAME="Codex Orchestrator",
+            GIT_AUTHOR_NAME="Cordis",
             GIT_AUTHOR_EMAIL="orchestrator@localhost",
-            GIT_COMMITTER_NAME="Codex Orchestrator",
+            GIT_COMMITTER_NAME="Cordis",
             GIT_COMMITTER_EMAIL="orchestrator@localhost",
         )
         try:

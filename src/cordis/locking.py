@@ -1,6 +1,5 @@
 """Local POSIX ownership checks. Unknown ownership never authorizes recovery."""
 
-import fcntl
 import os
 import socket
 from collections.abc import Iterator
@@ -19,6 +18,8 @@ class ProcessIdentity(TypedDict):
 
 
 def process_identity(pid: int | None = None) -> ProcessIdentity:
+    if os.name != "posix" or not Path("/proc/self/stat").exists():
+        raise CoreError("PLATFORM_UNSUPPORTED", "Managed run ownership requires Linux /proc")
     selected = os.getpid() if pid is None else pid
     if selected <= 0:
         raise ValueError("Process ID must be positive")
@@ -47,6 +48,10 @@ def process_alive(identity: ProcessIdentity) -> bool | None:
 @contextmanager
 def exclusive_lock(path: Path) -> Iterator[None]:
     """Never unlink this inode: waiters must always lock the same persistent file."""
+    if os.name != "posix":
+        raise CoreError("PLATFORM_UNSUPPORTED", "Managed run mutations require POSIX locks")
+    import fcntl
+
     try:
         descriptor = os.open(path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
     except OSError as exc:

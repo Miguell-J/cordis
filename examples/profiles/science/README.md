@@ -36,7 +36,7 @@ they are not a substitute for runtime gates, lineage or human approval.
 To inspect the immutable specification digest from the repository checkout:
 
 ```bash
-uv run python -c 'import hashlib; from pathlib import Path; from codex_orchestrator.core.contracts import canonical_json, read_json; print(hashlib.sha256(canonical_json(read_json(Path("examples/profiles/science/specification.json")))).hexdigest())'
+uv run python -c 'import hashlib; from pathlib import Path; from cordis.core.contracts import canonical_json, read_json; print(hashlib.sha256(canonical_json(read_json(Path("examples/profiles/science/specification.json")))).hexdigest())'
 ```
 
 After actual approval of that exact content, the external authorization packet has

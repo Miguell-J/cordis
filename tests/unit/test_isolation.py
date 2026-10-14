@@ -2,8 +2,8 @@
 
 import pytest
 
-from codex_orchestrator.core.errors import CoreError
-from codex_orchestrator.core.isolation import check_paths, conflicts, normalize_scope
+from cordis.core.errors import CoreError
+from cordis.core.isolation import check_paths, conflicts, normalize_scope
 
 
 def test_scope_forms_and_exact_file_authority() -> None:

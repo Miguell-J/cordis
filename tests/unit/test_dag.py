@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from codex_orchestrator.core.dag import TaskDAG
-from codex_orchestrator.core.errors import CoreError
+from cordis.core.dag import TaskDAG
+from cordis.core.errors import CoreError
 
 
 def task(task_id: str, *dependencies: str) -> dict[str, object]:

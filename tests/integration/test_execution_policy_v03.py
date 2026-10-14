@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from codex_orchestrator.core.errors import CoreError
-from codex_orchestrator.core.state import Actor
-from codex_orchestrator.execution.service import execution
+from cordis.core.errors import CoreError
+from cordis.core.state import Actor
+from cordis.execution.service import execution
 from tests.helpers import ORCHESTRATOR
 from tests.integration.test_execution_v03 import setup_run, specification, write_command
 
@@ -180,7 +180,7 @@ def test_numeric_failure_id_has_a_valid_automatic_human_gate(
     )
     numeric = UUID("00000000000000000000000000000001")
     with monkeypatch.context() as patch:
-        patch.setattr("codex_orchestrator.execution.service.uuid4", lambda: numeric)
+        patch.setattr("cordis.execution.service.uuid4", lambda: numeric)
         result = executor.recover(
             harness.run_id, ORCHESTRATOR, "Inspect deterministic unsafe output"
         )

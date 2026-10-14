@@ -2,9 +2,9 @@
 
 from pathlib import Path
 
-from codex_orchestrator.application import Runtime
-from codex_orchestrator.core.gates import BASE_GATES
-from codex_orchestrator.core.state import (
+from cordis.application import Runtime
+from cordis.core.gates import BASE_GATES
+from cordis.core.state import (
     Actor,
     AgentResult,
     AuditReport,
@@ -16,7 +16,7 @@ from codex_orchestrator.core.state import (
     Task,
     ValidationReport,
 )
-from codex_orchestrator.storage import RunStore
+from cordis.storage import RunStore
 
 ORCHESTRATOR = Actor(id="scheduler", role="orchestrator")
 AUDITOR = Actor(id="independent-auditor", role="auditor")

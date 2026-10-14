@@ -3,8 +3,8 @@
 import hashlib
 import json
 
-from codex_orchestrator.core.errors import CoreError
-from codex_orchestrator.core.state import Risk, State
+from cordis.core.errors import CoreError
+from cordis.core.state import Risk, State
 
 _ROUTES: dict[str, State] = {
     "local": "execution",

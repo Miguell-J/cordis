@@ -2,7 +2,10 @@
 
 ## 1. Purpose
 
-Codex Orchestrator is a reusable control architecture for multi-agent work. Codex is the first agent environment; the Python control kernel remains provider-neutral. The v0.3 outer adapter executes explicit local command specifications in Git worktrees.
+Cordis is a reusable control architecture for multi-agent work. The Python control
+kernel remains provider-neutral; the v0.3 outer adapter executes explicit command
+specifications in Git worktrees. Cordis 0.5 adds separate provider/capability/MCP
+adapters described in [ADR 0004](adr/0004-cordis-capability-adapters.md).
 
 The system is designed for two primary domains:
 

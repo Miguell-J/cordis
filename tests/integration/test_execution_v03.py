@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from codex_orchestrator.core.errors import CoreError
-from codex_orchestrator.core.execution import CommandSpec, ExecutionSpec
-from codex_orchestrator.core.state import Actor
-from codex_orchestrator.execution.service import Executor, execution
+from cordis.core.errors import CoreError
+from cordis.core.execution import CommandSpec, ExecutionSpec
+from cordis.core.state import Actor
+from cordis.execution.service import Executor, execution
 from tests.helpers import ORCHESTRATOR, RunHarness, plan, task
 
 

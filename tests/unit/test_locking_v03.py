@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from codex_orchestrator.core.errors import CoreError
-from codex_orchestrator.locking import exclusive_lock, process_alive, process_identity
+from cordis.core.errors import CoreError
+from cordis.locking import exclusive_lock, process_alive, process_identity
 from tests.helpers import ORCHESTRATOR, RunHarness
 
 
@@ -22,7 +22,7 @@ def test_lock_released_after_process_crash(tmp_path: Path) -> None:
     path = tmp_path / ".writer-lock"
     source = (
         "import os; from pathlib import Path; "
-        "from codex_orchestrator.locking import exclusive_lock; "
+        "from cordis.locking import exclusive_lock; "
         f"guard=exclusive_lock(Path({str(path)!r})); guard.__enter__(); os._exit(7)"
     )
     result = subprocess.run([sys.executable, "-c", source], check=False)

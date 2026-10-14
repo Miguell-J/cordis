@@ -1,0 +1,62 @@
+{
+  "software-engineering": {
+    "include": [
+      "github",
+      "leantoken",
+      "context7",
+      "playwright",
+      "git",
+      "dotnet-diagnostics"
+    ]
+  },
+  "reverse-engineering": {
+    "include": [
+      "rea"
+    ]
+  },
+  "performance-engineering": {
+    "include": [
+      "flameox",
+      "smokinggun",
+      "chrome-devtools",
+      "dotnet-diagnostics",
+      "grafana"
+    ]
+  },
+  "mathematics": {
+    "include": [
+      "jacobian",
+      "lean"
+    ]
+  },
+  "scientific-computing": {
+    "include": [
+      "jupyter",
+      "jacobian",
+      "flameox"
+    ]
+  },
+  "database-engineering": {
+    "include": [
+      "postgres",
+      "sql-server",
+      "sqlite",
+      "rea"
+    ]
+  },
+  "fullstack-development": {
+    "extends": [
+      "software-engineering",
+      "database-engineering"
+    ],
+    "include": [
+      "chrome-devtools"
+    ]
+  },
+  "minimal": {
+    "include": [
+      "leantoken",
+      "context7"
+    ]
+  }
+}

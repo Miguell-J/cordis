@@ -12,7 +12,7 @@ from types import ModuleType
 
 import pytest
 
-from codex_orchestrator.core.contracts import Contracts
+from cordis.core.contracts import Contracts
 
 PROJECT = Path(__file__).resolve().parents[2] / "examples/profiles/science"
 

@@ -2,6 +2,23 @@
 
 All notable architectural and contract changes should be recorded here.
 
+## [0.5.0] - Unreleased — Cordis
+
+- Public package/CLI/namespace migration to Cordis, temporary legacy command and
+  original import aliases; persisted schema IDs and run versions remain unchanged.
+- Separate Codex exec JSONL and Claude print stream-json read-only adapters with
+  session continuation, structured output, measured usage, bounded processes,
+  cancellation and explicit recursion prevention. No post-launch provider fallback.
+- Verified 23-entry offline catalog, eight composable capability profiles and a
+  canonical layered-manifest schema with env references and exact per-tool policy.
+- Official-SDK stdio/loopback HTTP facade and bounded native gateway client;
+  progressive schema loading, native result preservation, no duplicated gateway retries.
+- Native SDK and real process regression tests, portable discovery example,
+  benchmark protocol, client registration output and ADR 0004.
+- Linux/POSIX remains the managed execution boundary. Live model/account trials,
+  provider write/interactive approval, automated installation/client mutation and
+  comparative model benchmarks remain pending. See the v0.5 validation record.
+
 ## [0.4.0] - Unreleased
 
 ### Added

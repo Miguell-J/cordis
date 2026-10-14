@@ -1,4 +1,4 @@
-# Codex Orchestrator — baseline project configuration
+# Cordis — baseline project configuration
 #
 # Keep this file conservative. Runtime-specific model names and limits may
 # evolve; agent role files should override only when specialization requires it.

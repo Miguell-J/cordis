@@ -1,6 +1,12 @@
 # Roadmap
 
-This roadmap evolves Codex Orchestrator from a documented multi-agent architecture into a reusable, observable, installable orchestration product. Codex is the first runtime; the stable core remains provider-agnostic so future adapters such as Claude can reuse it.
+Cordis 0.5 implements a bounded subset of the capability/provider milestone:
+separate read-only Codex/Claude adapters, verified catalog/profiles, native MCP facade
+and explicit enrollment. See [Cordis](CORDIS.md) for implemented boundaries and
+pending live/Linux validation. Historical milestone lists below are planning context,
+not claims that all v0.5 requirements are complete.
+
+This roadmap evolves Cordis from a documented multi-agent architecture into a reusable, observable, installable orchestration product. Codex is the first runtime; the stable core remains provider-agnostic so future adapters such as Claude can reuse it.
 
 Each milestone has a concrete **Definition of Done**. Do not advance versions based only on feature count.
 

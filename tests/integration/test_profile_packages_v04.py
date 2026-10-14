@@ -10,22 +10,22 @@ from pathlib import Path
 
 import pytest
 
-from codex_orchestrator.application import Runtime
-from codex_orchestrator.core.contracts import Contracts, canonical_json, read_json
-from codex_orchestrator.core.errors import CoreError
-from codex_orchestrator.core.execution import CommandSpec, ExecutionSpec
-from codex_orchestrator.core.gates import evaluate
-from codex_orchestrator.core.packages import (
+from cordis.application import Runtime
+from cordis.core.contracts import Contracts, canonical_json, read_json
+from cordis.core.errors import CoreError
+from cordis.core.execution import CommandSpec, ExecutionSpec
+from cordis.core.gates import evaluate
+from cordis.core.packages import (
     PackageMember,
     ResultPackage,
     binding,
     specification_digest,
 )
-from codex_orchestrator.core.state import Actor, ValidationReport
-from codex_orchestrator.execution.integration import integrate
-from codex_orchestrator.execution.service import Executor
-from codex_orchestrator.profiles.service import ProfileService, prepare
-from codex_orchestrator.storage import RunStore
+from cordis.core.state import Actor, ValidationReport
+from cordis.execution.integration import integrate
+from cordis.execution.service import Executor
+from cordis.profiles.service import ProfileService, prepare
+from cordis.storage import RunStore
 from tests.helpers import INTEGRATOR, ORCHESTRATOR, RunHarness, plan, task
 
 ROOT = Path(__file__).resolve().parents[2]

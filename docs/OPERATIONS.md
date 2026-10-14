@@ -7,11 +7,11 @@ v0.3 provides a local orchestration runtime with a separate trusted-command exec
 Use Python 3.12+ and `uv`:
 
 ```bash
-git clone git@github.com:Miguell-J/codex-orchestrator.git
-cd codex-orchestrator
+git clone git@github.com:Miguell-J/cordis.git
+cd cordis
 uv sync --locked
-uv run codex-orchestrator --help
-uv run codex-orchestrator schemas
+uv run cordis --help
+uv run cordis schemas
 ```
 
 Do not overwrite another repository's `AGENTS.md` or `.codex/config.toml` when reusing role definitions. The future installer and provider adapters remain separate roadmap work.
@@ -53,13 +53,13 @@ Consult each command's `--help` for its required actor/evidence arguments. There
 ## First run
 
 ```bash
-uv run codex-orchestrator validate plan examples/software/plan.json
-uv run codex-orchestrator init examples/software/plan.json --orchestrator coordinator
-uv run codex-orchestrator status demo-v02
-uv run codex-orchestrator ready demo-v02
-uv run codex-orchestrator transition demo-v02 intake \
+uv run cordis validate plan examples/software/plan.json
+uv run cordis init examples/software/plan.json --orchestrator coordinator
+uv run cordis status demo-v02
+uv run cordis ready demo-v02
+uv run cordis transition demo-v02 intake \
   --actor-id coordinator --reason 'Goal and constraints recorded'
-uv run codex-orchestrator check demo-v02
+uv run cordis check demo-v02
 ```
 
 The last command intentionally exits `1`: intake is not completion. A task may already be DAG-ready at intake, but `status.startable` stays empty until execution is authorized. Do not mistake the dependency view for permission to perform work.
@@ -68,8 +68,8 @@ A complete self-contained example is:
 
 ```bash
 .venv/bin/python examples/software/run.py --runs-dir .runs --run-id demo-v02-complete
-uv run codex-orchestrator status demo-v02-complete
-uv run codex-orchestrator check demo-v02-complete
+uv run cordis status demo-v02-complete
+uv run cordis check demo-v02-complete
 ```
 
 The driver performs the small software task and actual validation commands outside the core, uses the real CLI for state changes, and stores its evidence. Each invocation uses persisted state. Example actor IDs illustrate role separation; they do not turn one script into independent human/agent reviewers. Use a new ID to repeat it.
@@ -79,7 +79,7 @@ The driver performs the small software task and actual validation commands outsi
 Import evidence before referencing it:
 
 ```bash
-uv run codex-orchestrator evidence demo-v02 test-output.txt \
+uv run cordis evidence demo-v02 test-output.txt \
   --actor-id worker-one --actor-role worker --reason 'Capture actual test output'
 ```
 
@@ -112,7 +112,7 @@ The runtime cannot obtain consent or authenticate a human. First obtain the deci
 For a required `human:risk` gate, after importing the approval evidence:
 
 ```bash
-uv run codex-orchestrator gate human demo-v02 human:risk \
+uv run cordis gate human demo-v02 human:risk \
   --actor-id researcher --reason 'Record approval for the current plan' \
   --evidence evidence/ACTUAL_DIGEST.blob
 ```
@@ -173,7 +173,7 @@ uv run ruff check .
 uv run ruff format --check .
 uv run mypy
 uv run pytest
-uv run codex-orchestrator schemas
+uv run cordis schemas
 ```
 
 Common errors are `SCHEMA_INVALID` (includes contract/property paths), `DAG_MISSING_DEPENDENCY`, `DAG_CYCLE`, `TRANSITION_INVALID`, `GATES_BLOCKED`, `REPORT_STALE`, `EVIDENCE_SCOPE`, `AUDIT_NOT_INDEPENDENT`, `EVIDENCE_CORRUPT`, and `RUN_BUSY`. Preserve the error and inspect the smallest affected stage before changing the plan.
@@ -202,13 +202,13 @@ Scripts must exist in the selected committed repository base, or use an explicit
 After the plan audit and applicable human gates pass, configure and dispatch using the recorded orchestrator identity:
 
 ```bash
-uv run codex-orchestrator execution configure RUN --repository /path/to/repository \
+uv run cordis execution configure RUN --repository /path/to/repository \
   --actor-id coordinator --reason 'Bind approved local execution'
-uv run codex-orchestrator execution run RUN execution.json \
+uv run cordis execution run RUN execution.json \
   --actor-id coordinator --reason 'Run eligible isolated tasks'
-uv run codex-orchestrator execution recover RUN \
+uv run cordis execution recover RUN \
   --actor-id coordinator --reason 'Reconcile interrupted attempt outcomes'
-uv run codex-orchestrator execution integrate RUN \
+uv run cordis execution integrate RUN \
   --actor-id integrator-one --reason 'Combine task commits'
 ```
 
@@ -229,10 +229,10 @@ After interruption, recover before dispatching more work. Durable receipts allow
 For example, after registering diagnosis and changed-work evidence:
 
 ```bash
-uv run codex-orchestrator execution classify RUN FAILURE local \
+uv run cordis execution classify RUN FAILURE local \
   --actor-id analyst-one --reason 'Diagnose the observed implementation defect' \
   --evidence evidence/DIAGNOSIS_DIGEST.blob
-uv run codex-orchestrator execution retry RUN FAILURE --change 'Correct the failing input handling' \
+uv run cordis execution retry RUN FAILURE --change 'Correct the failing input handling' \
   --actor-id coordinator --reason 'Authorize the bounded repair' \
   --evidence evidence/NEW_CHANGE_DIGEST.blob
 ```

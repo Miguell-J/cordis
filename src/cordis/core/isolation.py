@@ -1,6 +1,6 @@
 """Pure repository-relative write-scope checks; adapters inspect actual writes."""
 
-from codex_orchestrator.core.errors import CoreError
+from cordis.core.errors import CoreError
 
 
 def normalize_scope(scope: str) -> str:

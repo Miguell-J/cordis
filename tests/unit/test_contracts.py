@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from codex_orchestrator.core import contracts
-from codex_orchestrator.core.contracts import Contracts, canonical_json, read_json
-from codex_orchestrator.core.errors import CoreError
+from cordis.core import contracts
+from cordis.core.contracts import Contracts, canonical_json, read_json
+from cordis.core.errors import CoreError
 
 
 def task() -> dict[str, object]:
@@ -48,6 +48,7 @@ def validator() -> Contracts:
 
 def test_all_canonical_schemas_are_loaded(validator: Contracts) -> None:
     assert validator.check_all() == [
+        "capability-manifest",
         "profile-definition",
         "software-spec",
         "experiment-spec",

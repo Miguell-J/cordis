@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from codex_orchestrator.core import contracts
-from codex_orchestrator.core.errors import CoreError
+from cordis.core import contracts
+from cordis.core.errors import CoreError
 
 
 def test_core_has_no_provider_execution_or_outer_layer_dependency() -> None:

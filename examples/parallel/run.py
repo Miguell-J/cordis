@@ -18,7 +18,7 @@ def main() -> None:
     options = parser.parse_args()
     root = options.runs_dir.absolute()
     run_id = options.run_id
-    base = [sys.executable, "-m", "codex_orchestrator", "--runs-dir", str(root)]
+    base = [sys.executable, "-m", "cordis", "--runs-dir", str(root)]
     commands = []
     actor = ["--actor-id", "demo-manager", "--reason", "Run bounded local acceptance fixture"]
     root.mkdir(parents=True, exist_ok=True)

@@ -13,7 +13,7 @@ import tempfile
 from pathlib import Path
 from uuid import uuid4
 
-from codex_orchestrator.core.contracts import canonical_json
+from cordis.core.contracts import canonical_json
 
 
 def main() -> None:
@@ -51,7 +51,7 @@ def main() -> None:
     project_source = fixture / scenario.get("repository", "initial")
     shutil.copytree(project_source, repository, dirs_exist_ok=True)
     (repository / "specification.json").write_bytes(canonical_json(specification))
-    base = [sys.executable, "-m", "codex_orchestrator", "--runs-dir", str(root)]
+    base = [sys.executable, "-m", "cordis", "--runs-dir", str(root)]
     commands = []
     actor = ["--actor-id", "fixture-coordinator", "--reason", "Bounded domain profile acceptance"]
 

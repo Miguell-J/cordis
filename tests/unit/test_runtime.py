@@ -5,11 +5,11 @@ from pathlib import Path
 
 import pytest
 
-from codex_orchestrator.application import Runtime
-from codex_orchestrator.core.errors import CoreError
-from codex_orchestrator.core.gates import evaluate
-from codex_orchestrator.core.state import Actor
-from codex_orchestrator.storage import RunStore
+from cordis.application import Runtime
+from cordis.core.errors import CoreError
+from cordis.core.gates import evaluate
+from cordis.core.state import Actor
+from cordis.storage import RunStore
 from tests.helpers import AUDITOR, HUMAN, ORCHESTRATOR, VALIDATOR, RunHarness, plan, task
 
 

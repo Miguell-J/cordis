@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from codex_orchestrator.cli import build_parser, main
-from codex_orchestrator.core.contracts import CONTRACT_NAMES
+from cordis.cli import build_parser, main
+from cordis.core.contracts import CONTRACT_NAMES
 
 
 def test_global_store_option_and_task_identity() -> None:
@@ -119,7 +119,7 @@ def test_missing_document_is_a_scriptable_error(
 
 def test_module_entrypoint_has_real_process_exit_code() -> None:
     process = subprocess.run(
-        [sys.executable, "-m", "codex_orchestrator", "unknown"],
+        [sys.executable, "-m", "cordis", "unknown"],
         capture_output=True,
         text=True,
         check=False,
@@ -133,4 +133,4 @@ def test_version_is_small_and_side_effect_free(capsys: pytest.CaptureFixture[str
     with pytest.raises(SystemExit) as stop:
         main(["--version"])
     assert stop.value.code == 0
-    assert capsys.readouterr().out.strip() == "0.4.0"
+    assert capsys.readouterr().out.strip() == "0.5.0"

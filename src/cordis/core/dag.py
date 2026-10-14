@@ -5,7 +5,7 @@ from __future__ import annotations
 import heapq
 from collections.abc import Mapping, Sequence
 
-from codex_orchestrator.core.errors import CoreError
+from cordis.core.errors import CoreError
 
 TASK_STATUSES = frozenset(
     {"pending", "ready", "running", "success", "blocked", "failed", "cancelled"}

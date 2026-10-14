@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from codex_orchestrator.core.errors import CoreError
-from codex_orchestrator.execution.worktrees import Worktrees
+from cordis.core.errors import CoreError
+from cordis.execution.worktrees import Worktrees
 
 
 def git(path: Path, *args: str) -> str:

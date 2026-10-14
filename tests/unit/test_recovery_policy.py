@@ -2,8 +2,8 @@
 
 import pytest
 
-from codex_orchestrator.core.errors import CoreError
-from codex_orchestrator.core.recovery import fingerprint, retry_decision, route
+from cordis.core.errors import CoreError
+from cordis.core.recovery import fingerprint, retry_decision, route
 
 
 def test_fingerprint_is_stable_without_colliding_structured_fields() -> None:

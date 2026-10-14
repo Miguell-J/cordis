@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from codex_orchestrator.core.contracts import canonical_json
+from cordis.core.contracts import canonical_json
 
 ROOT = Path(__file__).resolve().parents[2]
 DRIVER = ROOT / "examples/profiles/run.py"

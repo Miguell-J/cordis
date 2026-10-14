@@ -1,6 +1,8 @@
-# Codex Orchestrator — Repository Operating Rules
+# Cordis — Repository Operating Rules
 
-This repository implements a provider-neutral orchestration control core and defines reusable agent roles for Codex. Codex performs agent reasoning; the Python runtime validates and persists control state.
+This repository implements Cordis, a provider-neutral orchestration control core.
+Provider-specific role instructions remain outside the kernel. Codex and Claude
+perform reasoning; the Python runtime validates and persists control state.
 
 ## Prime directive
 

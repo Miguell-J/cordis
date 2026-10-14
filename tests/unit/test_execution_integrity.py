@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from codex_orchestrator.core.errors import CoreError
-from codex_orchestrator.execution.service import execution
+from cordis.core.errors import CoreError
+from cordis.execution.service import execution
 from tests.helpers import ORCHESTRATOR
 from tests.integration.test_execution_v03 import setup_run, specification, write_command
 

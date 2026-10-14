@@ -14,11 +14,12 @@ from referencing import Registry, Resource
 from referencing.exceptions import Unresolvable
 from referencing.jsonschema import Schema
 
-from codex_orchestrator.core.errors import CoreError
+from cordis.core.errors import CoreError
 
 MAX_JSON_BYTES = 16 * 1024 * 1024
 type JSONValue = None | bool | int | float | str | list[JSONValue] | dict[str, JSONValue]
 CONTRACT_NAMES = (
+    "capability-manifest",
     "profile-definition",
     "software-spec",
     "experiment-spec",

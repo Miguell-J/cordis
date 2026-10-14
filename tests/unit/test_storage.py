@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from codex_orchestrator.application import Runtime
-from codex_orchestrator.core.contracts import MAX_JSON_BYTES, canonical_json
-from codex_orchestrator.core.errors import CoreError
-from codex_orchestrator.storage import RunStore
+from cordis.application import Runtime
+from cordis.core.contracts import MAX_JSON_BYTES, canonical_json
+from cordis.core.errors import CoreError
+from cordis.storage import RunStore
 from tests.helpers import ORCHESTRATOR, RunHarness, plan
 
 

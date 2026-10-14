@@ -1,0 +1,850 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "rea",
+      "name": "REA",
+      "repository": "https://github.com/morluto/rea",
+      "summary": "Static native/.NET/JavaScript artifact inspection; optional runtime analysis.",
+      "categories": [
+        "reverse-engineering"
+      ],
+      "capabilities": [
+        "binary-analysis",
+        "dotnet-analysis",
+        "javascript-analysis",
+        "sqlite-inspection"
+      ],
+      "support": "native-mcp",
+      "requirements": [
+        "Node ^22.19 || ^24.11 || >=26",
+        "Native providers require Hopper/Ghidra/IDA; Linux process checks require ps"
+      ],
+      "permissions": [
+        "filesystem-read",
+        "process-execution"
+      ],
+      "installation": "npx -y rea-agents@6.5.0 mcp",
+      "version": "6.5.0",
+      "limitations": "Host support depends on target/provider.",
+      "license": "MIT",
+      "maintenance": {
+        "archived": false,
+        "last_push": "2026-10-14T15:59:11Z"
+      },
+      "verified_at": "2026-10-14",
+      "sources": [
+        "https://api.github.com/repos/morluto/rea",
+        "https://github.com/morluto/rea/blob/main/README.md"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "leantoken",
+      "name": "LeanToken",
+      "repository": "https://github.com/morluto/leantoken",
+      "summary": "Bounded source indexing, retrieval and immutable history.",
+      "categories": [
+        "software-engineering"
+      ],
+      "capabilities": [
+        "code-search",
+        "code-index",
+        "source-history"
+      ],
+      "support": "native-mcp",
+      "requirements": [
+        "Node/npm or Cargo; per-platform native executable"
+      ],
+      "permissions": [
+        "filesystem-read",
+        "local-index-write"
+      ],
+      "installation": "leantoken --root /explicit/repository mcp",
+      "version": null,
+      "limitations": "Complementary to control-state/evidence; no duplicate Cordis source index.",
+      "license": "Apache-2.0",
+      "maintenance": {
+        "archived": false,
+        "last_push": "2026-10-12T09:14:54Z"
+      },
+      "verified_at": "2026-10-14",
+      "sources": [
+        "https://api.github.com/repos/morluto/leantoken",
+        "https://github.com/morluto/leantoken/blob/main/README.md"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "jacobian",
+      "name": "Jacobian",
+      "repository": "https://github.com/morluto/jacobian",
+      "summary": "Typed mathematical operations using SymPy, Z3, FLINT and numerical backends.",
+      "categories": [
+        "mathematics"
+      ],
+      "capabilities": [
+        "symbolic-math",
+        "sat-smt",
+        "numerical-computing"
+      ],
+      "support": "native-mcp",
+      "requirements": [
+        "CPython 3.12–3.13",
+        "glibc Linux x86-64 tested; some optional backends require Docker"
+      ],
+      "permissions": [
+        "compute",
+        "optional-process-execution"
+      ],
+      "installation": "uvx --python 3.12 --from jacobian==0.23.0 jacobian-mcp",
+      "version": "0.23.0",
+      "limitations": "Windows/macOS not part of tested binary contract; Lean support not inferred.",
+      "license": "MIT",
+      "maintenance": {
+        "archived": false,
+        "last_push": "2026-10-13T02:58:44Z"
+      },
+      "verified_at": "2026-10-14",
+      "sources": [
+        "https://api.github.com/repos/morluto/jacobian",
+        "https://github.com/morluto/jacobian/blob/main/README.md"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "flameox",
+      "name": "Flameox",
+      "repository": "https://github.com/morluto/flameox",
+      "summary": "Capture and inspect bounded runtime, benchmark and profiling evidence.",
+      "categories": [
+        "performance-engineering"
+      ],
+      "capabilities": [
+        "profiling",
+        "benchmarks",
+        "runtime-evidence"
+      ],
+      "support": "native-mcp",
+      "requirements": [
+        "Python >=3.12",
+        "Provider-specific profilers and optional packages"
+      ],
+      "permissions": [
+        "filesystem-read",
+        "process-execution"
+      ],
+      "installation": "uvx --from flameox==0.2.9 flameox mcp serve",
+      "version": "0.2.9",
+      "limitations": "Capturing targets executes workloads; availability varies by provider and OS.",
+      "license": "MIT",
+      "maintenance": {
+        "archived": false,
+        "last_push": "2026-10-12T09:21:36Z"
+      },
+      "verified_at": "2026-10-14",
+      "sources": [
+        "https://api.github.com/repos/morluto/flameox",
+        "https://github.com/morluto/flameox/blob/main/README.md"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "smokinggun",
+      "name": "SmokingGun",
+      "repository": "https://github.com/morluto/smokinggun",
+      "summary": "Static complexity findings and imported benchmark/profile measurements.",
+      "categories": [
+        "performance-engineering"
+      ],
+      "capabilities": [
+        "static-complexity",
+        "measurement-import"
+      ],
+      "support": "external-tool",
+      "requirements": [
+        "Node >=22.18"
+      ],
+      "permissions": [
+        "filesystem-read"
+      ],
+      "installation": "npm install -g smokinggun@VERSION",
+      "version": null,
+      "limitations": "No native MCP documented; it imports measurements and does not launch workloads.",
+      "license": "MIT",
+      "maintenance": {
+        "archived": false,
+        "last_push": "2026-10-12T18:47:23Z"
+      },
+      "verified_at": "2026-10-14",
+      "sources": [
+        "https://api.github.com/repos/morluto/smokinggun",
+        "https://github.com/morluto/smokinggun/blob/main/README.md"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "gitcontribute",
+      "name": "GitContribute",
+      "repository": "https://github.com/morluto/gitcontribute",
+      "summary": "Contribution research and repository workflow preparation.",
+      "categories": [
+        "software-engineering"
+      ],
+      "capabilities": [
+        "issue-research",
+        "pr-analysis",
+        "contribution-preparation"
+      ],
+      "support": "native-mcp",
+      "requirements": [
+        "Node >=18; supported native backend"
+      ],
+      "permissions": [
+        "network",
+        "git-write",
+        "optional-github-write"
+      ],
+      "installation": "npx -y gitcontribute@3.0.2 mcp serve --transport=stdio",
+      "version": "3.0.2",
+      "limitations": "Publishing and Git mutations require separate authorization.",
+      "license": "MIT",
+      "maintenance": {
+        "archived": false,
+        "last_push": "2026-09-14T05:14:49Z"
+      },
+      "verified_at": "2026-10-14",
+      "sources": [
+        "https://api.github.com/repos/morluto/gitcontribute",
+        "https://github.com/morluto/gitcontribute/blob/main/README.md"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "playwright",
+      "name": "Playwright MCP",
+      "repository": "https://github.com/microsoft/playwright-mcp",
+      "summary": "Browser navigation and interface/end-to-end validation.",
+      "categories": [
+        "software-engineering",
+        "fullstack-development"
+      ],
+      "capabilities": [
+        "browser-e2e",
+        "browser-navigation"
+      ],
+      "support": "native-mcp",
+      "requirements": [
+        "Node >=18",
+        "Supported browser installation"
+      ],
+      "permissions": [
+        "network",
+        "browser-control"
+      ],
+      "installation": "npx -y @playwright/mcp@0.0.83",
+      "version": "0.0.83",
+      "limitations": "Browser sessions expose page data and can submit forms; MCP is not isolation.",
+      "license": "Apache-2.0",
+      "maintenance": {
+        "archived": false,
+        "last_push": "2026-10-08T17:51:59Z"
+      },
+      "verified_at": "2026-10-14",
+      "sources": [
+        "https://api.github.com/repos/microsoft/playwright-mcp",
+        "https://github.com/microsoft/playwright-mcp/blob/main/README.md"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "chrome-devtools",
+      "name": "Chrome DevTools MCP",
+      "repository": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+      "summary": "Browser network, performance and DOM diagnostics.",
+      "categories": [
+        "performance-engineering",
+        "fullstack-development"
+      ],
+      "capabilities": [
+        "web-profiling",
+        "network-diagnostics",
+        "dom-debugging"
+      ],
+      "support": "native-mcp",
+      "requirements": [
+        "Supported Node release and Chrome; check package engines"
+      ],
+      "permissions": [
+        "network",
+        "browser-control"
+      ],
+      "installation": "npx -y chrome-devtools-mcp@1.10.1 --no-usage-statistics",
+      "version": "1.10.1",
+      "limitations": "Prefer for browser profiling; select one browser provider per profile resolution.",
+      "license": "Apache-2.0",
+      "maintenance": {
+        "archived": false,
+        "last_push": "2026-10-14T15:42:58Z"
+      },
+      "verified_at": "2026-10-14",
+      "sources": [
+        "https://api.github.com/repos/ChromeDevTools/chrome-devtools-mcp",
+        "https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/README.md"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "context7",
+      "name": "Context7",
+      "repository": "https://github.com/upstash/context7",
+      "summary": "Retrieve current library documentation and API examples.",
+      "categories": [
+        "software-engineering"
+      ],
+      "capabilities": [
+        "library-docs",
+        "api-reference"
+      ],
+      "support": "native-mcp",
+      "requirements": [
+        "Remote service or documented local package",
+        "API key may be required; Node >=22.13 for ctx7 setup"
+      ],
+      "permissions": [
+        "network"
+      ],
+      "installation": "npx ctx7 setup",
+      "version": null,
+      "limitations": "Setup is interactive; version pin and service authentication require operator review.",
+      "license": "MIT",
+      "maintenance": {
+        "archived": false,
+        "last_push": "2026-10-14T14:43:18Z"
+      },
+      "verified_at": "2026-10-14",
+      "sources": [
+        "https://api.github.com/repos/upstash/context7",
+        "https://github.com/upstash/context7/blob/master/README.md"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "github",
+      "name": "GitHub MCP Server",
+      "repository": "https://github.com/github/github-mcp-server",
+      "summary": "Repository, issue, pull request and workflow capabilities.",
+      "categories": [
+        "software-engineering"
+      ],
+      "capabilities": [
+        "repositories",
+        "issues",
+        "pull-requests",
+        "ci-cd"
+      ],
+      "support": "native-mcp",
+      "requirements": [
+        "Remote OAuth or local Docker/native binary",
+        "Minimum-scope GitHub credentials"
+      ],
+      "permissions": [
+        "network",
+        "optional-github-write"
+      ],
+      "installation": "Official remote endpoint: https://api.githubcopilot.com/mcp/",
+      "version": null,
+      "limitations": "Enroll only required read tools; do not embed PATs or grant write by discovery.",
+      "license": "MIT",
+      "maintenance": {
+        "archived": false,
+        "last_push": "2026-10-13T14:59:15Z"
+      },
+      "verified_at": "2026-10-14",
+      "sources": [
+        "https://api.github.com/repos/github/github-mcp-server",
+        "https://github.com/github/github-mcp-server/blob/main/README.md"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "reference-servers",
+      "name": "MCP reference servers",
+      "repository": "https://github.com/modelcontextprotocol/servers",
+      "summary": "Reference implementations, not a production assurance.",
+      "categories": [
+        "infrastructure"
+      ],
+      "capabilities": [
+        "reference-implementations"
+      ],
+      "support": "reference-mcp",
+      "requirements": [
+        "Depends on individual server"
+      ],
+      "permissions": [
+        "varies"
+      ],
+      "installation": "Review individual pinned server distribution",
+      "version": null,
+      "limitations": "Archived servers and examples have different maintenance guarantees.",
+      "license": "NOASSERTION",
+      "maintenance": {
+        "archived": false,
+        "last_push": "2026-10-13T05:54:47Z"
+      },
+      "verified_at": "2026-10-14",
+      "sources": [
+        "https://api.github.com/repos/modelcontextprotocol/servers",
+        "https://github.com/modelcontextprotocol/servers/blob/main/README.md"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "filesystem",
+      "name": "Filesystem reference",
+      "repository": "https://github.com/modelcontextprotocol/servers",
+      "summary": "File access constrained to explicit allowed directories.",
+      "categories": [
+        "infrastructure"
+      ],
+      "capabilities": [
+        "filesystem"
+      ],
+      "support": "reference-mcp",
+      "requirements": [
+        "Node/npm; explicit directory roots"
+      ],
+      "permissions": [
+        "filesystem-read",
+        "filesystem-write"
+      ],
+      "installation": "npx -y @modelcontextprotocol/server-filesystem@VERSION /explicit/allowed/directory",
+      "version": null,
+      "limitations": "The allowlist must be narrow and writes separately permitted.",
+      "license": "NOASSERTION",
+      "maintenance": {
+        "archived": false,
+        "last_push": "2026-10-13T05:54:47Z"
+      },
+      "verified_at": "2026-10-14",
+      "sources": [
+        "https://api.github.com/repos/modelcontextprotocol/servers",
+        "https://github.com/modelcontextprotocol/servers/blob/main/README.md"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "git",
+      "name": "Git reference",
+      "repository": "https://github.com/modelcontextprotocol/servers",
+      "summary": "Git repository inspection and operations.",
+      "categories": [
+        "infrastructure",
+        "software-engineering"
+      ],
+      "capabilities": [
+        "git"
+      ],
+      "support": "reference-mcp",
+      "requirements": [
+        "Python/uv; Git; explicit repository"
+      ],
+      "permissions": [
+        "filesystem-read",
+        "git-write"
+      ],
+      "installation": "uvx --from mcp-server-git==VERSION mcp-server-git --repository /explicit/repository",
+      "version": null,
+      "limitations": "Read-only command grants required; repository history is untrusted input.",
+      "license": "NOASSERTION",
+      "maintenance": {
+        "archived": false,
+        "last_push": "2026-10-13T05:54:47Z"
+      },
+      "verified_at": "2026-10-14",
+      "sources": [
+        "https://api.github.com/repos/modelcontextprotocol/servers",
+        "https://github.com/modelcontextprotocol/servers/blob/main/README.md"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "memory",
+      "name": "Memory reference",
+      "repository": "https://github.com/modelcontextprotocol/servers",
+      "summary": "Local knowledge graph persistence.",
+      "categories": [
+        "infrastructure"
+      ],
+      "capabilities": [
+        "memory"
+      ],
+      "support": "reference-mcp",
+      "requirements": [
+        "Node/npm; explicit storage location"
+      ],
+      "permissions": [
+        "local-data-write"
+      ],
+      "installation": "npx -y @modelcontextprotocol/server-memory@VERSION",
+      "version": null,
+      "limitations": "Do not store credentials or mistake memory for Cordis authoritative run state.",
+      "license": "NOASSERTION",
+      "maintenance": {
+        "archived": false,
+        "last_push": "2026-10-13T05:54:47Z"
+      },
+      "verified_at": "2026-10-14",
+      "sources": [
+        "https://api.github.com/repos/modelcontextprotocol/servers",
+        "https://github.com/modelcontextprotocol/servers/blob/main/README.md"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "fetch",
+      "name": "Fetch reference",
+      "repository": "https://github.com/modelcontextprotocol/servers",
+      "summary": "Fetch HTTP content for investigation.",
+      "categories": [
+        "infrastructure"
+      ],
+      "capabilities": [
+        "http-fetch"
+      ],
+      "support": "reference-mcp",
+      "requirements": [
+        "Python/uv; network"
+      ],
+      "permissions": [
+        "network"
+      ],
+      "installation": "uvx --from mcp-server-fetch==VERSION mcp-server-fetch",
+      "version": null,
+      "limitations": "Fetched content is untrusted; control network destinations externally.",
+      "license": "NOASSERTION",
+      "maintenance": {
+        "archived": false,
+        "last_push": "2026-10-13T05:54:47Z"
+      },
+      "verified_at": "2026-10-14",
+      "sources": [
+        "https://api.github.com/repos/modelcontextprotocol/servers",
+        "https://github.com/modelcontextprotocol/servers/blob/main/README.md"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "jupyter",
+      "name": "Jupyter MCP Server",
+      "repository": "https://github.com/datalayer/jupyter-mcp-server",
+      "summary": "Notebook inspection, editing and execution with operator-selected backend.",
+      "categories": [
+        "scientific-computing"
+      ],
+      "capabilities": [
+        "python",
+        "notebooks",
+        "experiments",
+        "scientific-data"
+      ],
+      "support": "native-mcp",
+      "requirements": [
+        "JupyterLab, collaboration, ipykernel; backend-specific configuration"
+      ],
+      "permissions": [
+        "code-execution",
+        "data-write",
+        "network"
+      ],
+      "installation": "pip install jupyter-mcp-server==VERSION code-sandboxes==MATCHING_VERSION",
+      "version": null,
+      "limitations": "NumPy/SciPy/SymPy/PyTorch require separate kernel packages; notebook execution has host authority.",
+      "license": "BSD-3-Clause",
+      "maintenance": {
+        "archived": false,
+        "last_push": "2026-10-11T15:51:34Z"
+      },
+      "verified_at": "2026-10-14",
+      "sources": [
+        "https://api.github.com/repos/datalayer/jupyter-mcp-server",
+        "https://github.com/datalayer/jupyter-mcp-server/blob/main/README.md"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "lean",
+      "name": "Lean LSP MCP",
+      "repository": "https://github.com/oOo0oOo/lean-lsp-mcp",
+      "summary": "Lean diagnostics, goal states and theorem search via language server.",
+      "categories": [
+        "mathematics"
+      ],
+      "capabilities": [
+        "formal-verification",
+        "lean"
+      ],
+      "support": "native-mcp",
+      "requirements": [
+        "uv; elan/lake; an explicitly built Lean project"
+      ],
+      "permissions": [
+        "process-execution",
+        "filesystem-read",
+        "network"
+      ],
+      "installation": "uvx lean-lsp-mcp==VERSION",
+      "version": null,
+      "limitations": "Lean project/toolchain version must be pinned; search can use external services.",
+      "license": "MIT",
+      "maintenance": {
+        "archived": false,
+        "last_push": "2026-09-30T19:38:25Z"
+      },
+      "verified_at": "2026-10-14",
+      "sources": [
+        "https://api.github.com/repos/oOo0oOo/lean-lsp-mcp",
+        "https://github.com/oOo0oOo/lean-lsp-mcp/blob/main/README.md"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "postgres",
+      "name": "Postgres MCP Pro",
+      "repository": "https://github.com/crystaldba/postgres-mcp",
+      "summary": "Schema, EXPLAIN, index and database health diagnostics.",
+      "categories": [
+        "database-engineering"
+      ],
+      "capabilities": [
+        "postgresql",
+        "sql-diagnostics"
+      ],
+      "support": "native-mcp",
+      "requirements": [
+        "Python/uv or Docker; PostgreSQL credentials"
+      ],
+      "permissions": [
+        "database-read",
+        "optional-database-write"
+      ],
+      "installation": "Official package postgres-mcp; review restricted-mode configuration",
+      "version": null,
+      "limitations": "Least-privilege read credentials required; SSE/stdio support does not establish Streamable HTTP compatibility.",
+      "license": "MIT",
+      "maintenance": {
+        "archived": false,
+        "last_push": "2026-08-17T05:06:35Z"
+      },
+      "verified_at": "2026-10-14",
+      "sources": [
+        "https://api.github.com/repos/crystaldba/postgres-mcp",
+        "https://github.com/crystaldba/postgres-mcp/blob/main/README.md"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "grafana",
+      "name": "Grafana MCP",
+      "repository": "https://github.com/grafana/mcp-grafana",
+      "summary": "Queries for dashboards, metrics, logs and traces.",
+      "categories": [
+        "infrastructure",
+        "performance-engineering"
+      ],
+      "capabilities": [
+        "observability",
+        "logs",
+        "traces",
+        "metrics"
+      ],
+      "support": "native-mcp",
+      "requirements": [
+        "Grafana >=9; restricted service-account credential; uv/binary/Docker"
+      ],
+      "permissions": [
+        "network",
+        "optional-service-write"
+      ],
+      "installation": "uvx mcp-grafana==VERSION",
+      "version": null,
+      "limitations": "OTel collection remains in the gateway; Cordis does not create a competing telemetry pipeline.",
+      "license": "Apache-2.0",
+      "maintenance": {
+        "archived": false,
+        "last_push": "2026-10-14T13:20:06Z"
+      },
+      "verified_at": "2026-10-14",
+      "sources": [
+        "https://api.github.com/repos/grafana/mcp-grafana",
+        "https://github.com/grafana/mcp-grafana/blob/main/README.md"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "dotnet-diagnostics",
+      "name": ".NET diagnostics",
+      "repository": "https://github.com/dotnet/diagnostics",
+      "summary": "Official runtime tracing, counters and dump tooling.",
+      "categories": [
+        "software-engineering",
+        "performance-engineering"
+      ],
+      "capabilities": [
+        "dotnet-profiling",
+        "dotnet-tracing"
+      ],
+      "support": "external-tool",
+      "requirements": [
+        "Supported .NET runtime; permissions to inspect selected process"
+      ],
+      "permissions": [
+        "process-inspection",
+        "filesystem-write"
+      ],
+      "installation": "Use official dotnet-trace/dotnet-counters/dotnet-dump versioned tools",
+      "version": null,
+      "limitations": "No MCP support inferred from this repository; invoke through existing trusted argv executor.",
+      "license": "MIT",
+      "maintenance": {
+        "archived": false,
+        "last_push": "2026-10-14T03:09:55Z"
+      },
+      "verified_at": "2026-10-14",
+      "sources": [
+        "https://api.github.com/repos/dotnet/diagnostics",
+        "https://github.com/dotnet/diagnostics/blob/main/README.md"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "docker",
+      "name": "Docker CLI",
+      "repository": "https://github.com/docker/cli",
+      "summary": "Container build and lifecycle tooling.",
+      "categories": [
+        "infrastructure"
+      ],
+      "capabilities": [
+        "containers"
+      ],
+      "support": "external-tool",
+      "requirements": [
+        "Docker Engine/Desktop; OS-compatible CLI"
+      ],
+      "permissions": [
+        "container-control"
+      ],
+      "installation": "Install a reviewed official Docker distribution",
+      "version": null,
+      "limitations": "Daemon access is high privilege; Cordis never mounts a socket or installs an adapter automatically.",
+      "license": "Apache-2.0",
+      "maintenance": {
+        "archived": false,
+        "last_push": "2026-10-14T16:11:19Z"
+      },
+      "verified_at": "2026-10-14",
+      "sources": [
+        "https://api.github.com/repos/docker/cli",
+        "https://github.com/docker/cli/blob/master/README.md"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "sql-server",
+      "name": "SQL MCP Server (Data API builder)",
+      "summary": "Controlled database entities exposed through native MCP.",
+      "capabilities": [
+        "sql-server",
+        "sql-schema",
+        "database-entities"
+      ],
+      "categories": [
+        "database-engineering"
+      ],
+      "support": "native-mcp",
+      "requirements": [
+        "Version-pinned Data API builder or MCR container; reviewed JSON entity/RBAC config",
+        "Read-only database account and narrow API grants"
+      ],
+      "installation": "Deploy a pinned official Data API builder image with reviewed JSON configuration",
+      "limitations": "Microsoft documents Streamable HTTP/stdio. No local database or credentials were available for validation.",
+      "repository": "https://github.com/Azure/data-api-builder",
+      "license": "MIT",
+      "maintenance": {
+        "archived": false,
+        "last_push": "2026-10-12T21:20:00Z"
+      },
+      "version": null,
+      "permissions": [
+        "database-read",
+        "optional-database-write"
+      ],
+      "verified_at": "2026-10-14",
+      "sources": [
+        "https://api.github.com/repos/Azure/data-api-builder",
+        "https://devblogs.microsoft.com/azure-sql/introducing-sql-mcp-server/"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "sqlite",
+      "name": "Python SQLite",
+      "summary": "Local SQLite inspection through the standard library.",
+      "capabilities": [
+        "sqlite",
+        "local-database"
+      ],
+      "categories": [
+        "database-engineering"
+      ],
+      "support": "external-tool",
+      "requirements": [
+        "Python with sqlite3; explicitly selected database snapshot"
+      ],
+      "installation": "Use the installed Python sqlite3 module in an explicit trusted argv task",
+      "limitations": "No MCP server inferred. REA also advertises static SQLite inspection with its own Node-version requirements.",
+      "repository": "https://github.com/python/cpython",
+      "license": "NOASSERTION",
+      "maintenance": {
+        "archived": false,
+        "last_push": "2026-10-14T16:51:32Z"
+      },
+      "version": null,
+      "permissions": [
+        "database-read",
+        "optional-database-write"
+      ],
+      "verified_at": "2026-10-14",
+      "sources": [
+        "https://api.github.com/repos/python/cpython",
+        "https://docs.python.org/3/library/sqlite3.html"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    }
+  ]
+}

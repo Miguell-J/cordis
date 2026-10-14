@@ -1,6 +1,5 @@
 """Bounded local execution, durable attempts and explicit recovery commands."""
 
-import fcntl
 import os
 import subprocess
 import sys
@@ -49,6 +48,10 @@ class Executor:
 
     @contextmanager
     def lease(self, run_id: str) -> Iterator[int]:
+        if os.name != "posix":
+            raise CoreError("PLATFORM_UNSUPPORTED", "Managed execution requires POSIX leases")
+        import fcntl
+
         path = self.store.path(run_id, ".dispatch-lock")
         fd = os.open(path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
         try:
@@ -196,7 +199,7 @@ class Executor:
             [
                 sys.executable,
                 "-m",
-                "codex_orchestrator.execution.process",
+                "cordis.execution.process",
                 str(spec_path),
                 attempt["workspace"],
                 str(receipt),

@@ -1,5 +1,5 @@
-"""Support python -m codex_orchestrator."""
+"""Temporary legacy command compatibility."""
 
-from codex_orchestrator.cli import main
+from cordis.cli import legacy_main
 
-raise SystemExit(main())
+raise SystemExit(legacy_main())

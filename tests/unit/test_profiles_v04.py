@@ -9,11 +9,11 @@ from typing import cast
 
 import pytest
 
-from codex_orchestrator.core.contracts import Contracts, canonical_json, read_json
-from codex_orchestrator.core.errors import CoreError
-from codex_orchestrator.core.execution import Execution, Integration
-from codex_orchestrator.core.gates import required_gates
-from codex_orchestrator.core.packages import (
+from cordis.core.contracts import Contracts, canonical_json, read_json
+from cordis.core.errors import CoreError
+from cordis.core.execution import Execution, Integration
+from cordis.core.gates import required_gates
+from cordis.core.packages import (
     PackageMember,
     ResultPackage,
     binding,
@@ -22,9 +22,9 @@ from codex_orchestrator.core.packages import (
     validate_package,
     validation_roles,
 )
-from codex_orchestrator.core.state import Actor, Plan, Receipt, RunState, new_run, timestamp
-from codex_orchestrator.profiles.service import prepare
-from codex_orchestrator.storage import RunStore
+from cordis.core.state import Actor, Plan, Receipt, RunState, new_run, timestamp
+from cordis.profiles.service import prepare
+from cordis.storage import RunStore
 from tests.helpers import HUMAN, ORCHESTRATOR, RunHarness, plan
 
 ROOT = Path(__file__).resolve().parents[2]

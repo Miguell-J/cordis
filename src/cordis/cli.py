@@ -8,20 +8,20 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, NoReturn, cast
 
-from codex_orchestrator import __version__
-from codex_orchestrator.core.contracts import (
+from cordis import __version__
+from cordis.core.contracts import (
     CONTRACT_NAMES,
     Contracts,
     canonical_json,
     read_json,
 )
-from codex_orchestrator.core.dag import TaskDAG
-from codex_orchestrator.core.errors import CoreError
-from codex_orchestrator.core.state import Actor, Profile, RunState, State
-from codex_orchestrator.storage import RunStore, checked_plan
+from cordis.core.dag import TaskDAG
+from cordis.core.errors import CoreError
+from cordis.core.state import Actor, Profile, RunState, State
+from cordis.storage import RunStore, checked_plan
 
 if TYPE_CHECKING:
-    from codex_orchestrator.application import Runtime
+    from cordis.application import Runtime
 
 
 class ArgumentParser(argparse.ArgumentParser):
@@ -46,7 +46,7 @@ def _evidence_options(parser: argparse.ArgumentParser) -> None:
 
 def build_parser() -> ArgumentParser:
     parser = ArgumentParser(
-        prog="codex-orchestrator",
+        prog="cordis",
         description="Audit orchestration state and run explicitly authorized local commands.",
         allow_abbrev=False,
     )
@@ -171,6 +171,9 @@ def build_parser() -> ArgumentParser:
             operation.add_argument("--change", required=True)
         if name == "classify":
             operation.add_argument("category", metavar="CATEGORY")
+    from cordis.extensions import register
+
+    register(parser, commands, profile_commands)
     return parser
 
 
@@ -212,7 +215,7 @@ def _mutate(runtime: Runtime, args: argparse.Namespace) -> dict[str, object]:
         runtime.store.recover_lock(run_id, actor, reason)
         return _summary(runtime.store.load(run_id))
     if command == "execution":
-        from codex_orchestrator.execution.service import Executor
+        from cordis.execution.service import Executor
 
         executor = Executor(runtime)
         operation = _text(args, "execution_command")
@@ -223,7 +226,7 @@ def _mutate(runtime: Runtime, args: argparse.Namespace) -> dict[str, object]:
         elif operation == "recover":
             run = executor.recover(run_id, actor, reason)
         elif operation == "integrate":
-            from codex_orchestrator.execution.integration import integrate
+            from cordis.execution.integration import integrate
 
             run = integrate(executor, run_id, actor, reason)
         elif operation == "retry":
@@ -297,6 +300,11 @@ def _mutate(runtime: Runtime, args: argparse.Namespace) -> dict[str, object]:
 
 
 def _dispatch(args: argparse.Namespace) -> tuple[dict[str, object], int]:
+    from cordis.extensions import dispatch
+
+    extended = dispatch(args)
+    if extended is not None:
+        return extended, 0
     command = _text(args, "command")
     if command == "profiles":
         from .profiles.service import ProfileService, definition, prepare
@@ -347,7 +355,7 @@ def _dispatch(args: argparse.Namespace) -> tuple[dict[str, object], int]:
             read_json(_file(args)), cast(Profile, args.profile), _text(args, "orchestrator")
         )
         return _summary(run), 0
-    from codex_orchestrator.application import Runtime
+    from cordis.application import Runtime
 
     runtime = Runtime(store)
     if command in {"status", "ready", "check"}:
@@ -361,7 +369,7 @@ def _dispatch(args: argparse.Namespace) -> tuple[dict[str, object], int]:
         code = 1 if command == "check" and not status["completion_eligible"] else 0
         return status, code
     if command == "execution" and args.execution_command == "scopes":
-        from codex_orchestrator.execution.service import Executor
+        from cordis.execution.service import Executor
 
         return {
             "run_id": _text(args, "run_id"),
@@ -374,6 +382,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     """Exit 0 on success, 1 on unmet completion, 2 on invalid input/operation."""
     try:
         args = build_parser().parse_args(argv)
+        if args.command == "mcp" and args.mcp_command == "serve":
+            from cordis.extensions import serve
+
+            serve(args)
+            return 0
         result, code = _dispatch(args)
         sys.stdout.write(canonical_json(result).decode("utf-8"))
         return code
@@ -383,3 +396,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         payload = {"error": {"code": "IO_ERROR", "message": str(error)}}
     sys.stderr.write(canonical_json(payload).decode("utf-8"))
     return 2
+
+
+def legacy_main(argv: Sequence[str] | None = None) -> int:
+    sys.stderr.write("Deprecated: codex-orchestrator is now cordis; update your command.\n")
+    return main(argv)

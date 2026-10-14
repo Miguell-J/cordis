@@ -11,3 +11,5 @@ dist/
 build/
 *.egg-info/
 .uv-cache/
+.tools/
+cordis.local.json

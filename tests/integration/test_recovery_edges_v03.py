@@ -9,11 +9,11 @@ from pathlib import Path
 
 import pytest
 
-from codex_orchestrator.core.errors import CoreError
-from codex_orchestrator.core.state import Actor
-from codex_orchestrator.execution.integration import integrate
-from codex_orchestrator.execution.service import Executor, execution
-from codex_orchestrator.execution.worktrees import Worktrees
+from cordis.core.errors import CoreError
+from cordis.core.state import Actor
+from cordis.execution.integration import integrate
+from cordis.execution.service import Executor, execution
+from cordis.execution.worktrees import Worktrees
 from tests.helpers import INTEGRATOR, ORCHESTRATOR, RunHarness, plan, task
 from tests.integration.test_execution_v03 import setup_run, specification, write_command
 
@@ -195,7 +195,7 @@ Path('T001.txt').write_text('completed once')
         [
             sys.executable,
             "-m",
-            "codex_orchestrator",
+            "cordis",
             "--runs-dir",
             str(harness.store.root),
             "execution",

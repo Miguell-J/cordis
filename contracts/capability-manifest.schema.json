@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cordis.local/contracts/capability-manifest/v1",
+  "title": "Cordis capability manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version"],
+  "properties": {
+    "version": {"const": 1},
+    "active_profiles": {"$ref": "#/$defs/names"},
+    "enabled": {"$ref": "#/$defs/names"},
+    "disabled": {"$ref": "#/$defs/names"},
+    "preferred_browser": {"enum": ["playwright", "chrome-devtools"]},
+    "profiles": {
+      "type": "object", "maxProperties": 64,
+      "propertyNames": {"$ref": "#/$defs/name"},
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "properties": {
+          "extends": {"$ref": "#/$defs/names"},
+          "include": {"$ref": "#/$defs/names"},
+          "exclude": {"$ref": "#/$defs/names"}
+        }
+      }
+    },
+    "servers": {
+      "type": "object", "maxProperties": 64,
+      "propertyNames": {"$ref": "#/$defs/name"},
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "required": ["url", "enabled"],
+        "properties": {
+          "url": {"type": "string", "maxLength": 2048},
+          "enabled": {"type": "boolean"},
+          "bearer_env": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,127}$"},
+          "allow_tools": {"$ref": "#/$defs/tools"},
+          "read_only_tools": {"$ref": "#/$defs/tools"},
+          "timeout_seconds": {"type": "number", "exclusiveMinimum": 0, "maximum": 300}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "name": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$"},
+    "names": {"type": "array", "maxItems": 128, "uniqueItems": true, "items": {"$ref": "#/$defs/name"}},
+    "tools": {"type": "array", "maxItems": 128, "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-zA-Z0-9_.-]{1,128}$"}}
+  }
+}
