@@ -73,6 +73,15 @@ as a fallback. The Codex adapter does not enforce a dollar budget and rejects on
 when required. Unknown cost stays null. Live or paid evaluation requires separately
 authorized account access and budget; offline acceptance does not consume models.
 
+The [opt-in inventory pilot](LIVE_AGENT_PILOT.md) supplies reproducible preparation,
+one explicit provider CLI attempt and offline inspection of the committed answer.
+It waits at `plan_audit` for actual independent review and a real
+`human:live-provider` consumption decision. It creates no approving reviewers or
+human receipts. One CLI attempt can include multiple internal model/API calls;
+process timeout/output limits do not cap money or tokens. Claude's pilot requires
+a positive provider USD cap; Codex requires actual authorization acknowledging its
+uncapped account-quota mode. The existing controlled example remains offline.
+
 ## Artifacts and evidence
 
 The worker writes one canonical `agent-proposal` JSON file containing opaque model

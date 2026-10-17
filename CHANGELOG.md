@@ -4,6 +4,16 @@ All notable architectural and contract changes should be recorded here.
 
 ## [0.5.0] - Unreleased — Cordis
 
+- Opt-in operational inventory pilot outside the kernel: offline preparation,
+  actual review/consumption gates, one explicit provider CLI attempt and offline
+  inspection of immutable committed proposal/input bytes and receipt lineage.
+- Strict source-derived answer checks and observed usage/cost reporting preserve
+  unknown measurements. Controlled test fixtures do not establish live account
+  acceptance; provider identity remains an operator-selected CLI declaration.
+- Pilot bounds attempts/process time/output, requires a positive provider USD cap
+  for Claude and actual quota authorization acknowledging Codex's uncapped mode.
+  No automatic review, human consent, retry, fallback or workflow completion.
+
 - Task-bound read-only proposals through `agents execute`, with trusted provider
   specifications, actual attempt/actor/revision context and untrusted output artifacts.
 - Reuse existing managed execution, Git evidence, recovery and explicit retry;

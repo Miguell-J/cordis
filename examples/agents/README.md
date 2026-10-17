@@ -26,6 +26,23 @@ proposal artifacts succeed. Integration, substantive independent validation and
 global audit are still required before workflow completion. Model text remains
 untrusted data; producing a proposal does not establish its correctness.
 
+## Opt-in account pilot
+
+[`pilot.py`](pilot.py) provides separate `prepare`, `execute` and `inspect` commands
+for a reproducible inventory-reading task. Preparation and inspection never probe
+or launch a provider. Preparation stops at `plan_audit`; actual independent review
+and a real user consumption decision are recorded through the normal runtime CLI
+before an explicit execution. It refuses a second historical provider attempt.
+
+Follow the [live pilot instructions](../../docs/LIVE_AGENT_PILOT.md) for exact
+commands, pinned input/specification, account and model selection, consumption
+limits and objective committed-artifact checks. One CLI attempt can make multiple
+model/API calls. Unknown cost stays null; timeout/output limits do not establish a
+financial cap. The fixture reviewer declarations used by `run.py` must never be
+used as real authorization for that pilot.
+
+## General managed proposals
+
 For an actual authorized run, use the normal plan/review gates and configure its
 clean repository. A trusted specification maps every plan task to an explicit
 provider, output and limits:
