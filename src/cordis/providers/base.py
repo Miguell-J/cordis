@@ -8,6 +8,7 @@ import math
 import os
 import shutil
 import signal
+import stat
 from collections.abc import AsyncIterator, Mapping
 from contextlib import suppress
 from dataclasses import dataclass, field
@@ -48,6 +49,8 @@ class AgentExecution:
     max_depth: int = 1
     delegated: bool = False
     output_schema: Path | None = None
+    # Trusted outer adapters only; standalone provider commands expose no flag for this.
+    managed_lease_fd: int | None = None
 
 
 @dataclass(frozen=True)
@@ -80,6 +83,10 @@ class AgentProvider(Protocol):
 
 
 def validate_request(provider: AgentProvider, request: AgentExecution) -> None:
+    if request.model is not None and (not request.model.strip() or "\x00" in request.model):
+        raise CoreError(
+            "AGENT_REQUEST_INVALID", "Model must be a nonempty CLI argument without NUL"
+        )
     if not request.cwd.is_dir() or not request.prompt.strip():
         raise CoreError("AGENT_REQUEST_INVALID", "A working directory and prompt are required")
     if len(request.prompt.encode()) > 1024 * 1024:
@@ -117,6 +124,29 @@ def validate_request(provider: AgentProvider, request: AgentExecution) -> None:
             raise CoreError("AGENT_SESSION", "Session ID must be a UUID") from error
     if request.output_schema and not request.output_schema.is_file():
         raise CoreError("AGENT_REQUEST_INVALID", "Output schema must be a local file")
+    if request.managed_lease_fd is not None:
+        context = os.environ.get("CORDIS_TASK_CONTEXT_FILE", "")
+        descriptor = request.managed_lease_fd
+        if (
+            os.name != "posix"
+            or type(descriptor) is not int
+            or descriptor < 0
+            or os.environ.get("CORDIS_EXECUTION_LEASE_FD") != str(descriptor)
+            or not context
+            or not Path(context).is_absolute()
+            or Path(context).is_symlink()
+            or not Path(context).is_file()
+        ):
+            raise CoreError(
+                "AGENT_MANAGED_CONTEXT", "Managed execution requires actual context/lease"
+            )
+        try:
+            if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+                raise OSError("Lease must be a regular file")
+        except OSError as error:
+            raise CoreError(
+                "AGENT_MANAGED_CONTEXT", "Managed lease descriptor is invalid"
+            ) from error
 
 
 class Cancellation:
@@ -129,10 +159,19 @@ class Cancellation:
         self.event.set()
 
 
-async def terminate(process: asyncio.subprocess.Process) -> None:
-    if process.returncode is not None:
-        return
-    if os.name == "nt":
+def _close_pipes(process: asyncio.subprocess.Process) -> None:
+    if process.stdin:
+        process.stdin.close()
+    # StreamReader has no public close API. Close its subprocess pipe transport so
+    # descendants retaining stdout/stderr cannot keep Process.wait() pending forever.
+    for reader in (process.stdout, process.stderr):
+        transport = getattr(reader, "_transport", None)
+        if transport is not None:
+            transport.close()
+
+
+async def terminate(process: asyncio.subprocess.Process, *, managed: bool = False) -> None:
+    if os.name == "nt" and process.returncode is None:
         killer = await asyncio.create_subprocess_exec(
             "taskkill",
             "/PID",
@@ -142,14 +181,26 @@ async def terminate(process: asyncio.subprocess.Process) -> None:
             stdout=asyncio.subprocess.DEVNULL,
             stderr=asyncio.subprocess.DEVNULL,
         )
-        await killer.wait()
-    else:
+        async with asyncio.timeout(5):
+            await killer.wait()
+    elif os.name != "nt" and not managed:
+        # The standalone child owns a new process group, even after its leader exits.
         with suppress(ProcessLookupError):
             os.killpg(process.pid, signal.SIGKILL)
     if process.returncode is None:
         with suppress(ProcessLookupError):
             process.kill()
-    await process.wait()
+    # Managed children share the trusted worker's group: never killpg that group.
+    # The outer supervisor kills it after the worker returns. Closing pipes here
+    # lets that return happen even when a provider grandchild inherited the pipes.
+    _close_pipes(process)
+    try:
+        async with asyncio.timeout(5):
+            await process.wait()
+    except TimeoutError as error:
+        raise CoreError(
+            "AGENT_CLEANUP_FAILED", "Agent child did not terminate within cleanup bound"
+        ) from error
 
 
 async def stream(
@@ -159,6 +210,10 @@ async def stream(
     if not provider.available():
         raise CoreError("AGENT_UNAVAILABLE", f"{provider.name} executable unavailable")
     environment = dict(os.environ)
+    managed = request.managed_lease_fd is not None
+    if not managed:
+        environment.pop("CORDIS_TASK_CONTEXT_FILE", None)
+        environment.pop("CORDIS_EXECUTION_LEASE_FD", None)
     environment["CORDIS_CURRENT_PROVIDER"] = provider.name
     environment["CORDIS_AGENT_DEPTH"] = str(
         max(request.depth, int(environment.get("CORDIS_AGENT_DEPTH", "0"))) + 1
@@ -170,7 +225,8 @@ async def stream(
         stdin=asyncio.subprocess.PIPE,
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.PIPE,
-        start_new_session=os.name != "nt",
+        start_new_session=os.name != "nt" and not managed,
+        pass_fds=(request.managed_lease_fd,) if request.managed_lease_fd is not None else (),
         limit=1024 * 1024,
     )
     assert process.stdin and process.stdout and process.stderr
@@ -197,7 +253,7 @@ async def stream(
     async def watch_cancel() -> None:
         if cancellation:
             await cancellation.event.wait()
-            await terminate(process)
+            await terminate(process, managed=managed)
 
     stderr_task = asyncio.create_task(discard_stderr())
     prompt_task = asyncio.create_task(write_prompt())
@@ -212,7 +268,7 @@ async def stream(
                     break
                 total += len(line)
                 if total > request.max_output_bytes:
-                    await terminate(process)
+                    await terminate(process, managed=managed)
                     raise CoreError("AGENT_OUTPUT_LIMIT", "Agent output exceeds configured bound")
                 try:
                     event = json.loads(line)
@@ -233,10 +289,17 @@ async def stream(
     except ValueError as error:
         raise CoreError("AGENT_PROTOCOL", "Agent event exceeded line limit") from error
     finally:
-        await terminate(process)
-        for task in (stderr_task, prompt_task, cancel_task):
-            task.cancel()
-        await asyncio.gather(stderr_task, prompt_task, cancel_task, return_exceptions=True)
+        try:
+            await terminate(process, managed=managed)
+        finally:
+            pending = (stderr_task, prompt_task, cancel_task)
+            for task in pending:
+                task.cancel()
+            _, unfinished = await asyncio.wait(pending, timeout=5)
+            if unfinished:
+                raise CoreError("AGENT_CLEANUP_FAILED", "Agent stream cleanup exceeded its bound")
+            # Retrieve completed task exceptions without leaking stderr or prompts.
+            await asyncio.gather(*pending, return_exceptions=True)
 
 
 def executable_available(prefix: tuple[str, ...]) -> bool:

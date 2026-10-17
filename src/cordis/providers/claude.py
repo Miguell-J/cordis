@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import cast
 
 from cordis.core.contracts import canonical_json, read_json
@@ -65,6 +66,16 @@ class ClaudeProvider:
             raise CoreError("AGENT_FAILED", "Claude reported a failed result")
         usage = data.get("usage")
         cost = data.get("total_cost_usd")
+        measured_cost: float | None = None
+        if cost is not None:
+            if isinstance(cost, bool) or not isinstance(cost, (float, int)):
+                raise CoreError("AGENT_PROTOCOL", "Invalid provider cost measurement")
+            try:
+                measured_cost = float(cost)
+            except (ValueError, OverflowError) as error:
+                raise CoreError("AGENT_PROTOCOL", "Invalid provider cost measurement") from error
+            if not math.isfinite(measured_cost) or measured_cost < 0:
+                raise CoreError("AGENT_PROTOCOL", "Invalid provider cost measurement")
         output = data.get("structured_output", data.get("result", ""))
         return AgentResult(
             self.name,
@@ -72,5 +83,5 @@ class ClaudeProvider:
             "completed",
             canonical_json(output).decode() if isinstance(output, dict) else str(output),
             cast(dict[str, object], usage) if isinstance(usage, dict) else {},
-            float(cost) if isinstance(cost, (float, int)) else None,
+            measured_cost,
         )

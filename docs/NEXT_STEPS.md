@@ -4,8 +4,10 @@ Atualização de 2026-10-17: o Cordis reúne as branches de avaliações offline
 permissões por tarefa e aceite local da v0.4. A
 [validação da integração](VALIDATION_MERGE_2026_10_17.md) registra os checks atuais.
 As branches do MCP One e da Stack citadas abaixo têm integração própria; este
-merge consolida o Cordis. O próximo incremento funcional é conectar os adaptadores
-de agentes existentes ao estado e às evidências das tarefas.
+merge consolida o Cordis. O primeiro incremento funcional agora conecta propostas
+em leitura ao estado, às tentativas e às evidências das tarefas; veja
+[AGENT_TASKS.md](AGENT_TASKS.md). Execução com escrita e chamadas MCP por agentes
+ainda precisam de uma fronteira de permissões e validação próprias.
 
 A prioridade passa a ser o Cordis, mas a integração envolve os três
 projetos. O MCP One e a Stack já possuem o caminho MCP nativo e validações reais;

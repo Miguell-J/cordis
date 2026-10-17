@@ -19,6 +19,8 @@ from cordis.core.errors import CoreError
 MAX_JSON_BYTES = 16 * 1024 * 1024
 type JSONValue = None | bool | int | float | str | list[JSONValue] | dict[str, JSONValue]
 CONTRACT_NAMES = (
+    "agent-task-spec",
+    "agent-proposal",
     "capability-manifest",
     "profile-definition",
     "software-spec",

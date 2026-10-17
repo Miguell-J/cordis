@@ -1,0 +1,115 @@
+# Managed read-only agent proposals
+
+`agents execute` connects Codex/Claude reasoning to actual managed task attempts.
+Use it for read-only analysis and implementation proposals with independent content
+validation. A task succeeds when its proposal file is collected and committed;
+that success does not approve an integration, validation, audit or human gate.
+
+## Operator setup
+
+Use a reviewed plan with a task such as:
+
+```json
+{
+  "schema_version": "0.1",
+  "id": "T001",
+  "goal": "Propose a correction for the documented boundary case in calculator.py.",
+  "owner_role": "worker",
+  "dependencies": [],
+  "inputs": ["calculator.py"],
+  "write_scope": ["proposals/T001.json"],
+  "allowed_tools": ["agent:codex"],
+  "constraints": ["Inspect only; do not apply code or execute proposed commands."],
+  "acceptance_criteria": ["Explain the boundary case and a testable correction."],
+  "outputs": ["proposals/T001.json"],
+  "risk": "low"
+}
+```
+
+`agent:codex` or `agent:claude` authorizes that provider in this adapter. These tokens
+do not turn every tool in `allowed_tools` into an enforced provider tool policy.
+The existing CLIs enforce their documented read mode, with no downstream MCP in
+this bridge. Inputs are context names, not a per-task filesystem read allowlist.
+
+Prepare a trusted operator specification covering exactly all plan tasks:
+
+```json
+{
+  "schema_version": "1",
+  "max_workers": 1,
+  "tasks": {
+    "T001": {
+      "provider": "codex",
+      "output": "proposals/T001.json",
+      "timeout_seconds": 120,
+      "max_output_bytes": 262144,
+      "delegated": true
+    }
+  }
+}
+```
+
+The output must be an exact member of the task's `outputs`, inside `write_scope`.
+Model, timeout, output limit and optional supported dollar budget are operator
+choices. Model output cannot change them. One worker runs at a time in this
+increment. Session resume is deliberately absent: repair creates a new attempt and
+fresh provider session. `delegated` acknowledges same-provider nesting; inherited
+recursion/depth limits still apply.
+
+Configure a clean committed repository and advance the run through its actual
+required reviews and applicable human gates using the normal runtime commands:
+
+```bash
+cordis --runs-dir .runs execution configure RUN --repository /approved/repository \
+  --actor-id coordinator --reason 'Bind the reviewed proposal repository'
+cordis --runs-dir .runs agents execute RUN agent-tasks.json \
+  --actor-id coordinator --reason 'Collect the currently eligible proposals'
+cordis --runs-dir .runs status RUN
+```
+
+There is no implicit repository configuration, plan review or human approval.
+Unavailable/incompatible providers fail preflight; no second provider is launched
+as a fallback. The Codex adapter does not enforce a dollar budget and rejects one
+when required. Unknown cost stays null. Live or paid evaluation requires separately
+authorized account access and budget; offline acceptance does not consume models.
+
+## Artifacts and evidence
+
+The worker writes one canonical `agent-proposal` JSON file containing opaque model
+text, observed provider/session/usage/cost, elapsed time, and the actual run, task,
+actor, attempt, revisions and base commit. Preparation/context digests bind the
+coordinator inputs. `validated` and `completion_gate_approved` are always false.
+Existing files, symlink traversal and output outside the declared scope are refused.
+
+The coordinator, rather than the provider, accepts durable process outcomes and
+Git output. Inspect the actual `AgentResult`, attempt receipt and committed proposal
+blob when validating lineage; a proposal repeating an ID is not proof of authorship.
+Proposal text is an explicit artifact and may contain business data. Routine command
+output carries only bounded status metadata, never the whole prompt or model text.
+
+After successful tasks, use normal integration and independent validation/audit
+reports. This command does not apply suggested patches or execute suggested tests.
+The controlled [example](../examples/agents/README.md) demonstrates the mechanics
+without claiming that its reviewer fixture labels are independent reviewers.
+
+## Failure and recovery
+
+Protocol errors, incomplete turns, empty output, cancellation, timeout or stale
+context produce no successful proposal. The outer process receipt may report
+`PROCESS_EXIT` with a nested stable provider error code in captured output; the
+executor does not pretend to classify every provider error automatically.
+
+Use `execution recover` to reconcile existing receipts after interruption. It never
+launches a provider. A new attempt requires failure classification, registered
+changed information, explicit retry authorization and a named repair transition
+through the existing runtime. Successful siblings remain historical successes.
+
+Provider children share the managed worker group; the outer supervisor cleans
+ordinary descendants after exit/timeout. The explicit lease covers the supervisor,
+worker and immediate provider CLI. Arbitrary descendants can close descriptors or
+detach, and trusted host execution is not credential or network isolation. The
+separate Docker capability pilot retains its own stronger artifacts-only boundary.
+
+See [ADR 0007](adr/0007-managed-agent-proposals.md) for compatibility and process
+limits. This increment does not establish live repository editing, agent-driven
+MCP dispatch, portable managed execution or a completed v0.5 milestone.

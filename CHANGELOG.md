@@ -4,6 +4,13 @@ All notable architectural and contract changes should be recorded here.
 
 ## [0.5.0] - Unreleased — Cordis
 
+- Task-bound read-only proposals through `agents execute`, with trusted provider
+  specifications, actual attempt/actor/revision context and untrusted output artifacts.
+- Reuse existing managed execution, Git evidence, recovery and explicit retry;
+  additive agent-task/proposal schemas and ADR 0007. No automatic gate approval.
+- Nested provider process-group and lease handling, bounded supervisor pipe cleanup,
+  deterministic protocol/lifecycle/recovery tests and an offline executable example.
+
 - Public package/CLI/namespace migration to Cordis, temporary legacy command and
   original import aliases; persisted schema IDs and run versions remain unchanged.
 - Separate Codex exec JSONL and Claude print stream-json read-only adapters with

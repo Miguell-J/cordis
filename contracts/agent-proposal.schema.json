@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cordis.local/schemas/agent-proposal.schema.json",
+  "title": "Untrusted task-bound agent proposal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "mode",
+    "binding",
+    "provider",
+    "session_id",
+    "output",
+    "usage",
+    "cost_usd",
+    "elapsed_seconds",
+    "validated",
+    "completion_gate_approved"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "mode": {
+      "const": "read-only-proposal"
+    },
+    "binding": {
+      "type": "object",
+      "required": [
+        "run_id",
+        "task_id",
+        "attempt_id",
+        "plan_ref",
+        "base",
+        "plan_revision",
+        "work_revision",
+        "task_sha256",
+        "preparation_sha256",
+        "context_sha256",
+        "actor"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attempt_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "plan_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "base": {
+          "type": "string",
+          "minLength": 1
+        },
+        "plan_revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "work_revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "task_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "preparation_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "context_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "actor": {
+          "type": "object",
+          "required": [
+            "id",
+            "role"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "role": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "provider": {
+      "type": "string",
+      "minLength": 1
+    },
+    "session_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "output": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1048576
+    },
+    "usage": {
+      "type": "object"
+    },
+    "cost_usd": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "elapsed_seconds": {
+      "type": "number",
+      "minimum": 0
+    },
+    "validated": {
+      "const": false
+    },
+    "completion_gate_approved": {
+      "const": false
+    }
+  }
+}

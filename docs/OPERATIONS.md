@@ -47,8 +47,13 @@ Global `--runs-dir PATH` defaults to `.runs` and precedes the subcommand. States
 | `execution classify RUN FAILURE CATEGORY` | Record a distinct failure analyst's diagnosis and evidence |
 | `execution retry RUN FAILURE --change TEXT` | Authorize changed work within the retry budget |
 | `execution scopes RUN` | Inspect overlapping task scopes without dispatching work |
+| `agents execute RUN SPEC` | Collect task-bound read-only proposals with managed attempts and the existing recovery engine |
 
 Consult each command's `--help` for its required actor/evidence arguments. There is deliberately no `gate pass` command: machine gates require reports and stage-specific evidence.
+
+The [agent-task adapter](AGENT_TASKS.md) compiles a separate trusted provider
+specification into managed commands. A collected proposal is an untrusted artifact;
+independent content validation and completion gates remain required.
 
 ## First run
 

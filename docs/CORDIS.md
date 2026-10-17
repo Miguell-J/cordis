@@ -26,6 +26,10 @@ The canonical checkout and GitHub repository are now `cordis`. A local
 
 ## Providers
 
+For task-bound proposals with managed attempts, gates and explicit recovery, see
+[managed agent tasks](AGENT_TASKS.md). The independent invocation below remains
+available for direct read-only sessions.
+
 ```bash
 cordis providers list
 cordis doctor

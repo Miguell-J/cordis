@@ -6,6 +6,9 @@
 
 Cordis 0.5 adds separate Codex/Claude read-only adapters, a verified offline capability catalog, declarative profiles and a small native MCP facade around the existing evidence-driven control kernel. Mandatory workflow gates and the v0.4 production domain profiles are preserved.
 
+[Managed agent tasks](docs/AGENT_TASKS.md) connect read-only proposals to actual
+task attempts, artifacts and explicit recovery through `agents execute`.
+
 Agents remain responsible for reasoning. The provider-neutral core validates state and evidence; outer adapters handle provider sessions and native MCP. Existing trusted argv/worktree execution remains Linux/POSIX. Portable discovery and the new MCP paths do not imply portable managed execution.
 
 See [Cordis operations and migration](docs/CORDIS.md) for providers, the 23-entry catalog, eight capability profiles, manifest layering, security boundaries and client registration. No catalog server is automatically installed or enabled. The temporary `codex-orchestrator` command and original Python imports remain compatible.

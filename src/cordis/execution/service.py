@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from contextvars import ContextVar
 from pathlib import Path
+from threading import Lock
 from typing import cast
 from uuid import uuid4
 
@@ -41,6 +42,7 @@ class Executor:
         self.runtime = runtime
         self.store = runtime.store
         self._lease_context: ContextVar[int | None] = ContextVar("execution_lease", default=None)
+        self._launch_lock = Lock()
 
     @property
     def _lease_fd(self) -> int | None:
@@ -187,10 +189,51 @@ class Executor:
         receipt = self.store.path(run_id, f"outcomes/{attempt['id']}.json")
         if receipt.exists():
             return
-        git = Worktrees(Path(repository), lease_fd=fd)
-        git.create(Path(attempt["workspace"]), attempt["branch"], attempt["base"])
+        # RunStore's writer lease is nonblocking; serialize concurrent dispatch reads
+        # because load also rebuilds projections while holding that writer lease.
+        with self._launch_lock:
+            run = self.store.load(run_id)
+        state = execution(run)
+        task_id = attempt["task_id"]
+        actor = run["task_actors"].get(task_id)
+        task = next((task for task in run["plan"]["tasks"] if task["id"] == task_id), None)
+        if (
+            state["attempts"].get(attempt["id"]) != attempt
+            or state["latest"].get(task_id) != attempt["id"]
+            or attempt["phase"] != "reserved"
+            or run["state"] != "execution"
+            or run["task_status"].get(task_id) != "running"
+            or run["plan_revision"] != attempt["plan_revision"]
+            or run["work_revision"] != attempt["work_revision"]
+            or repository != state["repository"]
+            or task is None
+            or actor is None
+            or actor != Actor(id=f"worker-{attempt['id']}", role=task["owner_role"])
+        ):
+            raise CoreError("EXECUTION_CONTEXT_INVALID", "Attempt is not the current reservation")
         folder = self.store.path(run_id, "outcomes")
         folder.mkdir(exist_ok=True)
+        context_path = self.store.path(run_id, f"outcomes/{attempt['id']}.context.json")
+        context = {
+            "schema_version": "1",
+            "run_id": run["run_id"],
+            "task_id": task_id,
+            "attempt_id": attempt["id"],
+            "actor": dict(actor),
+            "plan_ref": run["plan_ref"],
+            "plan_revision": attempt["plan_revision"],
+            "work_revision": attempt["work_revision"],
+            "base": attempt["base"],
+            "workspace": str(Path(attempt["workspace"]).absolute()),
+            "task": task,
+        }
+        # An existing context fences a second launch, including after a partial launch failure.
+        with context_path.open("xb") as destination:
+            destination.write(canonical_json(context))
+            destination.flush()
+            os.fsync(destination.fileno())
+        git = Worktrees(Path(repository), lease_fd=fd)
+        git.create(Path(attempt["workspace"]), attempt["branch"], attempt["base"])
         spec_path = self.store.path(run_id, f"outcomes/{attempt['id']}.spec.json")
         self.store._atomic(spec_path, canonical_json(attempt["command"]))
         receipt = self.store.path(run_id, f"outcomes/{attempt['id']}.json")
@@ -204,6 +247,7 @@ class Executor:
                 attempt["workspace"],
                 str(receipt),
                 str(fd),
+                str(context_path),
             ],
             pass_fds=(fd,),
             stdin=subprocess.DEVNULL,

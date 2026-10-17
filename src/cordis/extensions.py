@@ -44,6 +44,13 @@ def register(parser: argparse.ArgumentParser, commands: Any, profile_commands: A
     run.add_argument("--max-budget-usd", type=float)
     run.add_argument("--output-schema", type=Path)
     run.add_argument("--delegated", action="store_true")
+    execute = agent_commands.add_parser(
+        "execute", help="Run task-bound read-only proposals through managed execution"
+    )
+    execute.add_argument("run_id", metavar="RUN")
+    execute.add_argument("file", type=Path, metavar="SPEC")
+    execute.add_argument("--actor-id", required=True)
+    execute.add_argument("--reason", required=True)
     profile_commands.add_parser("list", help="List capability profiles")
     resolve = profile_commands.add_parser("resolve", help="Compose capability profiles")
     resolve.add_argument("names", nargs="*")
@@ -104,6 +111,28 @@ def dispatch(args: argparse.Namespace) -> dict[str, object] | None:
     if command == "providers" or command == "agents" and args.agent_command == "list":
         return {"providers": Providers().describe()}
     if command == "agents":
+        if args.agent_command == "execute":
+            from cordis.application import Runtime
+            from cordis.core.state import Actor
+            from cordis.providers.tasks import AgentTasks
+            from cordis.storage import RunStore
+
+            runtime = Runtime(RunStore(cast(Path, args.runs_dir)))
+            run_state = AgentTasks(runtime).run(
+                args.run_id,
+                read_json(cast(Path, args.file)),
+                Actor(id=args.actor_id, role="orchestrator"),
+                args.reason,
+            )
+            managed = run_state.get("execution")
+            return {
+                "run_id": run_state["run_id"],
+                "state": run_state["state"],
+                "task_status": run_state["task_status"],
+                "failures": managed["failures"] if managed else {},
+                "mode": "managed-read-only-proposals",
+                "completion_gate_approved": False,
+            }
         path = cast(Path, args.file)
         if not path.is_file() or path.stat().st_size > 1024 * 1024:
             raise CoreError("AGENT_REQUEST_INVALID", "Prompt must be a local file <= 1 MiB")

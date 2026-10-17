@@ -27,6 +27,7 @@ jobs:
       - run: uv run --locked python examples/software/run.py --runs-dir /tmp/orchestration-example
       - run: uv run --locked python examples/parallel/run.py --runs-dir /tmp/orchestration-parallel
       - run: uv run --locked python examples/profiles/run.py software --runs-dir /tmp/software-profile
+      - run: uv run --locked python examples/agents/run.py --runs-dir /tmp/agent-proposals
       - run: uv build
       - name: Verify standalone wheel with bundled contracts
         run: |

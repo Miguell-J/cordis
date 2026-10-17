@@ -48,6 +48,8 @@ def validator() -> Contracts:
 
 def test_all_canonical_schemas_are_loaded(validator: Contracts) -> None:
     assert validator.check_all() == [
+        "agent-task-spec",
+        "agent-proposal",
         "capability-manifest",
         "profile-definition",
         "software-spec",

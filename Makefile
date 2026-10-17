@@ -1,6 +1,6 @@
 UV ?= uv
 
-.PHONY: bootstrap lint test schemas example parallel-example software-profile-example build
+.PHONY: bootstrap lint test schemas example parallel-example software-profile-example agent-task-example build
 bootstrap:
 	$(UV) sync --locked
 
@@ -23,6 +23,9 @@ parallel-example:
 
 software-profile-example:
 	$(UV) run --locked python examples/profiles/run.py software
+
+agent-task-example:
+	$(UV) run --locked python examples/agents/run.py
 
 build:
 	$(UV) build

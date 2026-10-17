@@ -9,6 +9,7 @@ import pytest
 
 from cordis.core.errors import CoreError
 from cordis.providers.base import (
+    AgentEvent,
     AgentExecution,
     AgentSession,
     Cancellation,
@@ -172,3 +173,19 @@ def test_codex_does_not_inherit_mcp_side_effects(tmp_path: Path) -> None:
     assert "--ignore-user-config" in command
     assert "mcp_servers.mutable.enabled=false" in command
     assert "never-start-this" not in command
+
+
+@pytest.mark.parametrize("cost", [10**1000, float("inf"), float("nan"), -1, True, "0.1"])
+def test_invalid_provider_cost_is_a_stable_protocol_error(cost):
+    event = AgentEvent(
+        "claude",
+        "result",
+        {"subtype": "success", "is_error": False, "result": "proposal", "total_cost_usd": cost},
+    )
+    with pytest.raises(CoreError, match="AGENT_PROTOCOL"):
+        ClaudeProvider().result([event])
+
+
+def test_model_nul_is_rejected_before_process_launch(tmp_path):
+    with pytest.raises(CoreError, match="AGENT_REQUEST_INVALID"):
+        validate_request(CodexProvider(), AgentExecution("inspect", tmp_path, model="bad\x00model"))
