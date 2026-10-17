@@ -104,6 +104,11 @@ launches a provider. A new attempt requires failure classification, registered
 changed information, explicit retry authorization and a named repair transition
 through the existing runtime. Successful siblings remain historical successes.
 
+As with `execution run`, a successful dispatch operation can return a run in
+`failure_triage`; inspect its returned state, task statuses and failures. Exit 0
+does not certify that tasks or completion gates passed. Use the usual `check` and
+independent reports to establish completion eligibility.
+
 Provider children share the managed worker group; the outer supervisor cleans
 ordinary descendants after exit/timeout. The explicit lease covers the supervisor,
 worker and immediate provider CLI. Arbitrary descendants can close descriptors or
@@ -113,3 +118,5 @@ separate Docker capability pilot retains its own stronger artifacts-only boundar
 See [ADR 0007](adr/0007-managed-agent-proposals.md) for compatibility and process
 limits. This increment does not establish live repository editing, agent-driven
 MCP dispatch, portable managed execution or a completed v0.5 milestone.
+
+[Validation evidence](VALIDATION_AGENT_TASKS.md) records the executed acceptance.
