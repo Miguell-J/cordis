@@ -1,5 +1,8 @@
 # Capability pilot validation — 2026-10-13
 
+For the combined Cordis namespace, providers and capability adapter, see the
+[2026-10-17 Linux integration checks](VALIDATION_MERGE_2026_10_17.md).
+
 Scope: optional artifact-only execution adapter, not complete v0.5 or a working
 Codex reasoning driver. No kernel state transition semantics changed. Independent
 plan and security/integration/global reviews found no remaining blocking issue

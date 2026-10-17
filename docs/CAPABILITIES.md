@@ -11,9 +11,10 @@ make lint-capabilities test-capabilities
 ```
 
 The extra pins mcp 2.2.0, httpx2 2.13.1 and uvicorn 0.52.4; all resolved dependencies
-are in uv.lock. Core-only installations retain no MCP runtime dependency. Their
-static check excludes the optional adapter; `lint-capabilities` checks that adapter
-explicitly with strict mypy. Tests requiring the extra skip when it is absent.
+are in uv.lock. Core-only installations retain no MCP runtime dependency. Full
+static checking includes the adapter and requires the MCP extra, as installed by
+CI. `lint-capabilities` also checks it explicitly with strict mypy. Tests requiring
+the extra skip when it is absent.
 
 Docker acceptance needs an explicitly inspected local image containing the SDK:
 

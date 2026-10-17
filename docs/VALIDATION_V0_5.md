@@ -1,5 +1,9 @@
 # Cordis 0.5 validation and remaining work
 
+This is the historical Windows implementation record. Subsequent Linux branch
+integration and current local verification are recorded in
+[the 2026-10-17 integration report](VALIDATION_MERGE_2026_10_17.md).
+
 Local environment: Windows, portable CPython 3.13.15, locked dependencies and
 official MCP SDK 2.2.0. This is an unreleased implementation, not a production
 milestone or a claim that the entire prompt is complete.

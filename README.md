@@ -10,6 +10,9 @@ Agents remain responsible for reasoning. The provider-neutral core validates sta
 
 See [Cordis operations and migration](docs/CORDIS.md) for providers, the 23-entry catalog, eight capability profiles, manifest layering, security boundaries and client registration. No catalog server is automatically installed or enabled. The temporary `codex-orchestrator` command and original Python imports remain compatible.
 
+[Linux integration validation](docs/VALIDATION_MERGE_2026_10_17.md) records the
+combined provider, capability, evaluation and external-review acceptance checks.
+
 ```bash
 uv sync --locked --extra mcp
 uv run cordis doctor

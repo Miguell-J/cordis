@@ -1,8 +1,15 @@
 # Próximos passos para os três projetos
 
-A prioridade passa a ser o Codex Orchestrator, mas a integração envolve os três
+Atualização de 2026-10-17: o Cordis reúne as branches de avaliações offline,
+permissões por tarefa e aceite local da v0.4. A
+[validação da integração](VALIDATION_MERGE_2026_10_17.md) registra os checks atuais.
+As branches do MCP One e da Stack citadas abaixo têm integração própria; este
+merge consolida o Cordis. O próximo incremento funcional é conectar os adaptadores
+de agentes existentes ao estado e às evidências das tarefas.
+
+A prioridade passa a ser o Cordis, mas a integração envolve os três
 projetos. O MCP One e a Stack já possuem o caminho MCP nativo e validações reais;
-o Orchestrator tem um núcleo de controle confiável, mas ainda não fornece um
+o Cordis tem um núcleo de controle confiável, mas ainda não fornece um
 runtime completo que raciocina com agentes e governa suas chamadas MCP.
 
 ## 1. Integrar e estabilizar as mudanças atuais
@@ -47,9 +54,10 @@ registry/roteamento/circuitos; a Stack conserva manifests e contratos científic
 
 ## 3. Conectar agentes reais ao fluxo de controle
 
-Adicionar um driver externo do Codex que receba contratos delimitados, chame os
-papéis necessários e registre resultados pelos comandos públicos do runtime.
-Investigar a interface oficialmente suportada antes de escolher o adapter.
+Conectar o adaptador externo do Codex já existente aos contratos delimitados das
+tarefas, aos papéis necessários e ao registro de resultados pelos comandos públicos
+do runtime. Validar a compatibilidade da interface suportada antes de ampliar
+o modo de leitura independente para execução governada.
 Revisores devem ser independentes da execução; não usar identidades de fixture
 como evidência de revisão real. Não inferir comandos privilegiados de texto livre.
 
