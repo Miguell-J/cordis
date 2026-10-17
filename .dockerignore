@@ -1,0 +1,11 @@
+**
+!pyproject.toml
+!uv.lock
+!README.md
+!src/
+!src/**
+!contracts/
+!contracts/**
+!examples/
+!examples/capabilities/
+!examples/capabilities/Dockerfile

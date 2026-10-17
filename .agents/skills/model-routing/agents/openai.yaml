@@ -1,0 +1,6 @@
+interface:
+  display_name: "model-routing"
+  short_description: "Model routing checks"
+  default_prompt: "Use $model-routing for this repository and report actual validation evidence."
+policy:
+  allow_implicit_invocation: false

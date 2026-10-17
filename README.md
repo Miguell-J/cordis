@@ -152,7 +152,7 @@ Base runtime dependencies are `jsonschema`, `referencing`, and `rfc3339-validato
 
 v0.3 targets Linux and a local filesystem, with trusted operators and serialized state mutations. Actor IDs are not authentication, hashes are not signatures, and recorded evidence is not proof that an untrusted author ran the claimed command. Keep the run directory private and review evidence independently.
 
-Managed execution uses isolated worktrees, bounded concurrency, changed-path checks, durable attempts and explicit recovery. Worktrees and MCP are not security sandboxes. New outer capability adapters enforce exact operator enrollment and read-tool grants; the core never executes MCP tools or imports providers.
+Managed execution uses isolated worktrees, bounded concurrency, changed-path checks, durable attempts and explicit recovery. Worktrees and MCP are not security sandboxes. New outer capability adapters enforce exact operator enrollment and read-tool grants; the core never executes MCP tools or imports providers. The separate opt-in artifact-only pilot adds task-scoped authorization and Docker isolation; it does not restrict the legacy managed executor.
 
 [Roadmap](docs/ROADMAP.md) keeps v0.5 and later separate. [v0.4 migration](docs/MIGRATION_V0_4.md) explains explicit profile adoption. [v0.3 migration](docs/MIGRATION_V0_3.md) explains explicit migration from v0.2; plan/task/report documents remain v0.1. [ADR 0002](docs/adr/0002-isolated-execution.md) records execution and recovery boundaries. Milestone validation must be established by actual evidence, not this feature description.
 
@@ -170,3 +170,22 @@ uv run python examples/profiles/run.py software --runs-dir /tmp/software-profile
 The [science fixture](examples/profiles/science/README.md) compares two numerical implementations with raw data, refinement, sensitivity, SVG figures, timing distributions and independent reproduction. It requires actual digest-bound human authorization before execution. Controlled test approvals and example reviewer labels are fixtures, not researcher consent or authenticated reviews.
 
 See [ADR 0003](docs/adr/0003-production-domain-profiles.md), [migration](docs/MIGRATION_V0_4.md), [Operations](docs/OPERATIONS.md) and [Cordis adapter boundaries](docs/adr/0004-cordis-capability-adapters.md). Domain computation remains outside the kernel.
+
+## Evaluation experiments and local skills
+
+[Offline evaluation](docs/EVALUATIONS.md) adds versioned golden fixtures and
+`make eval-offline`, with no model calls or provider dependencies. Promptfoo was
+trialed through an optional external adapter; unpatched transitive advisories
+prevent default adoption. Langfuse and TypeSafe/Jev remain evaluated alternatives.
+The provider-neutral kernel and execution/gate policies are unchanged.
+
+Opt-in repository skills in `.agents/skills/`: `agent-evaluation`, `model-routing`
+and `agent-security`. They reuse existing validation and document the difference
+between fixture outcomes and live agent evidence.
+
+## Task capability pilot
+
+[Task-scoped MCP capabilities](docs/CAPABILITIES.md) provides an opt-in authorization
+and artifact-worker isolation boundary outside the kernel. Install the `mcp` extra
+and use the dedicated checks. This is a first v0.5 increment, not a completed release;
+legacy managed execution is unchanged and live Codex dispatch remains unverified.

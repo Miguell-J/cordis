@@ -33,3 +33,15 @@ Worktree isolation separates repository outputs for integration. It is not an OS
 Future adapters depend on provider-neutral task/run/evidence interfaces. Capability resolution and MCP-One/MCP-Stack integration remain deferred to v0.5. No provider SDK belongs in the core. Production software/science profiles remain v0.4.
 
 Run directories and command specifications are trusted local inputs. Evidence hashes detect changed bytes, not forged authorship. Role IDs are declared audit labels, not credentials. Protect directory access and never treat a report or plan as authority for a privileged external action. Independent review is still required after successful subprocess execution and integration.
+
+## Optional artifact capability pilot
+
+The `cordis-capabilities` adapter enforces abstract tool grants for already-running
+manual tasks through an authenticated per-task UDS facade and an isolated Docker
+worker. See `docs/CAPABILITIES.md` and ADR 0005. It holds the run mutation fence during
+dispatch and records bounded audit/evidence; metadata or tool text never authorize
+new tools. No worker sees gateway credentials/direct network or host command execution.
+This narrow artifacts-only mode does not change `allowed_tools` enforcement in the
+legacy v0.3 executor, does not support managed attempts, and does not establish model
+reasoning or full v0.5 adoption. Keep those entry points distinct and do not offer
+legacy host execution as a fallback for a restricted worker.

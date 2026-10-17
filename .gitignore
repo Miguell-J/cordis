@@ -13,3 +13,6 @@ build/
 .uv-cache/
 .tools/
 cordis.local.json
+evaluations/node_modules/
+evaluations/results/
+evaluations/.promptfoo/
