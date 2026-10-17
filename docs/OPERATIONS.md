@@ -254,3 +254,18 @@ An `artifact-reviewer` submits a current ValidationReport naming `profile-packag
 Scientific runs additionally require actual approval of the pinned computational input. The shared driver accepts an explicit digest-bound authorization packet and otherwise refuses execution. Never fabricate consent or treat a test fixture receipt as a real researcher decision. The human owns the science.
 
 Integrated files are read from immutable Git blobs with per-file 16 MiB bounds; symlink/submodule members and mismatched hashes/bytes fail. External evidence is preserved locally, not fetched from URLs. The whole run and original Git objects must be retained for verification. Large artifact federation, pruning, signed evidence, remote CI/PR adapters and MCP tools remain deferred.
+
+## Actual review boundary in profile examples
+
+The default example driver uses clearly labeled illustrative reviewer declarations. For an actual local acceptance run, supply an externally obtained plan-review record and stop before package/final approval:
+
+```bash
+.venv/bin/python examples/profiles/run.py science \
+  --runs-dir .runs/acceptance --run-id science-acceptance \
+  --approval approval.json --plan-review plan-review.json \
+  --await-independent-review
+```
+
+The plan-review record contains decision=approved, actor_id, an inspectable source, plan_sha256 and specification_sha256. Both hashes use canonical_json on the checked-in fixture input, before substituting the fresh run ID. These are actual external declarations, not authentication; never invent a reviewer or its decision. The driver binds the current immutable plan plus the registered review record into the plan-audit receipt. Scientific approval remains separately required.
+
+Independent-review mode preserves the workspace, package and commands report but returns status awaiting-independent-review with the run at validation. It does not pass profile-package, enter global_audit or complete. Obtain actual independent reviewers, import their evidence and record current ValidationReports using the appropriate declared roles. The package report cites metadata.package_ref, all member references and the current integration report. Then transition to global_audit, obtain/record the actual independent final audit referencing current plan/gate reports, and transition to done only when check confirms eligibility. Use the CLI for every mutation; never edit run.json or relabel fixture reports as actual independent judgments.

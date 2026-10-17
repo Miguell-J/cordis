@@ -45,7 +45,7 @@ uv run cordis check demo-v02-complete
 
 Use a fresh run ID each time; existing runs are never silently overwritten. The example exercises the real CLI, records its evidence, and reloads persisted state between commands. Its local role identities are demonstration labels, not authenticated independent agents.
 
-See [Operations](docs/OPERATIONS.md) for report ingestion, human gates, repair transitions, and persistence. [v0.4 validation evidence](docs/VALIDATION_V0_4.md) records current milestone checks; [v0.3 evidence](docs/VALIDATION_V0_3.md) and [v0.2 evidence](docs/VALIDATION_V0_2.md) remains historical. This README does not imply a release or green remote CI.
+See [Operations](docs/OPERATIONS.md) for report ingestion, human gates, repair transitions, and persistence. [v0.4 validation evidence](docs/VALIDATION_V0_4.md) records completed local acceptance, including actual human-approved computation and independent reviews; [v0.3 evidence](docs/VALIDATION_V0_3.md) and [v0.2 evidence](docs/VALIDATION_V0_2.md) remain historical. [v0.5](docs/V0_5_PLAN.md) is proposed, not implemented. This README does not imply a release or green remote CI.
 
 For managed execution, bind a clean committed Git repository before tasks start, then supply a separate trusted command specification after the normal execution gates pass:
 
@@ -166,6 +166,8 @@ uv run cordis profiles prepare software plan.json specification.json > prepared-
 uv run cordis init prepared-plan.json --profile software --orchestrator coordinator
 uv run python examples/profiles/run.py software --runs-dir /tmp/software-profile-runs
 ```
+
+Actual acceptance can pause for external plan/package/final reviews with `--plan-review` and `--await-independent-review`; see [Operations](docs/OPERATIONS.md#actual-review-boundary-in-profile-examples).
 
 The [science fixture](examples/profiles/science/README.md) compares two numerical implementations with raw data, refinement, sensitivity, SVG figures, timing distributions and independent reproduction. It requires actual digest-bound human authorization before execution. Controlled test approvals and example reviewer labels are fixtures, not researcher consent or authenticated reviews.
 

@@ -21,7 +21,8 @@ record identity. Use the Cordis namespace for new provider/capability/MCP APIs.
 No persisted schema IDs or record versions changed. Reuse the same explicit
 `--runs-dir`; no copies, renames, automatic approval or data migration are needed.
 Existing v0.2/v0.3/v0.4 migration commands and instructions remain applicable.
-The checkout remains `codex-orchestrator`; the Git remote was not renamed.
+The canonical checkout and GitHub repository are now `cordis`. A local
+`codex-orchestrator` symlink may preserve existing absolute paths.
 
 ## Providers
 
@@ -62,6 +63,14 @@ Interfaces verified against official sources:
 [Claude CLI reference](https://code.claude.com/docs/en/cli-reference),
 [Claude programmatic execution](https://code.claude.com/docs/en/headless).
 Local `--help` is also inspected; protocol fixtures do not prove live account access.
+
+## Task-scoped capability worker
+
+The optional [artifact-only capability pilot](CAPABILITIES.md) adds per-task,
+actor and revision-bound grants plus a Docker worker with disabled network access.
+Use `cordis-capabilities` (`codex-capabilities` remains a command alias). Its trusted
+policy and task grants are separate from the portable discovery manifest below.
+Managed repository execution and provider reasoning remain separate adapters.
 
 ## Catalog and profiles
 

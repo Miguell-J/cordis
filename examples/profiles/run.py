@@ -24,11 +24,39 @@ def main() -> None:
     parser.add_argument(
         "--approval", type=Path, help="Actual human authorization bound to spec digest"
     )
+    parser.add_argument(
+        "--plan-review", type=Path, help="External approval bound to plan/spec digests"
+    )
+    parser.add_argument(
+        "--await-independent-review",
+        action="store_true",
+        help="Stop in validation before package/final approval; requires --plan-review",
+    )
     options = parser.parse_args()
     fixture = Path(__file__).parent / options.profile
     scenario = json.loads((fixture / "scenario.json").read_text())
     specification = json.loads((fixture / scenario["specification"]).read_text())
     spec_digest = hashlib.sha256(canonical_json(specification)).hexdigest()
+    plan = json.loads((fixture / scenario["plan"]).read_text())
+    plan_digest = hashlib.sha256(canonical_json(plan)).hexdigest()
+    if options.await_independent_review and options.plan_review is None:
+        parser.error("Independent-review mode requires --plan-review")
+    plan_review = None
+    if options.plan_review is not None:
+        plan_review = json.loads(options.plan_review.read_text())
+        if (
+            not isinstance(plan_review, dict)
+            or plan_review.get("decision") != "approved"
+            or plan_review.get("specification_sha256") != spec_digest
+            or plan_review.get("plan_sha256") != plan_digest
+            or not isinstance(plan_review.get("actor_id"), str)
+            or not plan_review["actor_id"].strip()
+            or not isinstance(plan_review.get("source"), str)
+            or not plan_review["source"].strip()
+        ):
+            parser.error(
+                "Plan review must approve the exact plan/specification and name its source/reviewer"
+            )
     if options.profile == "science":
         if options.approval is None:
             parser.error("Science execution requires --approval; see science/README.md")
@@ -128,7 +156,6 @@ def main() -> None:
                 "Fixture declaration with actual registered outputs",
             )
 
-        plan = json.loads((fixture / scenario["plan"]).read_text())
         plan["run_id"] = run_id
         prepared = cli(
             "profiles",
@@ -148,6 +175,9 @@ def main() -> None:
         rejected = [move("done", expected=2)["error"]["code"]]
         for stage in ("intake", "discovery", "requirements", "options", "plan", "plan_audit"):
             move(stage)
+        plan_refs = [status()["plan_ref"]]
+        if plan_review is not None:
+            plan_refs.append(evidence("actual-plan-review.json", plan_review, "auditor"))
         report(
             "plan_audit",
             {
@@ -155,9 +185,9 @@ def main() -> None:
                 "disposition": "approve",
                 "findings": [],
                 "blocking_issues": [],
-                "evidence_reviewed": [status()["plan_ref"]],
+                "evidence_reviewed": plan_refs,
             },
-            "fixture-plan-auditor",
+            plan_review["actor_id"] if plan_review else "fixture-plan-auditor",
             "auditor",
         )
         if authorization is not None:
@@ -306,49 +336,55 @@ def main() -> None:
             "Register complete bytes without approving results",
         )["reference"]
         cli("profiles", "verify", run_id, package_ref)
-        report(
-            "validation",
-            {
-                "validator_role": "artifact-reviewer",
-                "status": "pass",
-                "checks": ["profile-package"],
-                "findings": [],
-                "blocking_issues": [],
-                "metadata": {"package_ref": package_ref},
-                "evidence": [
-                    package_ref,
-                    *[item["reference"] for item in members],
-                    status()["gate_receipts"]["integration"]["report"],
-                ],
-            },
-            "fixture-package-reviewer",
-            "artifact-reviewer",
-        )
-        move("global_audit")
-        rejected.append(move("done", expected=2)["error"]["code"])
-        report(
-            "global_audit",
-            {
-                "stage": "final",
-                "disposition": "approve",
-                "findings": [],
-                "blocking_issues": [],
-                "evidence_reviewed": [
-                    status()["plan_ref"],
-                    *[r["report"] for r in status()["gate_receipts"].values()],
-                ],
-            },
-            "fixture-final-auditor",
-            "auditor",
-        )
-        cli("check", run_id)
-        move("done")
-        final = cli("check", run_id)
+        if options.await_independent_review:
+            final = cli("check", run_id, expected=1)
+        else:
+            report(
+                "validation",
+                {
+                    "validator_role": "artifact-reviewer",
+                    "status": "pass",
+                    "checks": ["profile-package"],
+                    "findings": [],
+                    "blocking_issues": [],
+                    "metadata": {"package_ref": package_ref},
+                    "evidence": [
+                        package_ref,
+                        *[item["reference"] for item in members],
+                        status()["gate_receipts"]["integration"]["report"],
+                    ],
+                },
+                "fixture-package-reviewer",
+                "artifact-reviewer",
+            )
+            move("global_audit")
+            rejected.append(move("done", expected=2)["error"]["code"])
+            report(
+                "global_audit",
+                {
+                    "stage": "final",
+                    "disposition": "approve",
+                    "findings": [],
+                    "blocking_issues": [],
+                    "evidence_reviewed": [
+                        status()["plan_ref"],
+                        *[r["report"] for r in status()["gate_receipts"].values()],
+                    ],
+                },
+                "fixture-final-auditor",
+                "auditor",
+            )
+            cli("check", run_id)
+            move("done")
+            final = cli("check", run_id)
         cli("profiles", "verify", run_id, package_ref)
         output = {
             "run_id": run_id,
             "profile": options.profile,
-            "status": final["status"],
+            "status": "awaiting-independent-review"
+            if options.await_independent_review
+            else final["status"],
+            "awaiting_independent_review": options.await_independent_review,
             "run_directory": str(root / run_id),
             "repository": str(repository),
             "integration_workspace": str(workspace),

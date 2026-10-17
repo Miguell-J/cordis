@@ -19,6 +19,16 @@ All notable architectural and contract changes should be recorded here.
   provider write/interactive approval, automated installation/client mutation and
   comparative model benchmarks remain pending. See the v0.5 validation record.
 
+- Optional `mcp` extra and task-scoped authorization adapter outside the kernel.
+- Trusted capability-policy schema v1, expiring per-actor/task/revision grants,
+  authenticated UDS facade, current gate checks and mutation fencing.
+- Artifact-only Docker isolation, bounded descriptor-relative export and metadata-only
+  evidence, with explicit cleanup failure and no automatic task completion/retry.
+- Real SDK/UDS and Docker acceptance tests plus ADR 0005. Existing state/task schemas,
+  managed executor, v0.4 profiles and MCP Stack pin remain unchanged. Full v0.5 and
+  live model-driven task dispatch are not declared complete. The historical CLI
+  startup limitation is recorded in docs/CAPABILITY_VALIDATION.md.
+
 ## [0.4.0] - Unreleased
 
 ### Added
@@ -32,6 +42,12 @@ All notable architectural and contract changes should be recorded here.
 ### Compatibility and boundaries
 
 RunState/execution schema 0.3 and plan/report schema 0.1 remain supported. Unbound legacy runs keep their behavior. Profile registration is not validation approval; human scientific authorization must be real and reference the pinned input. Linux/trusted-command/declared-identity boundaries remain. No v0.5 capability/MCP/provider integration, deployment or scientific conclusions are added. Executed acceptance and outstanding authority gates are recorded separately in `docs/VALIDATION_V0_4.md`.
+
+### v0.4 acceptance follow-up
+
+- Optional digest-bound external plan review and an explicit pause before package/final approval in the profile example driver; defaults remain illustrative fixtures.
+- Regression coverage rejects missing/stale review input and confirms paused runs cannot complete.
+- Actual human-approved science acceptance and independent-review evidence are recorded in docs/VALIDATION_V0_4.md; v0.5 is only planned in docs/V0_5_PLAN.md.
 
 ## [0.3.0] - Unreleased
 
@@ -142,14 +158,3 @@ The system may report measurements, anomalies, uncertainty, numerical failures, 
 - packaged Codex plugin.
 
 These are intentionally deferred to subsequent roadmap milestones.
-
-## [Unreleased capability pilot]
-
-- Optional `mcp` extra and task-scoped authorization adapter outside the kernel.
-- Trusted capability-policy schema v1, expiring per-actor/task/revision grants,
-  authenticated UDS facade, current gate checks and mutation fencing.
-- Artifact-only Docker isolation, bounded descriptor-relative export and metadata-only
-  evidence, with explicit cleanup failure and no automatic task completion/retry.
-- Real SDK/UDS and Docker acceptance tests plus ADR 0005. Existing state/task schemas,
-  managed executor, v0.4 profiles and MCP Stack pin remain unchanged. Full v0.5 and
-  live Codex dispatch are not declared complete; CLI startup is blocked in this machine.

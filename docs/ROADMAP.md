@@ -2,8 +2,8 @@
 
 Cordis 0.5 implements a bounded subset of the capability/provider milestone:
 separate read-only Codex/Claude adapters, verified catalog/profiles, native MCP facade
-and explicit enrollment. See [Cordis](CORDIS.md) for implemented boundaries and
-pending live/Linux validation. Historical milestone lists below are planning context,
+explicit enrollment and an opt-in task-scoped artifact worker. See
+[Cordis](CORDIS.md) and [capability boundaries](CAPABILITIES.md) for implemented scope. Historical milestone lists below are planning context,
 not claims that all v0.5 requirements are complete.
 
 This roadmap evolves Cordis from a documented multi-agent architecture into a reusable, observable, installable orchestration product. Codex is the first runtime; the stable core remains provider-agnostic so future adapters such as Claude can reuse it.
@@ -98,7 +98,7 @@ The runtime can execute at least three independent tasks concurrently, isolate w
 
 ## v0.4 — Production Domain Profiles
 
-Implementation: pinned canonical definitions/specifications, role-specific validation and current integrated result packages. See [ADR 0003](adr/0003-production-domain-profiles.md), [migration](MIGRATION_V0_4.md) and [validation status](VALIDATION_V0_4.md). Human scientific approval and actual acceptance evidence determine completion; implementation alone does not.
+Implementation: pinned canonical definitions/specifications, role-specific validation and current integrated result packages. Local acceptance completed with actual human approval and independent result/final reviews on 2026-09-27. See [ADR 0003](adr/0003-production-domain-profiles.md), [migration](MIGRATION_V0_4.md) and [validation evidence](VALIDATION_V0_4.md). Remote CI and release status are separate.
 
 ### Goal
 Prove that the orchestration kernel is genuinely domain-generic.
@@ -150,6 +150,11 @@ One non-trivial software project and one non-trivial human-specified computation
 ---
 
 ## v0.5 — MCP and Capability Governance
+
+Status: partially implemented. Cordis providers/catalog/native MCP and the optional
+[task-scoped capability pilot](CAPABILITIES.md) are integrated. The
+[incremental implementation plan](V0_5_PLAN.md) records the original design;
+general repository editing, managed leases and model-driven task execution remain pending.
 
 ### Goal
 Turn MCP/tool access into an explicit governed capability system, with MCP-One/MCP-Stack able to serve as a capability routing/infrastructure layer.

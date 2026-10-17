@@ -97,9 +97,9 @@ executor keeps its documented broader host authority. Do not expose that mode as
 an alternative escape route to a restricted worker. Managed attempts are rejected
 by this pilot until their lease/recovery integration is designed and tested.
 
-## Codex driver status
+## Historical Codex driver probe — 2026-10-13
 
-The installed CLI reports 0.159.2 and ChatGPT login. `exec` supports JSON events,
+The CLI in that validation environment reported 0.159.2 and ChatGPT login. `exec` supports JSON events,
 output schemas, ephemeral sessions and per-invocation config. A live invocation was
 attempted with read-only sandbox and local SQLite/log paths; startup failed with
 `failed to initialize in-process app-server client: Read-only file system`.
