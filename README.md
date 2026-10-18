@@ -25,6 +25,14 @@ uv run cordis profiles resolve software-engineering
 uv run cordis mcp serve
 ```
 
+## Automatic client setup
+
+From this checkout, run `python3 install.py`. It installs a dedicated Cordis MCP
+runtime and configures detected Codex/Claude Code clients. Add `--with-stack` to
+explicitly bootstrap/start the sibling scientific Stack. See
+[installation and diagnostics](docs/INSTALLATION.md) for prerequisites, tool grants,
+repeat runs and existing configuration preservation.
+
 ## Quick start
 
 Requires Python 3.12+ and `uv`. Run from the repository root:

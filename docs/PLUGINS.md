@@ -11,7 +11,16 @@ and [Claude marketplace guide](https://code.claude.com/docs/en/plugin-marketplac
 This is a repository/local plugin package; public directory publication and
 workspace administrator distribution are separate operations.
 
-## Prerequisites
+## Automatic setup
+
+Run `python3 install.py` from the repository root to prepare a dedicated runtime
+and configure the clients found on this machine. The generated plugin uses absolute
+paths, so clients do not need an activated virtual environment. The installer owns
+a separate `cordis-setup` marketplace; the manual instructions below keep using
+`cordis-local`. See [installation](INSTALLATION.md) for detection, explicit Stack
+startup, checks and preservation of existing client settings.
+
+## Prerequisites for manual installation
 
 Install this checkout's Python 3.12+ runtime with its MCP extra and put `cordis`
 on the PATH inherited by the client. For example, from the repository root:

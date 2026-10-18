@@ -4,6 +4,13 @@ All notable architectural and contract changes should be recorded here.
 
 ## [0.5.0] - Unreleased — Cordis
 
+- One-command local installer with Codex/Claude detection, a locked dedicated MCP
+  runtime, native plugin registration and absolute launch/configuration paths.
+- Installer-owned marketplace, private configuration backups, repeat-run preservation,
+  read-only planning/check modes and explicit optional Stack bootstrap through its
+  existing pinned workflow. Gateway tool grants remain explicit; external service
+  prerequisites are reported separately. See `docs/VALIDATION_INSTALLER_2026_10_18.md`.
+
 - Explicit managed MCP opt-in with frozen policy and selected task capabilities,
   latest-attempt/context/revision/lease checks, private STDIO/UDS facade and narrowed
   provider environment. Durable admissions precede dispatch; uncertain calls are
