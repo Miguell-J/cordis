@@ -4,6 +4,13 @@ All notable architectural and contract changes should be recorded here.
 
 ## [0.5.0] - Unreleased — Cordis
 
+- Twenty source-backed MCP integration presets, a 35-entry discovery catalog and
+  seven additional science/software integration profiles. Client exports print
+  Codex TOML, Claude Code JSON or compatible disabled Cordis HTTP manifests.
+- Local prerequisite diagnostics never launch executables or connect to services;
+  credential references remain names, unsupported transports/auth are explicit,
+  and managed provider MCP suppression and task grants remain unchanged.
+
 - Opt-in operational inventory pilot outside the kernel: offline preparation,
   actual review/consumption gates, one explicit provider CLI attempt and offline
   inspection of immutable committed proposal/input bytes and receipt lineage.

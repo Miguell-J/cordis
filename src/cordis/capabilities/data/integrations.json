@@ -1,0 +1,543 @@
+{
+  "version": 1,
+  "presets": {
+    "arxiv": {
+      "transport": "stdio",
+      "command": "uvx",
+      "args": [
+        "--python",
+        "3.12",
+        "--from",
+        "arxiv-mcp-server==0.8.2",
+        "arxiv-mcp-server",
+        "--storage-path",
+        "{project_dir}/.cordis/papers"
+      ],
+      "executables": [
+        "uvx"
+      ],
+      "setup": [
+        "Install uv and allow its isolated Python/package environment provisioning.",
+        "Choose an existing project directory; paper downloads and indexes write under .cordis/papers.",
+        "Search/downloads contact external literature services; the npm package with the same name is unrelated."
+      ],
+      "version": "0.8.2",
+      "sources": [
+        "https://github.com/blazickjp/arxiv-mcp-server",
+        "https://pypi.org/project/arxiv-mcp-server/0.8.2/"
+      ],
+      "verified_at": "2026-10-18",
+      "project_required": true
+    },
+    "lean": {
+      "transport": "stdio",
+      "command": "uvx",
+      "args": [
+        "--python",
+        "3.12",
+        "--from",
+        "lean-lsp-mcp==0.31.0",
+        "lean-lsp-mcp"
+      ],
+      "executables": [
+        "uvx",
+        "lake"
+      ],
+      "setup": [
+        "Install uv and elan/lake; select a Lean project with lean-toolchain and lakefile.lean or lakefile.toml.",
+        "Build that project with its pinned Lean toolchain before starting the server.",
+        "Lean tools can execute project code and external theorem search; this preset is not a sandbox."
+      ],
+      "version": "0.31.0",
+      "sources": [
+        "https://github.com/oOo0oOo/lean-lsp-mcp",
+        "https://pypi.org/project/lean-lsp-mcp/0.31.0/"
+      ],
+      "verified_at": "2026-10-18",
+      "env": {
+        "LEAN_PROJECT_PATH": "{project_dir}"
+      },
+      "project_required": true
+    },
+    "semantic-scholar": {
+      "transport": "stdio",
+      "command": "uvx",
+      "args": [
+        "--python",
+        "3.12",
+        "--from",
+        "s2-mcp-server==1.7.9",
+        "s2-mcp-server"
+      ],
+      "executables": [
+        "uvx"
+      ],
+      "setup": [
+        "Install uv; the optional SEMANTIC_SCHOLAR_API_KEY raises upstream rate limits.",
+        "This is the smaniches community implementation, not an official Semantic Scholar service.",
+        "Keep its MCP 1 dependency isolated from Cordis MCP 2 via uvx."
+      ],
+      "version": "1.7.9",
+      "sources": [
+        "https://github.com/smaniches/semantic-scholar-mcp",
+        "https://github.com/smaniches/semantic-scholar-mcp/blob/main/llms-install.md",
+        "https://pypi.org/project/s2-mcp-server/1.7.9/"
+      ],
+      "verified_at": "2026-10-18",
+      "env_vars": [
+        "SEMANTIC_SCHOLAR_API_KEY"
+      ]
+    },
+    "mcp-science": {
+      "transport": "stdio",
+      "command": "uvx",
+      "args": [
+        "--python",
+        "3.12",
+        "--from",
+        "mcp-web-fetch==0.3.0",
+        "mcp-web-fetch"
+      ],
+      "executables": [
+        "uvx"
+      ],
+      "setup": [
+        "Install uv; this web-fetch package requires Python >=3.12,<3.13 in its isolated environment.",
+        "Invoke the documented subserver directly: the mcp-science launcher prints a status line to stdout before MCP.",
+        "Fetch URLs are submitted to Jina Reader (r.jina.ai); JINA_API_KEY is optional and service limits apply."
+      ],
+      "version": "0.3.0",
+      "sources": [
+        "https://github.com/pathintegral-institute/mcp.science/tree/main/servers/web-fetch",
+        "https://pypi.org/project/mcp-web-fetch/0.3.0/",
+        "https://github.com/pathintegral-institute/mcp.science/blob/main/src/mcp_science/__init__.py"
+      ],
+      "verified_at": "2026-10-18",
+      "env_vars": [
+        "JINA_API_KEY"
+      ]
+    },
+    "wolfram": {
+      "transport": "http",
+      "url": "https://agenttools.wolfram.com/mcp",
+      "setup": [
+        "Use the official hosted Wolfram Cloud MCP endpoint; this recipe supplies no credential.",
+        "Computational requests and supplied data leave the machine; hosted availability/limits are external."
+      ],
+      "version": null,
+      "sources": [
+        "https://www.wolfram.com/artificial-intelligence/mcp/cloud/wolfram-mcp-cloud/",
+        "https://support.wolfram.com/75237"
+      ],
+      "verified_at": "2026-10-18"
+    },
+    "jupyter": {
+      "transport": "stdio",
+      "command": "uvx",
+      "args": [
+        "--python",
+        "3.12",
+        "--from",
+        "jupyter-mcp-server==2.2.4",
+        "jupyter-mcp-server"
+      ],
+      "executables": [
+        "uvx"
+      ],
+      "setup": [
+        "Install uv and separately run your Jupyter server with collaboration/ipykernel support.",
+        "Set JUPYTER_URL and JUPYTER_TOKEN for that server; DOCUMENT_ID is an optional notebook-relative path.",
+        "Version 2.2.4 requires compatible code-sandboxes >=1.10.0; scientific libraries belong in the selected kernel.",
+        "Notebook editing and execution have the backend account authority; no kernel or server is started by Cordis."
+      ],
+      "version": "2.2.4",
+      "sources": [
+        "https://github.com/datalayer/jupyter-mcp-server",
+        "https://pypi.org/project/jupyter-mcp-server/2.2.4/"
+      ],
+      "verified_at": "2026-10-18",
+      "env": {
+        "ALLOW_IMG_OUTPUT": "false"
+      },
+      "env_vars": [
+        "JUPYTER_URL",
+        "JUPYTER_TOKEN",
+        "DOCUMENT_ID"
+      ],
+      "required_env": [
+        "JUPYTER_URL",
+        "JUPYTER_TOKEN"
+      ]
+    },
+    "hugging-face": {
+      "transport": "http",
+      "url": "https://huggingface.co/mcp",
+      "setup": [
+        "Create a least-privilege HF token and review the tools selected in your Hugging Face MCP settings.",
+        "This authenticated preset requires HF_TOKEN; public anonymous access is a separate upstream mode.",
+        "Community Spaces and inference tools may consume resources; no Space or paid model is enabled by Cordis."
+      ],
+      "version": null,
+      "sources": [
+        "https://huggingface.co/docs/hub/agents-mcp",
+        "https://huggingface.co/settings/mcp"
+      ],
+      "verified_at": "2026-10-18",
+      "bearer_env": "HF_TOKEN",
+      "required_env": [
+        "HF_TOKEN"
+      ]
+    },
+    "drawio": {
+      "transport": "http",
+      "url": "https://mcp.draw.io/mcp",
+      "setup": [
+        "Use the official hosted MCP App endpoint; no authentication is configured by this recipe.",
+        "Hosted requests send diagram data to draw.io; MCP Apps-capable hosts render inline, others receive text/links."
+      ],
+      "version": null,
+      "sources": [
+        "https://www.drawio.com/docs/manual/generate/drawio-mcp-server/",
+        "https://github.com/jgraph/drawio-mcp/tree/main/mcp-app-server"
+      ],
+      "verified_at": "2026-10-18"
+    },
+    "zotero": {
+      "transport": "stdio",
+      "command": "uvx",
+      "args": [
+        "--python",
+        "3.12",
+        "--from",
+        "zotero-mcp-server==0.15.1",
+        "zotero-mcp"
+      ],
+      "executables": [
+        "uvx"
+      ],
+      "setup": [
+        "Run Zotero desktop and explicitly enable its local API before starting this local-mode server.",
+        "ZOTERO_LOCAL=true selects desktop access; remote library keys are not requested by this preset.",
+        "Review library/attachment/write tools and optional embedding-index configuration separately."
+      ],
+      "version": "0.15.1",
+      "sources": [
+        "https://github.com/54yyyu/zotero-mcp",
+        "https://pypi.org/project/zotero-mcp-server/0.15.1/"
+      ],
+      "verified_at": "2026-10-18",
+      "env": {
+        "ZOTERO_LOCAL": "true"
+      }
+    },
+    "markitdown": {
+      "transport": "stdio",
+      "command": "uvx",
+      "args": [
+        "--python",
+        "3.12",
+        "--from",
+        "markitdown-mcp==0.0.1a7",
+        "markitdown-mcp"
+      ],
+      "executables": [
+        "uvx"
+      ],
+      "setup": [
+        "Install uv; this pin is an upstream pre-release, not a claimed stable release.",
+        "Conversion can read file/http/https/data URIs with host user access; constrain sensitive paths/network externally."
+      ],
+      "version": "0.0.1a7",
+      "sources": [
+        "https://github.com/microsoft/markitdown/tree/main/packages/markitdown-mcp",
+        "https://pypi.org/project/markitdown-mcp/0.0.1a7/"
+      ],
+      "verified_at": "2026-10-18"
+    },
+    "context7": {
+      "transport": "http",
+      "url": "https://mcp.context7.com/mcp",
+      "setup": [
+        "Set CONTEXT7_API_KEY from the Context7 dashboard; current docs support Authorization: Bearer.",
+        "This authenticated preset requests the recommended API key; anonymous quota limits are separate upstream behavior."
+      ],
+      "version": null,
+      "sources": [
+        "https://github.com/upstash/context7/blob/master/README.md",
+        "https://context7.com/docs/resources/all-clients"
+      ],
+      "verified_at": "2026-10-18",
+      "bearer_env": "CONTEXT7_API_KEY",
+      "required_env": [
+        "CONTEXT7_API_KEY"
+      ]
+    },
+    "github": {
+      "transport": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "setup": [
+        "Create a minimum-scope PAT and set GITHUB_PERSONAL_ACCESS_TOKEN; this recipe uses the documented remote bearer mode.",
+        "Review exact tool/repository permissions; no write grants or OAuth login are created by configuration export."
+      ],
+      "version": null,
+      "sources": [
+        "https://github.com/github/github-mcp-server",
+        "https://github.com/github/github-mcp-server/blob/main/docs/remote-server.md"
+      ],
+      "verified_at": "2026-10-18",
+      "bearer_env": "GITHUB_PERSONAL_ACCESS_TOKEN",
+      "required_env": [
+        "GITHUB_PERSONAL_ACCESS_TOKEN"
+      ]
+    },
+    "serena": {
+      "transport": "stdio",
+      "command": "uvx",
+      "args": [
+        "--python",
+        "3.13",
+        "--from",
+        "serena-agent==2.0.0",
+        "serena",
+        "start-mcp-server",
+        "--context",
+        "ide",
+        "--project",
+        "{project_dir}",
+        "--open-web-dashboard",
+        "false"
+      ],
+      "executables": [
+        "uvx"
+      ],
+      "setup": [
+        "Install uv; choose an existing project and its required language-server toolchains.",
+        "Startup/indexing can write project state or download language servers; editing/shell tools require external policy.",
+        "One project is selected per stdio instance; the dashboard is disabled by this preset."
+      ],
+      "version": "2.0.0",
+      "sources": [
+        "https://pypi.org/project/serena-agent/2.0.0/",
+        "https://oraios.github.io/serena/02-usage/020_running.html",
+        "https://raw.githubusercontent.com/oraios/serena/v2.0.0/src/serena/cli.py"
+      ],
+      "verified_at": "2026-10-18",
+      "project_required": true
+    },
+    "playwright": {
+      "transport": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@0.0.83",
+        "--isolated",
+        "--headless"
+      ],
+      "executables": [
+        "npx",
+        "node"
+      ],
+      "setup": [
+        "Install supported Node/npm and the browser/runtime dependencies required by the selected package.",
+        "Isolated headless sessions avoid reusing a persistent browser profile; navigation/form submission still has network effects."
+      ],
+      "version": "0.0.83",
+      "sources": [
+        "https://github.com/microsoft/playwright-mcp",
+        "https://www.npmjs.com/package/@playwright/mcp"
+      ],
+      "verified_at": "2026-10-18"
+    },
+    "chrome-devtools": {
+      "transport": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@1.10.1",
+        "--no-usage-statistics",
+        "--isolated",
+        "--headless"
+      ],
+      "executables": [
+        "npx",
+        "node"
+      ],
+      "setup": [
+        "Install a supported Node/npm release and Chrome; browser startup is performed only after applying the exported config.",
+        "Usage statistics are disabled; browser/network data access still requires review.",
+        "Select this preset for debugging/profiling, or Playwright for browser tests; profile resolution selects one."
+      ],
+      "version": "1.10.1",
+      "sources": [
+        "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+        "https://github.com/ChromeDevTools/chrome-devtools-mcp/releases/tag/chrome-devtools-mcp-v1.10.1"
+      ],
+      "verified_at": "2026-10-18"
+    },
+    "semgrep": {
+      "transport": "stdio",
+      "command": "uvx",
+      "args": [
+        "--python",
+        "3.12",
+        "--from",
+        "semgrep==1.181.0",
+        "semgrep",
+        "mcp",
+        "-t",
+        "stdio"
+      ],
+      "executables": [
+        "uvx"
+      ],
+      "setup": [
+        "Install uv; current MCP is part of the main semgrep binary, not the archived semgrep-mcp package.",
+        "SEMGREP_APP_TOKEN is optional for platform capabilities; local scanning does not establish cloud/Pro access.",
+        "Scans may fetch rules and disclose supplied code to configured upstream services; review tools/rules separately."
+      ],
+      "version": "1.181.0",
+      "sources": [
+        "https://pypi.org/project/semgrep/1.181.0/",
+        "https://raw.githubusercontent.com/semgrep/semgrep/v1.181.0/cli/src/semgrep/commands/mcp.py",
+        "https://github.com/semgrep/mcp/blob/main/CHANGELOG.md"
+      ],
+      "verified_at": "2026-10-18",
+      "env_vars": [
+        "SEMGREP_APP_TOKEN"
+      ]
+    },
+    "sonarqube": {
+      "transport": "stdio",
+      "command": "docker",
+      "args": [
+        "run",
+        "--init",
+        "-i",
+        "--rm",
+        "-e",
+        "SONARQUBE_TOKEN",
+        "-e",
+        "SONARQUBE_URL",
+        "-e",
+        "SONARQUBE_ORG",
+        "-e",
+        "SONARQUBE_READ_ONLY",
+        "-e",
+        "TELEMETRY_DISABLED",
+        "sonarsource/sonarqube-mcp:1.29.0.4488"
+      ],
+      "executables": [
+        "docker"
+      ],
+      "setup": [
+        "Install Docker and select your SonarQube Server/Cloud URL with a minimum-scope user token.",
+        "Set SONARQUBE_ORG for SonarQube Cloud when required; server requires compatible SonarQube >=2025.1/Community >=25.1.",
+        "Read-only mode and telemetry-disabled are set; the release image tag is pinned, not an independently inspected digest."
+      ],
+      "version": "1.29.0.4488",
+      "sources": [
+        "https://github.com/SonarSource/sonarqube-mcp-server/releases/tag/1.29.0.4488",
+        "https://raw.githubusercontent.com/SonarSource/sonarqube-mcp-server/1.29.0.4488/README.md"
+      ],
+      "verified_at": "2026-10-18",
+      "env": {
+        "SONARQUBE_READ_ONLY": "true",
+        "TELEMETRY_DISABLED": "true"
+      },
+      "env_vars": [
+        "SONARQUBE_TOKEN",
+        "SONARQUBE_URL",
+        "SONARQUBE_ORG"
+      ],
+      "required_env": [
+        "SONARQUBE_TOKEN",
+        "SONARQUBE_URL"
+      ]
+    },
+    "postgres": {
+      "transport": "stdio",
+      "command": "uvx",
+      "args": [
+        "--python",
+        "3.12",
+        "--from",
+        "postgres-mcp==0.3.0",
+        "postgres-mcp",
+        "--access-mode=restricted"
+      ],
+      "executables": [
+        "uvx"
+      ],
+      "setup": [
+        "Install uv and set DATABASE_URI for a database account with least-privilege read permissions.",
+        "Restricted mode is selected; optional pg_stat_statements/hypopg extensions must be provisioned independently.",
+        "The documented alternative SSE endpoint is not exported as a Cordis Streamable HTTP endpoint."
+      ],
+      "version": "0.3.0",
+      "sources": [
+        "https://github.com/crystaldba/postgres-mcp",
+        "https://pypi.org/project/postgres-mcp/0.3.0/"
+      ],
+      "verified_at": "2026-10-18",
+      "env_vars": [
+        "DATABASE_URI"
+      ],
+      "required_env": [
+        "DATABASE_URI"
+      ]
+    },
+    "sentry": {
+      "transport": "http",
+      "url": "https://mcp.sentry.dev/mcp",
+      "setup": [
+        "Complete native client OAuth login for the official hosted endpoint after deliberate configuration.",
+        "OAuth Bearer and Sentry-Bearer upstream tokens differ; no generic bearer-env substitution is supplied here.",
+        "Review organization/project/tool scopes and potential Seer/LLM consumption; Cordis manifest export does not support this OAuth flow."
+      ],
+      "version": null,
+      "sources": [
+        "https://github.com/getsentry/toolkit",
+        "https://mcp.sentry.dev/"
+      ],
+      "verified_at": "2026-10-18",
+      "auth": "oauth"
+    },
+    "grafana": {
+      "transport": "stdio",
+      "command": "uvx",
+      "args": [
+        "--python",
+        "3.12",
+        "--from",
+        "mcp-grafana==2.0.2",
+        "mcp-grafana",
+        "-t",
+        "stdio",
+        "--disable-write"
+      ],
+      "executables": [
+        "uvx"
+      ],
+      "setup": [
+        "Install uv and select a compatible Grafana deployment (Grafana >=9 for datasource APIs).",
+        "Set GRAFANA_URL and GRAFANA_SERVICE_ACCOUNT_TOKEN for a scoped read account.",
+        "Write tools are disabled by this preset; queries can still expose data/consume backend resources.",
+        "Existing MCP One/Stack telemetry stays separate; no new collector or Grafana service is provisioned."
+      ],
+      "version": "2.0.2",
+      "sources": [
+        "https://github.com/grafana/mcp-grafana",
+        "https://pypi.org/project/mcp-grafana/2.0.2/"
+      ],
+      "verified_at": "2026-10-18",
+      "env_vars": [
+        "GRAFANA_URL",
+        "GRAFANA_SERVICE_ACCOUNT_TOKEN"
+      ],
+      "required_env": [
+        "GRAFANA_URL",
+        "GRAFANA_SERVICE_ACCOUNT_TOKEN"
+      ]
+    }
+  }
+}

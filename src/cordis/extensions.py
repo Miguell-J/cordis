@@ -58,6 +58,26 @@ def register(parser: argparse.ArgumentParser, commands: Any, profile_commands: A
         "config", help="Print a client registration; never edit client files"
     )
     config.add_argument("client", choices=("codex", "claude"))
+    integrations = commands.add_parser(
+        "integrations", help="Export reviewed MCP recipes and diagnose local prerequisites"
+    )
+    recipes = integrations.add_subparsers(dest="integration_command", required=True)
+    recipes.add_parser("list")
+    recipe = recipes.add_parser("show")
+    recipe.add_argument("name")
+    for operation in ("doctor", "export"):
+        recipe = recipes.add_parser(operation)
+        if operation == "export":
+            recipe.add_argument("client", choices=("codex", "claude", "cordis"))
+            recipe.add_argument(
+                "--activate",
+                action="store_true",
+                help="Enable selected Codex entries on client load",
+            )
+        recipe.add_argument("names", nargs="*")
+        recipe.add_argument("--profile", action="append", default=[])
+        recipe.add_argument("--all", action="store_true", dest="all_presets")
+        recipe.add_argument("--project-dir", type=Path)
     mcp = commands.add_parser("mcp", help="Catalog and controlled native MCP interface")
     operations = mcp.add_subparsers(dest="mcp_command", required=True)
     for name in ("list", "search"):
@@ -93,12 +113,24 @@ def register(parser: argparse.ArgumentParser, commands: Any, profile_commands: A
 
 def dispatch(args: argparse.Namespace) -> dict[str, object] | None:
     command = args.command
-    if command not in {"doctor", "providers", "agents", "config", "mcp"} and not (
+    if command not in {"doctor", "providers", "agents", "config", "mcp", "integrations"} and not (
         command == "profiles" and args.profile_command in {"list", "resolve"}
     ):
         return None
     manifest = Manifest(cast(list[Path], args.manifest))
     catalog = Catalog(manifest)
+    if command == "integrations":
+        from cordis.capabilities.presets import IntegrationPresets
+
+        presets = IntegrationPresets()
+        if args.integration_command == "list":
+            return presets.listing()
+        if args.integration_command == "show":
+            return presets.detail(args.name)
+        names = presets.select(args.names, args.profile, args.all_presets)
+        if args.integration_command == "doctor":
+            return presets.doctor(names, args.project_dir)
+        return presets.export(args.client, names, args.project_dir, args.activate)
     if command == "doctor":
         return {
             "version": __version__,

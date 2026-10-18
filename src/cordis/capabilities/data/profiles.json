@@ -58,5 +58,56 @@
       "leantoken",
       "context7"
     ]
+  },
+  "software-development": {
+    "include": [
+      "github",
+      "context7",
+      "serena"
+    ]
+  },
+  "web-testing": {
+    "include": [
+      "playwright"
+    ]
+  },
+  "web-debugging": {
+    "include": [
+      "chrome-devtools"
+    ]
+  },
+  "code-quality": {
+    "include": [
+      "semgrep",
+      "sonarqube"
+    ]
+  },
+  "backend-operations": {
+    "include": [
+      "postgres",
+      "sentry",
+      "grafana"
+    ]
+  },
+  "research-literature": {
+    "include": [
+      "arxiv",
+      "semantic-scholar",
+      "zotero",
+      "markitdown",
+      "mcp-science"
+    ]
+  },
+  "science-toolkit": {
+    "extends": [
+      "research-literature"
+    ],
+    "include": [
+      "lean",
+      "wolfram",
+      "jupyter",
+      "hugging-face",
+      "drawio"
+    ]
   }
 }

@@ -11,7 +11,7 @@ task attempts, artifacts and explicit recovery through `agents execute`.
 
 Agents remain responsible for reasoning. The provider-neutral core validates state and evidence; outer adapters handle provider sessions and native MCP. Existing trusted argv/worktree execution remains Linux/POSIX. Portable discovery and the new MCP paths do not imply portable managed execution.
 
-See [Cordis operations and migration](docs/CORDIS.md) for providers, the 23-entry catalog, eight capability profiles, manifest layering, security boundaries and client registration. No catalog server is automatically installed or enabled. The temporary `codex-orchestrator` command and original Python imports remain compatible.
+See [Cordis operations and migration](docs/CORDIS.md) for providers, the 35-entry catalog, capability profiles, manifest layering, security boundaries and client registration. [Twenty MCP integration presets](docs/INTEGRATIONS.md) add reviewed client exports and a local prerequisite doctor. No catalog server is automatically installed or enabled. The temporary `codex-orchestrator` command and original Python imports remain compatible.
 
 [Linux integration validation](docs/VALIDATION_MERGE_2026_10_17.md) records the
 combined provider, capability, evaluation and external-review acceptance checks.
@@ -51,7 +51,7 @@ uv run cordis check demo-v02-complete
 
 Use a fresh run ID each time; existing runs are never silently overwritten. The example exercises the real CLI, records its evidence, and reloads persisted state between commands. Its local role identities are demonstration labels, not authenticated independent agents.
 
-See [Operations](docs/OPERATIONS.md) for report ingestion, human gates, repair transitions, and persistence. [v0.4 validation evidence](docs/VALIDATION_V0_4.md) records completed local acceptance, including actual human-approved computation and independent reviews; [v0.3 evidence](docs/VALIDATION_V0_3.md) and [v0.2 evidence](docs/VALIDATION_V0_2.md) remain historical. [v0.5](docs/V0_5_PLAN.md) is proposed, not implemented. This README does not imply a release or green remote CI.
+See [Operations](docs/OPERATIONS.md) for report ingestion, human gates, repair transitions, and persistence. [v0.4 validation evidence](docs/VALIDATION_V0_4.md) records completed local acceptance, including actual human-approved computation and independent reviews; [v0.3 evidence](docs/VALIDATION_V0_3.md) and [v0.2 evidence](docs/VALIDATION_V0_2.md) remain historical. The [v0.5 plan](docs/V0_5_PLAN.md) tracks the broader milestone beyond the implemented increments above. [Integration validation](docs/VALIDATION_INTEGRATIONS_2026_10_18.md) records the current preset/configuration checks. This README does not imply a public release or green remote CI.
 
 For managed execution, bind a clean committed Git repository before tasks start, then supply a separate trusted command specification after the normal execution gates pass:
 

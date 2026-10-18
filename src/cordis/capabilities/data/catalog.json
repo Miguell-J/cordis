@@ -241,25 +241,25 @@
       ],
       "support": "native-mcp",
       "requirements": [
-        "Node >=18",
-        "Supported browser installation"
+        "npx",
+        "node"
       ],
       "permissions": [
         "network",
         "browser-control"
       ],
-      "installation": "npx -y @playwright/mcp@0.0.83",
+      "installation": "See the reviewed integrations preset; export configuration without installing or enabling it.",
       "version": "0.0.83",
-      "limitations": "Browser sessions expose page data and can submit forms; MCP is not isolation.",
+      "limitations": "Install supported Node/npm and the browser/runtime dependencies required by the selected package. Isolated headless sessions avoid reusing a persistent browser profile; navigation/form submission still has network effects.",
       "license": "Apache-2.0",
       "maintenance": {
-        "archived": false,
-        "last_push": "2026-10-08T17:51:59Z"
+        "archived": null,
+        "last_push": null
       },
-      "verified_at": "2026-10-14",
+      "verified_at": "2026-10-18",
       "sources": [
-        "https://api.github.com/repos/microsoft/playwright-mcp",
-        "https://github.com/microsoft/playwright-mcp/blob/main/README.md"
+        "https://github.com/microsoft/playwright-mcp",
+        "https://www.npmjs.com/package/@playwright/mcp"
       ],
       "integration_status": "catalog-only",
       "enabled_by_default": false
@@ -280,24 +280,25 @@
       ],
       "support": "native-mcp",
       "requirements": [
-        "Supported Node release and Chrome; check package engines"
+        "npx",
+        "node"
       ],
       "permissions": [
         "network",
         "browser-control"
       ],
-      "installation": "npx -y chrome-devtools-mcp@1.10.1 --no-usage-statistics",
+      "installation": "See the reviewed integrations preset; export configuration without installing or enabling it.",
       "version": "1.10.1",
-      "limitations": "Prefer for browser profiling; select one browser provider per profile resolution.",
+      "limitations": "Install a supported Node/npm release and Chrome; browser startup is performed only after applying the exported config. Usage statistics are disabled; browser/network data access still requires review. Select this preset for debugging/profiling, or Playwright for browser tests; profile resolution selects one.",
       "license": "Apache-2.0",
       "maintenance": {
-        "archived": false,
-        "last_push": "2026-10-14T15:42:58Z"
+        "archived": null,
+        "last_push": null
       },
-      "verified_at": "2026-10-14",
+      "verified_at": "2026-10-18",
       "sources": [
-        "https://api.github.com/repos/ChromeDevTools/chrome-devtools-mcp",
-        "https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/README.md"
+        "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+        "https://github.com/ChromeDevTools/chrome-devtools-mcp/releases/tag/chrome-devtools-mcp-v1.10.1"
       ],
       "integration_status": "catalog-only",
       "enabled_by_default": false
@@ -316,24 +317,23 @@
       ],
       "support": "native-mcp",
       "requirements": [
-        "Remote service or documented local package",
-        "API key may be required; Node >=22.13 for ctx7 setup"
+        "Compatible remote MCP client"
       ],
       "permissions": [
         "network"
       ],
-      "installation": "npx ctx7 setup",
+      "installation": "See the reviewed integrations preset; export configuration without installing or enabling it.",
       "version": null,
-      "limitations": "Setup is interactive; version pin and service authentication require operator review.",
+      "limitations": "Set CONTEXT7_API_KEY from the Context7 dashboard; current docs support Authorization: Bearer. This authenticated preset requests the recommended API key; anonymous quota limits are separate upstream behavior.",
       "license": "MIT",
       "maintenance": {
-        "archived": false,
-        "last_push": "2026-10-14T14:43:18Z"
+        "archived": null,
+        "last_push": null
       },
-      "verified_at": "2026-10-14",
+      "verified_at": "2026-10-18",
       "sources": [
-        "https://api.github.com/repos/upstash/context7",
-        "https://github.com/upstash/context7/blob/master/README.md"
+        "https://github.com/upstash/context7/blob/master/README.md",
+        "https://context7.com/docs/resources/all-clients"
       ],
       "integration_status": "catalog-only",
       "enabled_by_default": false
@@ -354,25 +354,24 @@
       ],
       "support": "native-mcp",
       "requirements": [
-        "Remote OAuth or local Docker/native binary",
-        "Minimum-scope GitHub credentials"
+        "Compatible remote MCP client"
       ],
       "permissions": [
         "network",
         "optional-github-write"
       ],
-      "installation": "Official remote endpoint: https://api.githubcopilot.com/mcp/",
+      "installation": "See the reviewed integrations preset; export configuration without installing or enabling it.",
       "version": null,
-      "limitations": "Enroll only required read tools; do not embed PATs or grant write by discovery.",
+      "limitations": "Create a minimum-scope PAT and set GITHUB_PERSONAL_ACCESS_TOKEN; this recipe uses the documented remote bearer mode. Review exact tool/repository permissions; no write grants or OAuth login are created by configuration export.",
       "license": "MIT",
       "maintenance": {
-        "archived": false,
-        "last_push": "2026-10-13T14:59:15Z"
+        "archived": null,
+        "last_push": null
       },
-      "verified_at": "2026-10-14",
+      "verified_at": "2026-10-18",
       "sources": [
-        "https://api.github.com/repos/github/github-mcp-server",
-        "https://github.com/github/github-mcp-server/blob/main/README.md"
+        "https://github.com/github/github-mcp-server",
+        "https://github.com/github/github-mcp-server/blob/main/docs/remote-server.md"
       ],
       "integration_status": "catalog-only",
       "enabled_by_default": false
@@ -566,25 +565,25 @@
       ],
       "support": "native-mcp",
       "requirements": [
-        "JupyterLab, collaboration, ipykernel; backend-specific configuration"
+        "uvx"
       ],
       "permissions": [
         "code-execution",
         "data-write",
         "network"
       ],
-      "installation": "pip install jupyter-mcp-server==VERSION code-sandboxes==MATCHING_VERSION",
-      "version": null,
-      "limitations": "NumPy/SciPy/SymPy/PyTorch require separate kernel packages; notebook execution has host authority.",
+      "installation": "See the reviewed integrations preset; export configuration without installing or enabling it.",
+      "version": "2.2.4",
+      "limitations": "Install uv and separately run your Jupyter server with collaboration/ipykernel support. Set JUPYTER_URL and JUPYTER_TOKEN for that server; DOCUMENT_ID is an optional notebook-relative path. Version 2.2.4 requires compatible code-sandboxes >=1.10.0; scientific libraries belong in the selected kernel. Notebook editing and execution have the backend account authority; no kernel or server is started by Cordis.",
       "license": "BSD-3-Clause",
       "maintenance": {
-        "archived": false,
-        "last_push": "2026-10-11T15:51:34Z"
+        "archived": null,
+        "last_push": null
       },
-      "verified_at": "2026-10-14",
+      "verified_at": "2026-10-18",
       "sources": [
-        "https://api.github.com/repos/datalayer/jupyter-mcp-server",
-        "https://github.com/datalayer/jupyter-mcp-server/blob/main/README.md"
+        "https://github.com/datalayer/jupyter-mcp-server",
+        "https://pypi.org/project/jupyter-mcp-server/2.2.4/"
       ],
       "integration_status": "catalog-only",
       "enabled_by_default": false
@@ -603,25 +602,27 @@
       ],
       "support": "native-mcp",
       "requirements": [
-        "uv; elan/lake; an explicitly built Lean project"
+        "uvx",
+        "lake"
       ],
       "permissions": [
         "process-execution",
         "filesystem-read",
+        "filesystem-write",
         "network"
       ],
-      "installation": "uvx lean-lsp-mcp==VERSION",
-      "version": null,
-      "limitations": "Lean project/toolchain version must be pinned; search can use external services.",
+      "installation": "See the reviewed integrations preset; export configuration without installing or enabling it.",
+      "version": "0.31.0",
+      "limitations": "Install uv and elan/lake; select a Lean project with lean-toolchain and lakefile.lean or lakefile.toml. Build that project with its pinned Lean toolchain before starting the server. Lean tools can execute project code and external theorem search; this preset is not a sandbox.",
       "license": "MIT",
       "maintenance": {
-        "archived": false,
-        "last_push": "2026-09-30T19:38:25Z"
+        "archived": null,
+        "last_push": null
       },
-      "verified_at": "2026-10-14",
+      "verified_at": "2026-10-18",
       "sources": [
-        "https://api.github.com/repos/oOo0oOo/lean-lsp-mcp",
-        "https://github.com/oOo0oOo/lean-lsp-mcp/blob/main/README.md"
+        "https://github.com/oOo0oOo/lean-lsp-mcp",
+        "https://pypi.org/project/lean-lsp-mcp/0.31.0/"
       ],
       "integration_status": "catalog-only",
       "enabled_by_default": false
@@ -640,24 +641,24 @@
       ],
       "support": "native-mcp",
       "requirements": [
-        "Python/uv or Docker; PostgreSQL credentials"
+        "uvx"
       ],
       "permissions": [
         "database-read",
         "optional-database-write"
       ],
-      "installation": "Official package postgres-mcp; review restricted-mode configuration",
-      "version": null,
-      "limitations": "Least-privilege read credentials required; SSE/stdio support does not establish Streamable HTTP compatibility.",
+      "installation": "See the reviewed integrations preset; export configuration without installing or enabling it.",
+      "version": "0.3.0",
+      "limitations": "Install uv and set DATABASE_URI for a database account with least-privilege read permissions. Restricted mode is selected; optional pg_stat_statements/hypopg extensions must be provisioned independently. The documented alternative SSE endpoint is not exported as a Cordis Streamable HTTP endpoint.",
       "license": "MIT",
       "maintenance": {
-        "archived": false,
-        "last_push": "2026-08-17T05:06:35Z"
+        "archived": null,
+        "last_push": null
       },
-      "verified_at": "2026-10-14",
+      "verified_at": "2026-10-18",
       "sources": [
-        "https://api.github.com/repos/crystaldba/postgres-mcp",
-        "https://github.com/crystaldba/postgres-mcp/blob/main/README.md"
+        "https://github.com/crystaldba/postgres-mcp",
+        "https://pypi.org/project/postgres-mcp/0.3.0/"
       ],
       "integration_status": "catalog-only",
       "enabled_by_default": false
@@ -679,24 +680,24 @@
       ],
       "support": "native-mcp",
       "requirements": [
-        "Grafana >=9; restricted service-account credential; uv/binary/Docker"
+        "uvx"
       ],
       "permissions": [
         "network",
         "optional-service-write"
       ],
-      "installation": "uvx mcp-grafana==VERSION",
-      "version": null,
-      "limitations": "OTel collection remains in the gateway; Cordis does not create a competing telemetry pipeline.",
+      "installation": "See the reviewed integrations preset; export configuration without installing or enabling it.",
+      "version": "2.0.2",
+      "limitations": "Install uv and select a compatible Grafana deployment (Grafana >=9 for datasource APIs). Set GRAFANA_URL and GRAFANA_SERVICE_ACCOUNT_TOKEN for a scoped read account. Write tools are disabled by this preset; queries can still expose data/consume backend resources. Existing MCP One/Stack telemetry stays separate; no new collector or Grafana service is provisioned.",
       "license": "Apache-2.0",
       "maintenance": {
-        "archived": false,
-        "last_push": "2026-10-14T13:20:06Z"
+        "archived": null,
+        "last_push": null
       },
-      "verified_at": "2026-10-14",
+      "verified_at": "2026-10-18",
       "sources": [
-        "https://api.github.com/repos/grafana/mcp-grafana",
-        "https://github.com/grafana/mcp-grafana/blob/main/README.md"
+        "https://github.com/grafana/mcp-grafana",
+        "https://pypi.org/project/mcp-grafana/2.0.2/"
       ],
       "integration_status": "catalog-only",
       "enabled_by_default": false
@@ -842,6 +843,456 @@
       "sources": [
         "https://api.github.com/repos/python/cpython",
         "https://docs.python.org/3/library/sqlite3.html"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "arxiv",
+      "name": "arXiv MCP Server",
+      "repository": "https://github.com/blazickjp/arxiv-mcp-server",
+      "summary": "Community literature server for arXiv search, source reads, BibTeX and local paper storage.",
+      "categories": [
+        "research-literature"
+      ],
+      "capabilities": [
+        "arxiv-search",
+        "paper-reading",
+        "bibliography"
+      ],
+      "support": "native-mcp",
+      "requirements": [
+        "uvx"
+      ],
+      "permissions": [
+        "network",
+        "filesystem-read",
+        "filesystem-write"
+      ],
+      "installation": "See the reviewed integrations preset and explicit setup requirements.",
+      "version": "0.8.2",
+      "limitations": "Install uv and allow its isolated Python/package environment provisioning. Choose an existing project directory; paper downloads and indexes write under .cordis/papers. Search/downloads contact external literature services; the npm package with the same name is unrelated.",
+      "license": "Apache-2.0",
+      "maintenance": {
+        "archived": null,
+        "last_push": null
+      },
+      "verified_at": "2026-10-18",
+      "sources": [
+        "https://github.com/blazickjp/arxiv-mcp-server",
+        "https://pypi.org/project/arxiv-mcp-server/0.8.2/"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "semantic-scholar",
+      "name": "Semantic Scholar MCP (smaniches community)",
+      "repository": "https://github.com/smaniches/semantic-scholar-mcp",
+      "summary": "Community access to Semantic Scholar papers, citations, authors and recommendations.",
+      "categories": [
+        "research-literature"
+      ],
+      "capabilities": [
+        "paper-search",
+        "citation-graphs",
+        "author-search"
+      ],
+      "support": "native-mcp",
+      "requirements": [
+        "uvx"
+      ],
+      "permissions": [
+        "network"
+      ],
+      "installation": "See the reviewed integrations preset and explicit setup requirements.",
+      "version": "1.7.9",
+      "limitations": "Install uv; the optional SEMANTIC_SCHOLAR_API_KEY raises upstream rate limits. This is the smaniches community implementation, not an official Semantic Scholar service. Keep its MCP 1 dependency isolated from Cordis MCP 2 via uvx.",
+      "license": "MIT",
+      "maintenance": {
+        "archived": null,
+        "last_push": null
+      },
+      "verified_at": "2026-10-18",
+      "sources": [
+        "https://github.com/smaniches/semantic-scholar-mcp",
+        "https://github.com/smaniches/semantic-scholar-mcp/blob/main/llms-install.md",
+        "https://pypi.org/project/s2-mcp-server/1.7.9/"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "mcp-science",
+      "name": "MCP.science Web Fetch",
+      "repository": "https://github.com/pathintegral-institute/mcp.science",
+      "summary": "Scientific web/PDF content fetching through the independently runnable web-fetch subserver.",
+      "categories": [
+        "research-literature"
+      ],
+      "capabilities": [
+        "web-fetch",
+        "pdf-reading"
+      ],
+      "support": "native-mcp",
+      "requirements": [
+        "uvx"
+      ],
+      "permissions": [
+        "network"
+      ],
+      "installation": "See the reviewed integrations preset and explicit setup requirements.",
+      "version": "0.3.0",
+      "limitations": "Install uv; this web-fetch package requires Python >=3.12,<3.13 in its isolated environment. Invoke the documented subserver directly: the mcp-science launcher prints a status line to stdout before MCP. Fetch URLs are submitted to Jina Reader (r.jina.ai); JINA_API_KEY is optional and service limits apply.",
+      "license": "MIT",
+      "maintenance": {
+        "archived": null,
+        "last_push": null
+      },
+      "verified_at": "2026-10-18",
+      "sources": [
+        "https://github.com/pathintegral-institute/mcp.science/tree/main/servers/web-fetch",
+        "https://pypi.org/project/mcp-web-fetch/0.3.0/",
+        "https://github.com/pathintegral-institute/mcp.science/blob/main/src/mcp_science/__init__.py"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "wolfram",
+      "name": "Wolfram Cloud MCP",
+      "repository": "https://github.com/WolframResearch/AgentTools",
+      "summary": "Official hosted Wolfram computational and knowledge tools.",
+      "categories": [
+        "mathematics",
+        "scientific-computing"
+      ],
+      "capabilities": [
+        "symbolic-computation",
+        "computational-knowledge"
+      ],
+      "support": "native-mcp",
+      "requirements": [
+        "Compatible remote MCP client"
+      ],
+      "permissions": [
+        "network",
+        "remote-computation"
+      ],
+      "installation": "See the reviewed integrations preset and explicit setup requirements.",
+      "version": null,
+      "limitations": "Use the official hosted Wolfram Cloud MCP endpoint; this recipe supplies no credential. Computational requests and supplied data leave the machine; hosted availability/limits are external.",
+      "license": "NOASSERTION",
+      "maintenance": {
+        "archived": null,
+        "last_push": null
+      },
+      "verified_at": "2026-10-18",
+      "sources": [
+        "https://www.wolfram.com/artificial-intelligence/mcp/cloud/wolfram-mcp-cloud/",
+        "https://support.wolfram.com/75237"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "hugging-face",
+      "name": "Hugging Face MCP",
+      "repository": null,
+      "summary": "Official hosted Hub discovery and operator-selected model, dataset, paper and Space tools.",
+      "categories": [
+        "scientific-computing"
+      ],
+      "capabilities": [
+        "model-discovery",
+        "dataset-discovery",
+        "paper-search"
+      ],
+      "support": "native-mcp",
+      "requirements": [
+        "Compatible remote MCP client"
+      ],
+      "permissions": [
+        "network",
+        "optional-remote-computation"
+      ],
+      "installation": "See the reviewed integrations preset and explicit setup requirements.",
+      "version": null,
+      "limitations": "Create a least-privilege HF token and review the tools selected in your Hugging Face MCP settings. This authenticated preset requires HF_TOKEN; public anonymous access is a separate upstream mode. Community Spaces and inference tools may consume resources; no Space or paid model is enabled by Cordis.",
+      "license": "NOASSERTION",
+      "maintenance": {
+        "archived": null,
+        "last_push": null
+      },
+      "verified_at": "2026-10-18",
+      "sources": [
+        "https://huggingface.co/docs/hub/agents-mcp",
+        "https://huggingface.co/settings/mcp"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "drawio",
+      "name": "draw.io MCP App Server",
+      "repository": "https://github.com/jgraph/drawio-mcp",
+      "summary": "Official hosted diagram generation and shape search with optional MCP Apps rendering.",
+      "categories": [
+        "scientific-computing",
+        "software-engineering"
+      ],
+      "capabilities": [
+        "diagrams",
+        "shape-search"
+      ],
+      "support": "native-mcp",
+      "requirements": [
+        "Compatible remote MCP client"
+      ],
+      "permissions": [
+        "network",
+        "diagram-data-disclosure"
+      ],
+      "installation": "See the reviewed integrations preset and explicit setup requirements.",
+      "version": null,
+      "limitations": "Use the official hosted MCP App endpoint; no authentication is configured by this recipe. Hosted requests send diagram data to draw.io; MCP Apps-capable hosts render inline, others receive text/links.",
+      "license": "Apache-2.0",
+      "maintenance": {
+        "archived": null,
+        "last_push": null
+      },
+      "verified_at": "2026-10-18",
+      "sources": [
+        "https://www.drawio.com/docs/manual/generate/drawio-mcp-server/",
+        "https://github.com/jgraph/drawio-mcp/tree/main/mcp-app-server"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "zotero",
+      "name": "Zotero MCP (community)",
+      "repository": "https://github.com/54yyyu/zotero-mcp",
+      "summary": "Community local Zotero library, citation and attachment integration.",
+      "categories": [
+        "research-literature"
+      ],
+      "capabilities": [
+        "reference-management",
+        "library-search",
+        "attachment-reading"
+      ],
+      "support": "native-mcp",
+      "requirements": [
+        "uvx"
+      ],
+      "permissions": [
+        "local-library-read",
+        "optional-library-write"
+      ],
+      "installation": "See the reviewed integrations preset and explicit setup requirements.",
+      "version": "0.15.1",
+      "limitations": "Run Zotero desktop and explicitly enable its local API before starting this local-mode server. ZOTERO_LOCAL=true selects desktop access; remote library keys are not requested by this preset. Review library/attachment/write tools and optional embedding-index configuration separately.",
+      "license": "MIT",
+      "maintenance": {
+        "archived": null,
+        "last_push": null
+      },
+      "verified_at": "2026-10-18",
+      "sources": [
+        "https://github.com/54yyyu/zotero-mcp",
+        "https://pypi.org/project/zotero-mcp-server/0.15.1/"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "markitdown",
+      "name": "Microsoft MarkItDown MCP",
+      "repository": "https://github.com/microsoft/markitdown",
+      "summary": "Official local conversion of document and web/file/data URIs to Markdown.",
+      "categories": [
+        "research-literature",
+        "software-engineering"
+      ],
+      "capabilities": [
+        "document-conversion",
+        "markdown"
+      ],
+      "support": "native-mcp",
+      "requirements": [
+        "uvx"
+      ],
+      "permissions": [
+        "filesystem-read",
+        "network"
+      ],
+      "installation": "See the reviewed integrations preset and explicit setup requirements.",
+      "version": "0.0.1a7",
+      "limitations": "Install uv; this pin is an upstream pre-release, not a claimed stable release. Conversion can read file/http/https/data URIs with host user access; constrain sensitive paths/network externally.",
+      "license": "MIT",
+      "maintenance": {
+        "archived": null,
+        "last_push": null
+      },
+      "verified_at": "2026-10-18",
+      "sources": [
+        "https://github.com/microsoft/markitdown/tree/main/packages/markitdown-mcp",
+        "https://pypi.org/project/markitdown-mcp/0.0.1a7/"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "serena",
+      "name": "Serena",
+      "repository": "https://github.com/oraios/serena",
+      "summary": "Community language-server code navigation and project editing tools.",
+      "categories": [
+        "software-engineering"
+      ],
+      "capabilities": [
+        "semantic-code-navigation",
+        "code-editing"
+      ],
+      "support": "native-mcp",
+      "requirements": [
+        "uvx"
+      ],
+      "permissions": [
+        "filesystem-read",
+        "filesystem-write",
+        "process-execution",
+        "network"
+      ],
+      "installation": "See the reviewed integrations preset and explicit setup requirements.",
+      "version": "2.0.0",
+      "limitations": "Install uv; choose an existing project and its required language-server toolchains. Startup/indexing can write project state or download language servers; editing/shell tools require external policy. One project is selected per stdio instance; the dashboard is disabled by this preset.",
+      "license": "NOASSERTION",
+      "maintenance": {
+        "archived": null,
+        "last_push": null
+      },
+      "verified_at": "2026-10-18",
+      "sources": [
+        "https://pypi.org/project/serena-agent/2.0.0/",
+        "https://oraios.github.io/serena/02-usage/020_running.html",
+        "https://raw.githubusercontent.com/oraios/serena/v2.0.0/src/serena/cli.py"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "semgrep",
+      "name": "Semgrep CLI MCP",
+      "repository": "https://github.com/semgrep/semgrep",
+      "summary": "Official Semgrep scanner MCP implemented by the maintained semgrep CLI.",
+      "categories": [
+        "software-engineering",
+        "code-quality"
+      ],
+      "capabilities": [
+        "security-scanning",
+        "static-analysis"
+      ],
+      "support": "native-mcp",
+      "requirements": [
+        "uvx"
+      ],
+      "permissions": [
+        "filesystem-read",
+        "process-execution",
+        "network"
+      ],
+      "installation": "See the reviewed integrations preset and explicit setup requirements.",
+      "version": "1.181.0",
+      "limitations": "Install uv; current MCP is part of the main semgrep binary, not the archived semgrep-mcp package. SEMGREP_APP_TOKEN is optional for platform capabilities; local scanning does not establish cloud/Pro access. Scans may fetch rules and disclose supplied code to configured upstream services; review tools/rules separately.",
+      "license": "NOASSERTION",
+      "maintenance": {
+        "archived": null,
+        "last_push": null
+      },
+      "verified_at": "2026-10-18",
+      "sources": [
+        "https://pypi.org/project/semgrep/1.181.0/",
+        "https://raw.githubusercontent.com/semgrep/semgrep/v1.181.0/cli/src/semgrep/commands/mcp.py",
+        "https://github.com/semgrep/mcp/blob/main/CHANGELOG.md"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "sonarqube",
+      "name": "SonarQube MCP Server",
+      "repository": "https://github.com/SonarSource/sonarqube-mcp-server",
+      "summary": "Official SonarQube Server/Cloud quality and security integration.",
+      "categories": [
+        "software-engineering",
+        "code-quality"
+      ],
+      "capabilities": [
+        "code-quality",
+        "security-findings"
+      ],
+      "support": "native-mcp",
+      "requirements": [
+        "docker"
+      ],
+      "permissions": [
+        "network",
+        "optional-service-write"
+      ],
+      "installation": "See the reviewed integrations preset and explicit setup requirements.",
+      "version": "1.29.0.4488",
+      "limitations": "Install Docker and select your SonarQube Server/Cloud URL with a minimum-scope user token. Set SONARQUBE_ORG for SonarQube Cloud when required; server requires compatible SonarQube >=2025.1/Community >=25.1. Read-only mode and telemetry-disabled are set; the release image tag is pinned, not an independently inspected digest.",
+      "license": "NOASSERTION",
+      "maintenance": {
+        "archived": null,
+        "last_push": null
+      },
+      "verified_at": "2026-10-18",
+      "sources": [
+        "https://github.com/SonarSource/sonarqube-mcp-server/releases/tag/1.29.0.4488",
+        "https://raw.githubusercontent.com/SonarSource/sonarqube-mcp-server/1.29.0.4488/README.md"
+      ],
+      "integration_status": "catalog-only",
+      "enabled_by_default": false
+    },
+    {
+      "id": "sentry",
+      "name": "Sentry MCP",
+      "repository": "https://github.com/getsentry/toolkit",
+      "summary": "Official hosted issue, error and trace tools with native OAuth authentication.",
+      "categories": [
+        "infrastructure",
+        "software-engineering"
+      ],
+      "capabilities": [
+        "error-monitoring",
+        "issue-investigation",
+        "traces"
+      ],
+      "support": "native-mcp",
+      "requirements": [
+        "Compatible remote MCP client"
+      ],
+      "permissions": [
+        "network",
+        "optional-service-write",
+        "optional-remote-computation"
+      ],
+      "installation": "See the reviewed integrations preset and explicit setup requirements.",
+      "version": null,
+      "limitations": "Complete native client OAuth login for the official hosted endpoint after deliberate configuration. OAuth Bearer and Sentry-Bearer upstream tokens differ; no generic bearer-env substitution is supplied here. Review organization/project/tool scopes and potential Seer/LLM consumption; Cordis manifest export does not support this OAuth flow.",
+      "license": "NOASSERTION",
+      "maintenance": {
+        "archived": null,
+        "last_push": null
+      },
+      "verified_at": "2026-10-18",
+      "sources": [
+        "https://github.com/getsentry/toolkit",
+        "https://mcp.sentry.dev/"
       ],
       "integration_status": "catalog-only",
       "enabled_by_default": false

@@ -87,7 +87,7 @@ cordis profiles list
 cordis profiles resolve software-engineering performance-engineering
 ```
 
-The 23 bundled entries cover all requested projects, filesystem/Git/memory/fetch
+The 35 bundled entries cover all requested projects, filesystem/Git/memory/fetch
 references, and additional SQL Server, PostgreSQL, SQLite, Jupyter, Lean, Grafana,
 .NET diagnostics and Docker candidates. Each detailed entry records official
 sources, checked date, observed repository maintenance, license status, requirements,
@@ -118,6 +118,11 @@ manifest `disabled` wins. `preferred_browser` resolves Playwright/DevTools overl
 choose Playwright for interface tests and DevTools for network/profiling work.
 Profile selection grants no execution permission. Domain `software` and `science`
 profiles and their mandatory reviews remain separate and unchanged.
+
+[Twenty MCP integration presets](INTEGRATIONS.md) add explicit configuration
+exports for Codex, Claude Code and compatible Cordis HTTP endpoints, plus a local
+prerequisite doctor. The seven integration profiles select reviewed recipes;
+printing configuration neither installs servers nor grants execution permissions.
 
 ## Portable manifest and policy
 

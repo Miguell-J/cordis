@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "servers": {
+    "context7": {
+      "url": "https://mcp.context7.com/mcp",
+      "enabled": false,
+      "allow_tools": [],
+      "read_only_tools": [],
+      "bearer_env": "CONTEXT7_API_KEY"
+    },
+    "drawio": {
+      "url": "https://mcp.draw.io/mcp",
+      "enabled": false,
+      "allow_tools": [],
+      "read_only_tools": []
+    },
+    "github": {
+      "url": "https://api.githubcopilot.com/mcp/",
+      "enabled": false,
+      "allow_tools": [],
+      "read_only_tools": [],
+      "bearer_env": "GITHUB_PERSONAL_ACCESS_TOKEN"
+    },
+    "hugging-face": {
+      "url": "https://huggingface.co/mcp",
+      "enabled": false,
+      "allow_tools": [],
+      "read_only_tools": [],
+      "bearer_env": "HF_TOKEN"
+    },
+    "wolfram": {
+      "url": "https://agenttools.wolfram.com/mcp",
+      "enabled": false,
+      "allow_tools": [],
+      "read_only_tools": []
+    }
+  }
+}
