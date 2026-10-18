@@ -1,0 +1,12 @@
+{
+  "name": "cordis-local",
+  "description": "Governed orchestration with the local Cordis runtime.",
+  "owner": {"name": "Cordis contributors"},
+  "plugins": [
+    {
+      "name": "cordis",
+      "source": "./plugins/cordis",
+      "description": "Governed orchestration with the local Cordis runtime."
+    }
+  ]
+}

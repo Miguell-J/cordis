@@ -86,17 +86,14 @@ class Broker:
             policy,
         )
         run = runtime.store.load(run_id)
-        if run.get("execution") is not None:
-            raise CoreError(
-                "CAPABILITY_MODE_INVALID", "Managed attempts need a separate lease adapter"
-            )
+        self._check_mode(run)
         self.revisions = (run["plan_revision"], run["work_revision"])
         self.session_id = uuid4().hex
         self.expires = monotonic() + policy.session_seconds
         self.revoked = False
         self._check(run)
         task = next(task for task in run["plan"]["tasks"] if task["id"] == task_id)
-        names = set(task["allowed_tools"])
+        names = self._grant_names(task["allowed_tools"])
         if not names <= set(policy.bindings):
             raise CoreError(
                 "CAPABILITY_UNBOUND", "Every permitted capability needs a trusted binding"
@@ -109,6 +106,18 @@ class Broker:
         self._http: httpx2.AsyncClient | None = None
         self._active: set[asyncio.Task[Any]] = set()
         self._admission = asyncio.Lock()
+
+    def _check_mode(self, run: RunState) -> None:
+        if run.get("execution") is not None:
+            raise CoreError(
+                "CAPABILITY_MODE_INVALID", "Managed attempts need a separate lease adapter"
+            )
+
+    def _grant_names(self, allowed_tools: list[str]) -> set[str]:
+        return set(allowed_tools)
+
+    def _before_dispatch(self, capability: str) -> None:
+        """Trusted adapters may persist admission before any downstream effect."""
 
     def _check(self, run: RunState, capability: str | None = None) -> None:
         if self.revoked or monotonic() >= self.expires:
@@ -255,7 +264,11 @@ class Broker:
                 # Fence run mutations through dispatch; replan/repair cannot race admission.
                 with self.runtime.store.edit(self.run_id) as run:
                     self._check(run, params.name)
-                    if params.request_state is not None or params.input_responses is not None:
+                    if (
+                        params.request_state is not None
+                        or params.input_responses is not None
+                        or params.task is not None
+                    ):
                         raise CoreError(
                             "CAPABILITY_DENIED", "Continuations are outside this boundary"
                         )
@@ -273,6 +286,7 @@ class Broker:
                             raise CoreError(
                                 "CAPABILITY_CATALOG_CHANGED", "Rebind changed catalog explicitly"
                             )
+                        self._before_dispatch(params.name)
                         result = await client.session.send_request(
                             CallToolRequest(
                                 params=params.model_copy(update={"name": original.name})
@@ -309,9 +323,11 @@ class Broker:
             outcome = failure_code(error)
             raise MCPError(-32000, outcome) from None
         finally:
-            if len(self.audit) < MAX_CALLS:
-                self._event(params.name, outcome, monotonic() - started)
-            self._active.discard(current)
+            try:
+                if len(self.audit) < MAX_CALLS:
+                    self._event(params.name, outcome, monotonic() - started)
+            finally:
+                self._active.discard(current)
 
     def revoke(self) -> None:
         self.revoked = True

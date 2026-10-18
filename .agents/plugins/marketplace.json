@@ -1,0 +1,12 @@
+{
+  "name": "cordis-local",
+  "interface": {"displayName": "Cordis"},
+  "plugins": [
+    {
+      "name": "cordis",
+      "source": {"source": "local", "path": "./plugins/cordis"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_USE"},
+      "category": "Productivity"
+    }
+  ]
+}

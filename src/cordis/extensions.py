@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import json
 import os
+import re
 import sys
 from dataclasses import asdict
 from pathlib import Path
@@ -14,7 +16,7 @@ from typing import Any, cast
 from cordis import __version__
 from cordis.capabilities.catalog import Catalog
 from cordis.capabilities.config import Manifest
-from cordis.core.contracts import read_json
+from cordis.core.contracts import canonical_json, read_json
 from cordis.core.errors import CoreError
 from cordis.providers.base import AgentExecution, AgentSession
 from cordis.providers.service import Providers
@@ -34,6 +36,9 @@ def register(parser: argparse.ArgumentParser, commands: Any, profile_commands: A
     agents = commands.add_parser("agents", help="Explicit independent read-only agent execution")
     agent_commands = agents.add_subparsers(dest="agent_command", required=True)
     agent_commands.add_parser("list")
+    audit = agent_commands.add_parser("audit", help="Inspect actual attempt MCP receipts")
+    audit.add_argument("run_id", metavar="RUN")
+    audit.add_argument("attempt_id", metavar="ATTEMPT")
     run = agent_commands.add_parser("run")
     run.add_argument("file", type=Path, help="Local UTF-8 prompt file; passed on stdin")
     run.add_argument("--provider", choices=("codex", "claude"), required=True)
@@ -65,10 +70,18 @@ def register(parser: argparse.ArgumentParser, commands: Any, profile_commands: A
     recipes.add_parser("list")
     recipe = recipes.add_parser("show")
     recipe.add_argument("name")
+    recipe = recipes.add_parser("serve", help="Start one explicitly selected STDIO adapter")
+    recipe.add_argument("name")
+    recipe.add_argument("--project-dir", type=Path, required=True)
+    recipe.add_argument("--allow-tool", action="append", required=True, dest="allow_tools")
+    recipe.add_argument("--token-env", default="CORDIS_INTEGRATION_TOKEN")
+    recipe.add_argument("--port", type=int, default=8790)
     for operation in ("doctor", "export"):
         recipe = recipes.add_parser(operation)
         if operation == "export":
-            recipe.add_argument("client", choices=("codex", "claude", "cordis"))
+            recipe.add_argument("client", choices=("codex", "claude", "cordis", "mcp-one"))
+            recipe.add_argument("--endpoint", action="append", default=[], metavar="ID=URL")
+            recipe.add_argument("--adapter-token-env", default="CORDIS_INTEGRATION_TOKEN")
             recipe.add_argument(
                 "--activate",
                 action="store_true",
@@ -127,10 +140,31 @@ def dispatch(args: argparse.Namespace) -> dict[str, object] | None:
             return presets.listing()
         if args.integration_command == "show":
             return presets.detail(args.name)
+        if args.integration_command == "serve":
+            try:
+                from cordis.capabilities.preset_server import serve_preset
+
+                asyncio.run(
+                    serve_preset(
+                        args.name, args.project_dir, args.allow_tools, args.token_env, args.port
+                    )
+                )
+            except ModuleNotFoundError as error:
+                raise CoreError(
+                    "DEPENDENCY_MISSING", "Install Cordis with its mcp extra"
+                ) from error
+            return {"integration": args.name, "stopped": True, "execution_authorized": False}
         names = presets.select(args.names, args.profile, args.all_presets)
         if args.integration_command == "doctor":
             return presets.doctor(names, args.project_dir)
-        return presets.export(args.client, names, args.project_dir, args.activate)
+        return presets.export(
+            args.client,
+            names,
+            args.project_dir,
+            args.activate,
+            args.endpoint,
+            args.adapter_token_env,
+        )
     if command == "doctor":
         return {
             "version": __version__,
@@ -143,6 +177,8 @@ def dispatch(args: argparse.Namespace) -> dict[str, object] | None:
     if command == "providers" or command == "agents" and args.agent_command == "list":
         return {"providers": Providers().describe()}
     if command == "agents":
+        if args.agent_command == "audit":
+            return _inspect_agent_audit(args.runs_dir, args.run_id, args.attempt_id)
         if args.agent_command == "execute":
             from cordis.application import Runtime
             from cordis.core.state import Actor
@@ -253,6 +289,149 @@ def dispatch(args: argparse.Namespace) -> dict[str, object] | None:
                 "MCP_OPERATION_FAILED", "MCP operation failed; no automatic retry"
             ) from error
     return None
+
+
+def _inspect_agent_audit(runs_dir: Path, run_id: str, attempt_id: str) -> dict[str, object]:
+    from cordis.storage import RunStore
+
+    try:
+        from cordis.capabilities.managed import ManagedBroker
+    except ModuleNotFoundError as error:
+        raise CoreError("DEPENDENCY_MISSING", "Install Cordis with its mcp extra") from error
+
+    store = RunStore(runs_dir)
+    # Public load rebuilds projections. Audit reads the verified snapshot directly
+    # and never acquires authority, registers evidence, or changes recovery state.
+    run = store._load(run_id)
+    execution = run.get("execution")
+    attempt = execution["attempts"].get(attempt_id) if execution else None
+    if attempt is None:
+        raise CoreError("AGENT_ATTEMPT_UNKNOWN", "Select a persisted actual managed attempt")
+    context_raw = store._read_bytes(store.path(run_id, f"outcomes/{attempt_id}.context.json"))
+    try:
+        context = json.loads(context_raw)
+    except ValueError:
+        raise CoreError("CAPABILITY_AUDIT_INVALID", "Invalid actual attempt context") from None
+    inspected = ManagedBroker.inspect_audit(
+        store.path(run_id, f"outcomes/{attempt_id}.mcp-audit.json")
+    )
+    document = cast(dict[str, object], inspected["document"])
+    binding = document.get("binding")
+    task_id = attempt["task_id"]
+    if not isinstance(context, dict) or context_raw != canonical_json(context):
+        raise CoreError("CAPABILITY_AUDIT_INVALID", "Invalid actual attempt context")
+    plan_ref = context.get("plan_ref")
+    if not isinstance(plan_ref, str) or plan_ref not in run["evidence"]:
+        raise CoreError("CAPABILITY_AUDIT_INVALID", "Unknown actual attempt plan")
+    snapshot = read_json(store.path(run_id, plan_ref))
+    store.contracts.validate("plan", snapshot)
+    plan = cast(dict[str, object], snapshot)
+    task = next(
+        (item for item in cast(list[dict[str, object]], plan["tasks"]) if item["id"] == task_id),
+        None,
+    )
+    if task is None:
+        raise CoreError("CAPABILITY_AUDIT_INVALID", "Actual attempt task is absent from plan")
+    expected_context = {
+        "schema_version": "1",
+        "run_id": run_id,
+        "attempt_id": attempt_id,
+        "task_id": task_id,
+        "actor": {"id": f"worker-{attempt_id}", "role": task["owner_role"]},
+        "plan_ref": plan_ref,
+        "plan_revision": attempt["plan_revision"],
+        "work_revision": attempt["work_revision"],
+        "base": attempt["base"],
+        "workspace": str(Path(attempt["workspace"]).absolute()),
+        "task": task,
+    }
+    expected_binding = {
+        key: value
+        for key, value in expected_context.items()
+        if key not in {"schema_version", "task"}
+    }
+    expected_binding.update(
+        context_sha256=hashlib.sha256(context_raw).hexdigest(),
+        task_sha256=hashlib.sha256(canonical_json(task)).hexdigest(),
+    )
+    capabilities = document.get("capabilities")
+    if (
+        context != expected_context
+        or plan["run_id"] != run_id
+        or not isinstance(binding, dict)
+        or not re.fullmatch(r"[a-f0-9]{64}", str(binding.get("policy_sha256", "")))
+        or {key: value for key, value in binding.items() if key != "policy_sha256"}
+        != expected_binding
+        or not isinstance(capabilities, list)
+        or not capabilities
+        or any(
+            not isinstance(name, str)
+            or name.startswith("agent:")
+            or name not in cast(list[str], task["allowed_tools"])
+            for name in capabilities
+        )
+        or len(set(capabilities)) != len(capabilities)
+    ):
+        raise CoreError("CAPABILITY_AUDIT_INVALID", "Audit differs from actual attempt binding")
+    policy_binding_verified = False
+    argv = attempt["command"]["argv"]
+    if "cordis.providers.task_worker" in argv:
+        from cordis.providers.tasks import mcp_options
+
+        if (
+            len(argv) != 6
+            or argv[1:3] != ["-m", "cordis.providers.task_worker"]
+            or argv[4] != "--sha256"
+            or not re.fullmatch(r"[a-f0-9]{64}", argv[5])
+        ):
+            raise CoreError("CAPABILITY_AUDIT_INVALID", "Invalid actual frozen worker command")
+        job_path = store.path(run_id, f"outcomes/agent-jobs/{argv[5]}.json")
+        job_raw = store._read_bytes(job_path)
+        job = read_json(job_path)
+        if (
+            Path(argv[3]).absolute() != job_path
+            or hashlib.sha256(job_raw).hexdigest() != argv[5]
+            or job_raw != canonical_json(job)
+            or not isinstance(job, dict)
+            or any(
+                job.get(key) != expected_context[key]
+                for key in (
+                    "schema_version",
+                    "run_id",
+                    "plan_ref",
+                    "plan_revision",
+                    "work_revision",
+                    "task",
+                )
+            )
+            or job.get("task_sha256") != expected_binding["task_sha256"]
+            or not isinstance(job.get("invocation"), dict)
+        ):
+            raise CoreError("CAPABILITY_AUDIT_INVALID", "Frozen worker differs from actual context")
+        options = job["invocation"]
+        store.contracts.validate(
+            "agent-task-spec",
+            {"schema_version": "1", "max_workers": 1, "tasks": {task_id: options}},
+        )
+        selected_mcp = mcp_options(cast(Any, task), options)
+        if (
+            selected_mcp is None
+            or binding["policy_sha256"] != selected_mcp[0].digest
+            or capabilities != selected_mcp[1]
+        ):
+            raise CoreError("CAPABILITY_AUDIT_INVALID", "Audit differs from frozen MCP selection")
+        policy_binding_verified = True
+    assert execution is not None
+    return {
+        **inspected,
+        "run_id": run_id,
+        "attempt_id": attempt_id,
+        "attempt_phase": attempt["phase"],
+        "latest_attempt": execution["latest"].get(task_id) == attempt_id,
+        "binding_verified": True,
+        "policy_binding_verified": policy_binding_verified,
+        "completion_gate_approved": False,
+    }
 
 
 def serve(args: argparse.Namespace) -> None:

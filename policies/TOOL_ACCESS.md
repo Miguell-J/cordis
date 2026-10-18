@@ -45,3 +45,20 @@ This narrow artifacts-only mode does not change `allowed_tools` enforcement in t
 legacy v0.3 executor, does not support managed attempts, and does not establish model
 reasoning or full v0.5 adoption. Keep those entry points distinct and do not offer
 legacy host execution as a fallback for a restricted worker.
+
+
+## Managed provider MCP opt-in
+
+A trusted `agent-task-spec` may embed an immutable capability policy and an explicit
+nonempty capability subset of the actual task grants. Only that subset is exposed
+through an invocation-local facade. The managed adapter verifies the latest actual
+attempt, actor, task, current revisions/context and held dispatcher lease on every
+admission. Provider-selection grants never authorize an MCP capability. Policies
+and human gates are operator inputs; model output cannot change them.
+
+Durable admission precedes external dispatch. Unknown, timed-out or interrupted
+outcomes require explicit inspection and reconciliation, never automatic replay.
+The narrowed child environment prevents accidental credential forwarding; managed
+host execution remains trusted local execution, not the Docker pilot's isolation.
+See `docs/AGENT_TASKS.md` and ADR 0008. Plugin installation supplies instructions
+and read-only discovery; it confers no additional execution or review authority.

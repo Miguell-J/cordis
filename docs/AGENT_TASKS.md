@@ -28,8 +28,9 @@ Use a reviewed plan with a task such as:
 
 `agent:codex` or `agent:claude` authorizes that provider in this adapter. These tokens
 do not turn every tool in `allowed_tools` into an enforced provider tool policy.
-The existing CLIs enforce their documented read mode, with no downstream MCP in
-this bridge. Inputs are context names, not a per-task filesystem read allowlist.
+The existing CLIs enforce their documented read mode. Downstream MCP is disabled
+by default; the explicit governed opt-in below exposes selected capabilities.
+Inputs are context names, not a per-task filesystem read allowlist.
 
 Prepare a trusted operator specification covering exactly all plan tasks:
 
@@ -125,7 +126,71 @@ detach, and trusted host execution is not credential or network isolation. The
 separate Docker capability pilot retains its own stronger artifacts-only boundary.
 
 See [ADR 0007](adr/0007-managed-agent-proposals.md) for compatibility and process
-limits. This increment does not establish live repository editing, agent-driven
-MCP dispatch, portable managed execution or a completed v0.5 milestone.
+limits. This adapter does not establish live repository editing, portable managed
+execution or a completed v0.5 milestone. Governed MCP is an explicit opt-in below.
 
 [Validation evidence](VALIDATION_AGENT_TASKS.md) records the executed acceptance.
+
+## Governed MCP for a managed proposal
+
+Add an explicit capability to the actual task `allowed_tools`, alongside its
+`agent:codex` or `agent:claude` grant. Use native-safe IDs such as `echo_read`.
+In that task's trusted invocation specification, add:
+
+```json
+"mcp": {
+  "policy": {
+    "schema_version": "1",
+    "gateway_url": "http://127.0.0.1:8765/mcp",
+    "capabilities": {"echo_read": {"tool": "demo.echo"}},
+    "call_seconds": 10,
+    "session_seconds": 120
+  },
+  "capabilities": ["echo_read"]
+}
+```
+
+The complete policy follows `capability-policy`; use `cordis validate
+capability-policy policy.json` to check a standalone policy before embedding it.
+An optional `gateway_token_env` names the gateway credential variable. A binding may name
+an actual required `human_gate`; a model cannot supply its approval. Never copy
+credentials into the specification. The gateway and selected services must already
+be configured by the operator. See [integration recipes](INTEGRATIONS.md).
+
+Compilation freezes the inline policy and explicit capability subset in the job.
+The task worker checks the actual latest live attempt, task/actor, plan/work
+revisions, context bytes, workspace/base and held dispatcher lease. A private UDS
+broker exposes only those abstract capabilities. Each list/call repeats current
+checks; concrete downstream aliases cannot bypass them. Codex/Claude receive one
+invocation-local STDIO bridge with exact tools, rather than the service configs.
+Codex child invocations also disable the native plugin feature, whose bundled MCP
+configuration is separate from the top-level server map. Absent `mcp`, existing
+suppression remains the default.
+
+The model process receives platform/model runtime environment variables, with
+known integration and gateway credentials removed. Only the host broker contacts
+the gateway. These forwarding controls are not OS isolation: trusted processes
+under the same UID can access host files, process information and network resources.
+Use separately isolated execution when that stronger boundary is required.
+
+An atomic admission record is written **before** downstream dispatch. Audit events
+contain binding IDs/digests, capability, outcome and duration, without arguments,
+results or credentials. Finalization imports immutable evidence and adds its
+reference as `mcp_audit` in the proposal. It never approves a gate.
+
+After interruption, inspect the attempt's sidecar:
+
+```bash
+cordis --runs-dir .runs agents audit RUN ATTEMPT
+```
+
+The sidecar is `.runs/RUN/outcomes/ATTEMPT.mcp-audit.json`. SIGKILL can prevent
+final registration; inspection preserves evidence and identifies uncertain
+admissions. A timeout, cancellation, transport failure or missing confirmed result
+is uncertain even if the service may have acted. Inspection never replays calls.
+Use the existing `evidence` command to register the inspected sidecar if needed,
+and `execution recover` separately to reconcile process receipts. Neither command
+proves that an external side effect did or did not occur.
+
+Tests use controlled provider executables and real local SDK transports. They
+prove the wiring and denial cases, not live model behavior or all external services.

@@ -9,6 +9,7 @@ import math
 import os
 import stat
 import sys
+import tempfile
 from contextlib import suppress
 from dataclasses import replace
 from pathlib import Path
@@ -20,7 +21,7 @@ from cordis.core.contracts import Contracts, canonical_json, read_json
 from cordis.core.errors import CoreError
 from cordis.core.state import Task
 from cordis.providers.service import Providers
-from cordis.providers.tasks import proposal_output, request_options
+from cordis.providers.tasks import mcp_options, proposal_output, request_options
 
 CONTEXT_KEYS = {
     "schema_version",
@@ -128,6 +129,7 @@ def load_binding(
         "agent-task-spec", {"schema_version": "1", "max_workers": 1, "tasks": {task["id"]: options}}
     )
     proposal_output(task, options)
+    mcp_options(task, options)
     return job, context, lease
 
 
@@ -198,7 +200,47 @@ async def collect(path: Path, digest: str, cwd: Path) -> dict[str, object]:
     )
     request = replace(request_options(options, cwd, prompt), managed_lease_fd=lease)
     started = monotonic()
-    result = await Providers().run(request, preferred=cast(str, options["provider"]))
+    selected_mcp = mcp_options(task, options)
+    audit_metadata: dict[str, object] | None = None
+    if selected_mcp is None:
+        result = await Providers().run(request, preferred=cast(str, options["provider"]))
+    else:
+        from cordis.application import Runtime
+        from cordis.capabilities.managed import ManagedBroker
+        from cordis.capabilities.presets import IntegrationPresets
+        from cordis.providers.base import TaskMCPFacade
+        from cordis.storage import RunStore
+
+        policy, capabilities = selected_mcp
+        runtime = Runtime(RunStore(path.resolve().parents[3]))
+        audit_path = runtime.store.path(
+            str(context["run_id"]), f"outcomes/{context['attempt_id']}.mcp-audit.json"
+        )
+        blocked = {policy.token_env} if policy.token_env else set()
+        for preset in IntegrationPresets().presets.values():
+            blocked.update(cast(list[str], preset.get("env_vars", [])))
+            if preset.get("bearer_env"):
+                blocked.add(str(preset["bearer_env"]))
+        broker = ManagedBroker(runtime, context, lease, policy, capabilities, audit_path)
+        try:
+            # Keep UDS addresses short regardless of the run/worktree directory length.
+            with tempfile.TemporaryDirectory(prefix="cordis-mcp-") as temporary:
+                async with broker.serve(Path(temporary)) as (socket_path, token_path):
+                    request = replace(
+                        request,
+                        task_mcp=TaskMCPFacade(socket_path, token_path, tuple(capabilities)),
+                        blocked_env=tuple(sorted(blocked)),
+                    )
+                    result = await Providers().run(
+                        request, preferred=cast(str, options["provider"])
+                    )
+        finally:
+            await broker.close()
+            audit_metadata = {
+                "reference": broker.save_audit(audit_path),
+                "policy_sha256": policy.digest,
+                "attempt_id": context["attempt_id"],
+            }
     if result.status != "completed" or not result.output.strip():
         raise CoreError("AGENT_INCOMPLETE", "Provider did not produce a completed proposal")
     if result.provider != options["provider"]:
@@ -241,6 +283,8 @@ async def collect(path: Path, digest: str, cwd: Path) -> dict[str, object]:
         "validated": False,
         "completion_gate_approved": False,
     }
+    if audit_metadata is not None:
+        proposal["mcp_audit"] = audit_metadata
     content = canonical_json(proposal)
     if len(content) > 2 * 1024 * 1024:
         raise CoreError("AGENT_OUTPUT_LIMIT", "Serialized proposal exceeds 2 MiB")

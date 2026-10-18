@@ -6,9 +6,11 @@ import asyncio
 import json
 import math
 import os
+import re
 import shutil
 import signal
 import stat
+import sys
 from collections.abc import AsyncIterator, Mapping
 from contextlib import suppress
 from dataclasses import dataclass, field
@@ -37,6 +39,25 @@ class AgentSession:
 
 
 @dataclass(frozen=True)
+class TaskMCPFacade:
+    """Trusted worker-created, attempt-scoped facade; never a downstream config."""
+
+    socket_path: Path
+    token_path: Path
+    tools: tuple[str, ...]
+
+    def command(self) -> tuple[str, list[str]]:
+        return sys.executable, [
+            "-m",
+            "cordis.capabilities.bridge",
+            "--socket",
+            str(self.socket_path),
+            "--token-path",
+            str(self.token_path),
+        ]
+
+
+@dataclass(frozen=True)
 class AgentExecution:
     prompt: str
     cwd: Path
@@ -51,6 +72,9 @@ class AgentExecution:
     output_schema: Path | None = None
     # Trusted outer adapters only; standalone provider commands expose no flag for this.
     managed_lease_fd: int | None = None
+    task_mcp: TaskMCPFacade | None = None
+    # Environment names, not values, supplied only by the trusted managed worker.
+    blocked_env: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -83,6 +107,23 @@ class AgentProvider(Protocol):
 
 
 def validate_request(provider: AgentProvider, request: AgentExecution) -> None:
+    if request.task_mcp is not None:
+        if request.managed_lease_fd is None or os.name != "posix":
+            raise CoreError("AGENT_MCP_BINDING", "A task facade requires an actual managed lease")
+        try:
+            if not stat.S_ISREG(os.fstat(request.managed_lease_fd).st_mode):
+                raise OSError("Invalid managed lease")
+            if not stat.S_ISSOCK(request.task_mcp.socket_path.lstat().st_mode):
+                raise OSError("Invalid facade socket")
+            if not stat.S_ISREG(request.task_mcp.token_path.lstat().st_mode):
+                raise OSError("Invalid facade credential file")
+        except OSError as error:
+            raise CoreError("AGENT_MCP_BINDING", "Managed facade is unavailable") from error
+        if not request.task_mcp.tools or any(
+            not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]{0,63}", name)
+            for name in request.task_mcp.tools
+        ):
+            raise CoreError("AGENT_MCP_BINDING", "Facade tools require explicit native-safe names")
     if request.model is not None and (not request.model.strip() or "\x00" in request.model):
         raise CoreError(
             "AGENT_REQUEST_INVALID", "Model must be a nonempty CLI argument without NUL"
@@ -203,13 +244,82 @@ async def terminate(process: asyncio.subprocess.Process, *, managed: bool = Fals
         ) from error
 
 
+def child_environment(provider: str, request: AgentExecution) -> dict[str, str]:
+    """Preserve legacy invocations; new governed sessions forward only named runtime inputs."""
+    if request.task_mcp is None:
+        return dict(os.environ)
+    platform = {
+        "HOME",
+        "USER",
+        "LOGNAME",
+        "PATH",
+        "SHELL",
+        "TMPDIR",
+        "TMP",
+        "TEMP",
+        "LANG",
+        "LC_ALL",
+        "LC_CTYPE",
+        "SYSTEMROOT",
+        "WINDIR",
+        "APPDATA",
+        "LOCALAPPDATA",
+        "PROGRAMDATA",
+        "PATHEXT",
+        "USERPROFILE",
+        "HOMEDRIVE",
+        "HOMEPATH",
+        "XDG_CONFIG_HOME",
+        "XDG_CACHE_HOME",
+        "XDG_STATE_HOME",
+        "XDG_RUNTIME_DIR",
+        "SSL_CERT_FILE",
+        "SSL_CERT_DIR",
+        "NODE_EXTRA_CA_CERTS",
+        "REQUESTS_CA_BUNDLE",
+        "HTTPS_PROXY",
+        "HTTP_PROXY",
+        "ALL_PROXY",
+        "NO_PROXY",
+        "https_proxy",
+        "http_proxy",
+        "all_proxy",
+        "no_proxy",
+        "CORDIS_CURRENT_PROVIDER",
+        "CORDIS_AGENT_DEPTH",
+    }
+    authentication = {
+        "codex": {
+            "CODEX_HOME",
+            "OPENAI_API_KEY",
+            "CODEX_API_KEY",
+            "OPENAI_BASE_URL",
+            "OPENAI_ORG_ID",
+            "OPENAI_PROJECT_ID",
+        },
+        "claude": {
+            "CLAUDE_CONFIG_DIR",
+            "ANTHROPIC_API_KEY",
+            "ANTHROPIC_AUTH_TOKEN",
+            "ANTHROPIC_BASE_URL",
+            "CLAUDE_CODE_OAUTH_TOKEN",
+        },
+    }
+    allowed = platform | authentication.get(provider, set())
+    return {
+        name: value
+        for name, value in os.environ.items()
+        if name in allowed and name not in request.blocked_env
+    }
+
+
 async def stream(
     provider: AgentProvider, request: AgentExecution, cancellation: Cancellation | None = None
 ) -> AsyncIterator[AgentEvent]:
     validate_request(provider, request)
     if not provider.available():
         raise CoreError("AGENT_UNAVAILABLE", f"{provider.name} executable unavailable")
-    environment = dict(os.environ)
+    environment = child_environment(provider.name, request)
     managed = request.managed_lease_fd is not None
     if not managed:
         environment.pop("CORDIS_TASK_CONTEXT_FILE", None)

@@ -44,7 +44,10 @@ cost. Resume with `--session UUID`; select a model explicitly with `--model`.
 `--output-schema FILE` uses the provider's structured-output interface.
 
 Codex uses `exec --json --sandbox read-only`, ignores user configuration and
-explicitly disables project-layer MCP servers. Filesystem sandboxing alone cannot
+explicitly disables project-layer MCP servers and the native plugin feature in
+child invocations by default. Managed tasks can opt into
+the single [governed facade](AGENT_TASKS.md#governed-mcp-for-a-managed-proposal).
+Filesystem sandboxing alone cannot
 constrain external tool side effects. Claude uses print/stream-json, `dontAsk`,
 explicit Read/Grep/Glob tools, an empty strict MCP configuration and no user/project
 setting sources. Native administrative policy still applies to both clients.
@@ -162,6 +165,8 @@ and credentials are not audit logs. Evidence is returned, not automatically prom
 to a persisted task report. Register it through existing evidence/report commands.
 
 ## MCP registration
+
+For packaged installation in both clients, see [Cordis plugins](PLUGINS.md).
 
 Run `cordis mcp serve` for stdio or `cordis mcp serve --transport http --port 8770`
 for a loopback server. The facade exposes eight tools: diagnose, discover, capability,

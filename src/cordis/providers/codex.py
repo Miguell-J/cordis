@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import tomllib
 from typing import cast
@@ -35,6 +36,8 @@ class CodexProvider:
             "--sandbox",
             "read-only",
             "--ignore-user-config",
+            "-c",
+            "features.plugins=false",
         ]
         # A read-only filesystem sandbox does not constrain external MCP side effects.
         for directory in (request.cwd.resolve(), *request.cwd.resolve().parents):
@@ -54,6 +57,20 @@ class CodexProvider:
                 if not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", name):
                     raise CoreError("AGENT_CONFIG", "Project MCP key needs manual isolation")
                 command += ["-c", f"mcp_servers.{name}.enabled=false"]
+        if request.task_mcp is not None:
+            executable, arguments = request.task_mcp.command()
+            # Replace the entire project MCP map, including inherited server env/settings.
+            facade = (
+                "mcp_servers={cordis_task={command="
+                + json.dumps(executable, ensure_ascii=False)
+                + ",args="
+                + json.dumps(arguments, ensure_ascii=False)
+                + ",enabled=true,enabled_tools="
+                + json.dumps(request.task_mcp.tools)
+                + ",startup_timeout_sec=30,tool_timeout_sec=300,"
+                + 'default_tools_approval_mode="auto"}}'
+            )
+            command += ["-c", facade]
         if request.model:
             command += ["--model", request.model]
         if request.output_schema:

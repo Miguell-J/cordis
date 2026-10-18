@@ -4,12 +4,24 @@ All notable architectural and contract changes should be recorded here.
 
 ## [0.5.0] - Unreleased — Cordis
 
+- Explicit managed MCP opt-in with frozen policy and selected task capabilities,
+  latest-attempt/context/revision/lease checks, private STDIO/UDS facade and narrowed
+  provider environment. Durable admissions precede dispatch; uncertain calls are
+  inspectable and never automatically replayed. Proposal metadata links actual audit
+  evidence. Default provider MCP suppression and independent gates remain.
+- One selected STDIO integration can be served over authenticated loopback HTTP;
+  MCP One exports use supported HTTP configuration and default-deny policy.
+- Shared installable Codex/Claude Code plugin, native marketplace catalogs, focused
+  orchestration skill and existing read-only MCP facade. Runtime installation is
+  explicit; plugin installation does not provision the twenty services or approve gates.
+  Evidence: `docs/VALIDATION_MANAGED_MCP_PLUGIN_2026_10_18.md`.
+
 - Twenty source-backed MCP integration presets, a 35-entry discovery catalog and
   seven additional science/software integration profiles. Client exports print
   Codex TOML, Claude Code JSON or compatible disabled Cordis HTTP manifests.
 - Local prerequisite diagnostics never launch executables or connect to services;
   credential references remain names, unsupported transports/auth are explicit,
-  and managed provider MCP suppression and task grants remain unchanged.
+  and managed provider MCP suppression remains the default without explicit opt-in.
 
 - Opt-in operational inventory pilot outside the kernel: offline preparation,
   actual review/consumption gates, one explicit provider CLI attempt and offline

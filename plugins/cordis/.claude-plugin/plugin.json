@@ -1,0 +1,8 @@
+{
+  "name": "cordis",
+  "version": "0.5.0",
+  "description": "Coordinate governed Cordis runs and inspect capabilities through the local MCP facade.",
+  "author": {"name": "Cordis contributors"},
+  "repository": "https://github.com/Miguell-J/cordis",
+  "skills": "./skills/"
+}

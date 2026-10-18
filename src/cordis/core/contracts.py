@@ -22,6 +22,7 @@ CONTRACT_NAMES = (
     "agent-task-spec",
     "agent-proposal",
     "capability-manifest",
+    "capability-policy",
     "profile-definition",
     "software-spec",
     "experiment-spec",

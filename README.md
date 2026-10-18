@@ -11,7 +11,7 @@ task attempts, artifacts and explicit recovery through `agents execute`.
 
 Agents remain responsible for reasoning. The provider-neutral core validates state and evidence; outer adapters handle provider sessions and native MCP. Existing trusted argv/worktree execution remains Linux/POSIX. Portable discovery and the new MCP paths do not imply portable managed execution.
 
-See [Cordis operations and migration](docs/CORDIS.md) for providers, the 35-entry catalog, capability profiles, manifest layering, security boundaries and client registration. [Twenty MCP integration presets](docs/INTEGRATIONS.md) add reviewed client exports and a local prerequisite doctor. No catalog server is automatically installed or enabled. The temporary `codex-orchestrator` command and original Python imports remain compatible.
+See [Cordis operations and migration](docs/CORDIS.md) for providers, the 35-entry catalog, capability profiles, manifest layering, security boundaries and client registration. [Twenty MCP integration presets](docs/INTEGRATIONS.md) add reviewed client exports and a local prerequisite doctor. [Installable plugins](docs/PLUGINS.md) connect the same Cordis skill and MCP facade to Codex and Claude Code. [Validation of managed MCP and plugins](docs/VALIDATION_MANAGED_MCP_PLUGIN_2026_10_18.md) records the executed checks. No catalog server is automatically installed or enabled. The temporary `codex-orchestrator` command and original Python imports remain compatible.
 
 [Linux integration validation](docs/VALIDATION_MERGE_2026_10_17.md) records the
 combined provider, capability, evaluation and external-review acceptance checks.
@@ -196,4 +196,4 @@ between fixture outcomes and live agent evidence.
 [Task-scoped MCP capabilities](docs/CAPABILITIES.md) provides an opt-in authorization
 and artifact-worker isolation boundary outside the kernel. Install the `mcp` extra
 and use the dedicated checks. This is a first v0.5 increment, not a completed release;
-legacy managed execution is unchanged and live Codex dispatch remains unverified.
+the separate Docker mode retains its boundary. [Managed proposals](docs/AGENT_TASKS.md#governed-mcp-for-a-managed-proposal) now support explicit governed MCP; live model calls remain a separate validation step.

@@ -135,6 +135,15 @@
     },
     "completion_gate_approved": {
       "const": false
+    },
+    "mcp_audit": {
+      "type": "object", "additionalProperties": false,
+      "required": ["reference", "policy_sha256", "attempt_id"],
+      "properties": {
+        "reference": {"type": "string", "minLength": 1},
+        "policy_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "attempt_id": {"type": "string", "minLength": 1}
+      }
     }
   }
 }

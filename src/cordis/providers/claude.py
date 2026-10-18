@@ -1,4 +1,4 @@
-"""Claude print stream-json adapter with explicit read tools and no downstream MCP."""
+"""Claude print stream-json with read tools and an optional trusted task facade."""
 
 from __future__ import annotations
 
@@ -28,6 +28,10 @@ class ClaudeProvider:
         return executable_available(self.prefix)
 
     def command(self, request: AgentExecution) -> list[str]:
+        servers: dict[str, object] = {}
+        if request.task_mcp is not None:
+            executable, arguments = request.task_mcp.command()
+            servers["cordis_task"] = {"type": "stdio", "command": executable, "args": arguments}
         command = [
             *self.prefix,
             "--print",
@@ -42,8 +46,13 @@ class ClaudeProvider:
             "Read,Grep,Glob",
             "--strict-mcp-config",
             "--mcp-config",
-            '{"mcpServers":{}}',
+            canonical_json({"mcpServers": servers}).decode().strip(),
         ]
+        if request.task_mcp is not None:
+            command += [
+                "--allowedTools",
+                ",".join(f"mcp__cordis_task__{tool}" for tool in request.task_mcp.tools),
+            ]
         if request.model:
             command += ["--model", request.model]
         if request.max_budget_usd is not None:

@@ -135,18 +135,56 @@ Semgrep's old standalone MCP repository is archived. Current recipes use
 
 ## Managed provider boundary
 
-These client recipes do not add tools to Cordis-managed provider runs. The Codex
-adapter still ignores user configuration and disables project MCP entries; Claude
-still receives an empty strict MCP configuration and explicit read tools. The
-task-scoped broker, exact grants, Docker pilot and completion/review gates keep
-their existing boundaries. Generated external client configuration is not a task
+Native client recipes do not grant tools to Cordis-managed provider runs.
+Managed sessions suppress downstream MCP by default. An explicit frozen task
+policy can expose selected capabilities through the separate
+[managed facade](AGENT_TASKS.md#governed-mcp-for-a-managed-proposal). The Docker
+pilot and completion/review gates retain their existing boundaries. Generated external client configuration is not a task
 capability grant or an OS sandbox.
 
 Offline tests cover data/profile integrity, serialization, omitted unsupported
 transports, credential canaries, denied process/network calls and the unchanged
-managed-provider restrictions. Installed-package checks establish that recipes
+default managed-provider restrictions. Installed-package checks establish that recipes
 ship in the artifact. Running all 20 real external servers, services and accounts
 requires their actual prerequisites and separate operator setup.
 
 See the [executed validation record](VALIDATION_INTEGRATIONS_2026_10_18.md) and
 [prepared examples](../examples/integrations/README.md).
+
+
+## Serve one STDIO recipe for a governed gateway
+
+MCP One accepts Streamable HTTP. For a selected STDIO recipe, provision its stated
+prerequisites and set a private `CORDIS_INTEGRATION_TOKEN` of 32–256 printable
+characters in the operator environment. Launch exactly one service, choosing
+actual concrete names from that service's documentation/catalog:
+
+```bash
+cordis integrations doctor arxiv --project-dir /approved/project
+cordis integrations serve arxiv --project-dir /approved/project \
+  --allow-tool search_papers --port 8790
+cordis integrations export mcp-one arxiv \
+  --endpoint arxiv=http://127.0.0.1:8790/mcp
+```
+
+`serve` launches the reviewed pinned command. Its `uvx`/`npx` launcher may download
+packages; provisioning requires the operator's existing authority and network.
+Only platform variables and the selected recipe's service variables reach the
+STDIO child. The local adapter requires bearer authentication and exposes only
+explicit concrete tools, with bounds and schema/catalog drift checks. It does not
+route multiple services, retry effects or start all recipes. Its call limit is
+per process lifetime; restart deliberately after inspecting outcomes.
+
+The export returns a JSON envelope; extract `configuration` for MCP One. Entries
+are disabled, policy denies calls, and tool retries are disabled. Review and merge
+into the operator's gateway configuration, configure hub authentication, enable
+only the selected endpoint and grant exact gateway tools separately. No running
+MCP Stack configuration is rewritten. Native HTTP recipes need no STDIO adapter;
+OAuth services require an operator-provisioned authenticated HTTP path and are
+otherwise reported unsupported. `--adapter-token-env NAME` changes the credential
+reference for explicit endpoint overrides; it never prints a credential value.
+
+Finally bind the gateway's actual namespaced concrete tool to an abstract task
+capability in the managed policy. Gateway enrollment and plugin installation do
+not themselves authorize a task. The twenty recipes have configuration coverage;
+real service connectivity still depends on external accounts and local setup.

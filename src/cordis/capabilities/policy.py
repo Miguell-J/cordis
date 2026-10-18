@@ -29,9 +29,13 @@ class Policy:
 
     @classmethod
     def load(cls, path: Path) -> "Policy":
+        return cls.from_document(read_json(path))
+
+    @classmethod
+    def from_document(cls, document: object) -> "Policy":
+        """Validate immutable inline bindings without a mutable operator file path."""
         import hashlib
 
-        document = read_json(path)
         package = Path(__file__).resolve().parents[1]
         schema = package / "schemas/capability-policy.schema.json"
         if not schema.is_file():

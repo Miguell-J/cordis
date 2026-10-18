@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import json
 import os
+import re
 import shutil
 from pathlib import Path
 from typing import cast
@@ -160,11 +161,19 @@ class IntegrationPresets:
         names: list[str],
         project_dir: Path | None = None,
         activate: bool = False,
+        endpoints: list[str] | None = None,
+        adapter_token_env: str = "CORDIS_INTEGRATION_TOKEN",
     ) -> dict[str, object]:
-        if client not in {"codex", "claude", "cordis"} or (activate and client != "codex"):
+        if client not in {"codex", "claude", "cordis", "mcp-one"} or (
+            activate and client != "codex"
+        ):
             raise CoreError("INTEGRATION_CLIENT", "--activate is supported only for Codex exports")
         project = self._project(project_dir)
         selected = self.select(names)
+        if client == "mcp-one":
+            return self._mcp_one(selected, endpoints or [], adapter_token_env)
+        if endpoints or adapter_token_env != "CORDIS_INTEGRATION_TOKEN":
+            raise CoreError("INTEGRATION_CLIENT", "Adapter endpoints require an mcp-one export")
         native: dict[str, dict[str, object]] = {}
         unsupported: list[dict[str, str]] = []
         setup: dict[str, object] = {}
@@ -211,6 +220,75 @@ class IntegrationPresets:
             result["configuration"] = {"version": 1, "servers": native}
             result["activation"] = "disabled"
         return result
+
+    def _mcp_one(
+        self, selected: list[str], endpoints: list[str], adapter_token_env: str
+    ) -> dict[str, object]:
+        if not re.fullmatch(r"[A-Z][A-Z0-9_]*", adapter_token_env):
+            raise CoreError("INTEGRATION_AUTH", "Use an uppercase adapter token environment name")
+        overrides: dict[str, str] = {}
+        for assignment in endpoints:
+            name, separator, url = assignment.partition("=")
+            if not separator or name not in selected or name in overrides or not url:
+                raise CoreError(
+                    "INTEGRATION_ENDPOINT", "Use one --endpoint SELECTED_ID=URL per adapter"
+                )
+            check = Manifest()
+            check.document["servers"] = {name: {"url": url, "enabled": False}}
+            check._validate_urls()
+            overrides[name] = url
+        servers: list[dict[str, object]] = []
+        unsupported: list[dict[str, str]] = []
+        for name in selected:
+            preset = self.presets[name]
+            bearer: str | None
+            if name in overrides:
+                url = overrides[name]
+                bearer = adapter_token_env
+            elif preset["transport"] == "stdio":
+                unsupported.append(
+                    {
+                        "id": name,
+                        "reason": "MCP One supports Streamable HTTP only; start the selected "
+                        "STDIO adapter explicitly and supply --endpoint ID=URL",
+                    }
+                )
+                continue
+            elif preset.get("auth") == "oauth":
+                unsupported.append(
+                    {
+                        "id": name,
+                        "reason": "MCP One has no OAuth flow; configure an authenticated "
+                        "HTTP adapter separately and supply --endpoint ID=URL",
+                    }
+                )
+                continue
+            else:
+                url = str(preset["url"])
+                bearer = str(preset["bearer_env"]) if preset.get("bearer_env") else None
+            server: dict[str, object] = {
+                "id": name,
+                "namespace": name,
+                "enabled": False,
+                "transport": {"type": "streamable_http", "url": url},
+            }
+            if bearer:
+                server["auth"] = {"bearer_token_env": bearer}
+            servers.append(server)
+        return {
+            "client": "mcp-one",
+            "format": "json",
+            "configuration": {
+                "version": 1,
+                "policy": {"allow": [], "deny": ["*"]},
+                "defaults": {"retry": {"call_attempts": 1, "safe_tools": []}},
+                "servers": servers,
+            },
+            "activation": "disabled",
+            "external_setup": {name: self.presets[name]["setup"] for name in selected},
+            "unsupported": unsupported,
+            "execution_authorized": False,
+        }
 
     def _native(
         self, client: str, preset: dict[str, object], project: Path | None

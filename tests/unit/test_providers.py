@@ -171,6 +171,7 @@ def test_codex_does_not_inherit_mcp_side_effects(tmp_path: Path) -> None:
     config.write_text('[mcp_servers.mutable]\ncommand = "never-start-this"\n')
     command = CodexProvider().command(AgentExecution("inspect", tmp_path))
     assert "--ignore-user-config" in command
+    assert "features.plugins=false" in command
     assert "mcp_servers.mutable.enabled=false" in command
     assert "never-start-this" not in command
 

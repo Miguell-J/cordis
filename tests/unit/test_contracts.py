@@ -51,6 +51,7 @@ def test_all_canonical_schemas_are_loaded(validator: Contracts) -> None:
         "agent-task-spec",
         "agent-proposal",
         "capability-manifest",
+        "capability-policy",
         "profile-definition",
         "software-spec",
         "experiment-spec",

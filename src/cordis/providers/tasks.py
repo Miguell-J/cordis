@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import cast
 
 from cordis.application import Runtime, command
+from cordis.capabilities.policy import Policy
 from cordis.core.contracts import canonical_json
 from cordis.core.errors import CoreError
 from cordis.core.evidence import require_orchestrator
@@ -21,6 +22,25 @@ from cordis.providers.base import AgentExecution
 from cordis.providers.service import Providers
 
 DEFAULT_OUTPUT_BYTES = 256 * 1024
+
+
+def mcp_options(task: Task, options: dict[str, object]) -> tuple[Policy, list[str]] | None:
+    """An inline policy is frozen with the trusted job; selection never widens task grants."""
+    configured = options.get("mcp")
+    if configured is None:
+        return None
+    selection = cast(dict[str, object], configured)
+    policy = Policy.from_document(selection["policy"])
+    capabilities = cast(list[str], selection["capabilities"])
+    if (
+        not capabilities
+        or len(set(capabilities)) != len(capabilities)
+        or any(name.startswith("agent:") for name in capabilities)
+        or not set(capabilities) <= set(task["allowed_tools"])
+        or not set(capabilities) <= set(policy.bindings)
+    ):
+        raise CoreError("AGENT_MCP_DENIED", "MCP selection must be explicitly granted and bound")
+    return policy, capabilities
 
 
 def proposal_output(task: Task, options: dict[str, object]) -> str:
@@ -93,6 +113,7 @@ class AgentTasks:
             task_id = task["id"]
             options = options_by_task[task_id]
             proposal_output(task, options)
+            mcp_options(task, options)
             if run["task_status"][task_id] in {"pending", "ready"}:
                 provider = providers.select(
                     request_options(options, Path(managed["repository"]), "Validate proposal job"),
