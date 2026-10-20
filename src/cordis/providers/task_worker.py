@@ -198,6 +198,17 @@ async def collect(path: Path, digest: str, cwd: Path) -> dict[str, object]:
             }
         ).decode()
     )
+    if "delivery" in options:
+        prompt = (
+            "Propose a software patch as exactly one JSON object with schema_version '1' and "
+            "changes [{path, before_sha256, content}]. Read files to compute exact SHA-256 of "
+            "existing UTF-8 non-executable regular files; null before_sha256 means create, "
+            "null content means delete. Include complete replacement text. No Markdown or "
+            "additional fields. Do not edit files or execute proposed changes, tests, or gates. "
+            "The trusted coordinator applies only task-scoped changes and its frozen tests. "
+            "Do not patch the receipt output path. Task context:\n"
+            + canonical_json({"task": task, "receipt_output": output}).decode()
+        )
     request = replace(request_options(options, cwd, prompt), managed_lease_fd=lease)
     started = monotonic()
     selected_mcp = mcp_options(task, options)
@@ -285,6 +296,56 @@ async def collect(path: Path, digest: str, cwd: Path) -> dict[str, object]:
     }
     if audit_metadata is not None:
         proposal["mcp_audit"] = audit_metadata
+    if "delivery" in options:
+        from cordis.providers.delivery import (
+            apply_patch,
+            prepare_patch,
+            sha,
+            verify,
+            verify_changes,
+        )
+
+        delivery = cast(dict[str, object], options["delivery"])
+        patch, changes = prepare_patch(cwd, task, output, delivery, result.output)
+        apply_patch(cwd, patch)
+        checks = cast(list[dict[str, object]], delivery["verification"])
+        verification = await verify(cwd, checks)
+        verify_changes(cwd, changes)
+        current_job, current_context, _ = load_binding(path, digest, cwd)
+        if current_job != job or current_context != context:
+            raise CoreError("AGENT_TASK_STALE", "Attempt context changed during delivery")
+        receipt = {
+            "schema_version": "1",
+            "mode": "bounded-patch-delivery",
+            "binding": proposal["binding"],
+            "provider": result.provider,
+            "usage": dict(result.usage),
+            "cost_usd": result.cost_usd,
+            "elapsed_seconds": monotonic() - started,
+            "patch_sha256": sha(canonical_json(patch)),
+            "provider_output": result.output,
+            "verification_sha256": sha(canonical_json(checks)),
+            "changes": changes,
+            "verification": verification,
+            "validated": False,
+            "completion_gate_approved": False,
+        }
+        if audit_metadata is not None:
+            receipt["mcp_audit"] = audit_metadata
+        Contracts().validate("agent-delivery", receipt)
+        content = canonical_json(receipt)
+        if len(content) > 2 * 1024 * 1024:
+            raise CoreError("AGENT_OUTPUT_LIMIT", "Delivery receipt exceeds 2 MiB")
+        write_proposal(cwd, output, content)
+        return {
+            "run_id": context["run_id"],
+            "task_id": context["task_id"],
+            "attempt_id": context["attempt_id"],
+            "output": output,
+            "sha256": sha(content),
+            "status": "delivery-tested",
+            "completion_gate_approved": False,
+        }
     content = canonical_json(proposal)
     if len(content) > 2 * 1024 * 1024:
         raise CoreError("AGENT_OUTPUT_LIMIT", "Serialized proposal exceeds 2 MiB")
@@ -312,7 +373,10 @@ def main() -> int:
         return 0
     except (CoreError, OSError) as error:
         code = error.code if isinstance(error, CoreError) else "AGENT_TASK_IO"
-        print(canonical_json({"error": {"code": code}, "completion_gate_approved": False}).decode())
+        diagnostic: dict[str, object] = {"code": code}
+        if hasattr(error, "verification"):
+            diagnostic["verification"] = error.verification
+        print(canonical_json({"error": diagnostic, "completion_gate_approved": False}).decode())
         return 2
 
 

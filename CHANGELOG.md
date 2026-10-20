@@ -4,6 +4,15 @@ All notable architectural and contract changes should be recorded here.
 
 ## [0.5.0] - Unreleased — Cordis
 
+- Opt-in managed software delivery through bounded structured patches, operator
+  verification commands, attempt-bound receipts and independent ingestion checks.
+  Explicit source publication requires current reviews, expected branch/HEAD and
+  a durable recovery journal. Default read-only proposal behavior is preserved.
+- Read-only bounded Cordis metadata export and a shared dashboard snapshot schema
+  for the MCP Stack UI. Unknown usage remains null; artifact contents stay local.
+  See `docs/DELIVERY_AND_DASHBOARD.md` and ADR 0009.
+  Local acceptance evidence: `docs/VALIDATION_DELIVERY_DASHBOARD_2026_10_19.md`.
+
 - One-command local installer with Codex/Claude detection, a locked dedicated MCP
   runtime, native plugin registration and absolute launch/configuration paths.
 - Installer-owned marketplace, private configuration backups, repeat-run preservation,

@@ -1,5 +1,21 @@
 # Próximos passos para os três projetos
 
+## Situação atual — 2026-10-18
+
+Cordis reúne execução por tarefa, MCP governado opt-in, catálogo de integrações,
+plugins Codex/Claude e instalação automática. A entrega por patches estruturados,
+testes do operador e publicação explícita com gates está descrita em
+[DELIVERY_AND_DASHBOARD.md](DELIVERY_AND_DASHBOARD.md). O painel existente da
+MCP Stack mostra observações Cordis; o MCP One preserva seu papel de gateway.
+
+Próximos passos: aceitação com provedores reais e orçamento autorizado; benchmarks
+comparáveis de qualidade/custo/latência; endurecimento da fronteira do host e
+autenticação; distribuição/release com compatibilidade suportada. Esses pontos
+não são comprovados pelos exemplos controlados. Os itens abaixo preservam o
+planejamento histórico de 17 de outubro e não substituem o estado atual.
+
+## Planejamento histórico
+
 Atualização de 2026-10-17: o Cordis reúne as branches de avaliações offline,
 permissões por tarefa e aceite local da v0.4. A
 [validação da integração](VALIDATION_MERGE_2026_10_17.md) registra os checks atuais.

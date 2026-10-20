@@ -21,6 +21,9 @@ type JSONValue = None | bool | int | float | str | list[JSONValue] | dict[str, J
 CONTRACT_NAMES = (
     "agent-task-spec",
     "agent-proposal",
+    "agent-patch",
+    "agent-delivery",
+    "dashboard-snapshot",
     "capability-manifest",
     "capability-policy",
     "profile-definition",

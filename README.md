@@ -6,6 +6,10 @@
 
 Cordis 0.5 adds separate Codex/Claude read-only adapters, a verified offline capability catalog, declarative profiles and a small native MCP facade around the existing evidence-driven control kernel. Mandatory workflow gates and the v0.4 production domain profiles are preserved.
 
+[Software delivery and dashboard](docs/DELIVERY_AND_DASHBOARD.md) add opt-in
+structured patches, operator-defined tests, gated source publication and read-only
+Cordis observations in the MCP Stack dashboard.
+
 [Managed agent tasks](docs/AGENT_TASKS.md) connect read-only proposals to actual
 task attempts, artifacts and explicit recovery through `agents execute`.
 

@@ -14,7 +14,11 @@ uv run cordis --help
 uv run cordis schemas
 ```
 
-Do not overwrite another repository's `AGENTS.md` or `.codex/config.toml` when reusing role definitions. The future installer and provider adapters remain separate roadmap work.
+Do not overwrite another repository's `AGENTS.md` or `.codex/config.toml` when
+reusing role definitions. The [installer](INSTALLATION.md) handles supported
+client registration explicitly. [Delivery and dashboard](DELIVERY_AND_DASHBOARD.md)
+document optional patches, frozen tests, gated source publication and read-only
+observation export; the core commands below remain compatible.
 
 ## CLI contract
 

@@ -6,11 +6,14 @@ explicit enrollment and an opt-in task-scoped artifact worker. See
 [Cordis](CORDIS.md) and [capability boundaries](CAPABILITIES.md) for implemented scope. Historical milestone lists below are planning context,
 not claims that all v0.5 requirements are complete.
 
-[Managed read-only proposals](AGENT_TASKS.md) additionally connect providers to
-actual task attempts and recovery. General agent-driven repository editing and
-MCP dispatch remain separate follow-up work.
+[Managed proposals](AGENT_TASKS.md) connect providers to actual task attempts and
+recovery, with explicit governed MCP opt-in. [Software delivery and observation](DELIVERY_AND_DASHBOARD.md)
+add bounded code patches, frozen tests, explicit gated source publication and a
+read-only dashboard in MCP Stack. Native Codex/Claude plugins and the automatic
+installer are implemented increments; live acceptance and release criteria remain
+separate. The milestones below describe target scope, not current version numbers.
 
-This roadmap evolves Cordis from a documented multi-agent architecture into a reusable, observable, installable orchestration product. Codex is the first runtime; the stable core remains provider-agnostic so future adapters such as Claude can reuse it.
+This roadmap evolves Cordis from a documented multi-agent architecture into a reusable, observable, installable orchestration product. Codex and Claude use separate adapters over the same provider-neutral core.
 
 Each milestone has a concrete **Definition of Done**. Do not advance versions based only on feature count.
 
@@ -49,7 +52,7 @@ No production-grade runtime enforcement is required yet.
 
 ## v0.2 — Executable Orchestration Core
 
-Implementation: local executable core. See [validation and Definition of Done evidence](VALIDATION_V0_2.md). v0.3 implementation is described below; v0.4 implementation/validation status is recorded in [its evidence report](VALIDATION_V0_4.md); v0.5 and later remain planned.
+Implementation: local executable core. See [validation and Definition of Done evidence](VALIDATION_V0_2.md). v0.3 implementation is described below; v0.4 implementation/validation status is recorded in [its evidence report](VALIDATION_V0_4.md); v0.5 has implemented increments described above; later milestone acceptance remains separate.
 
 ### Goal
 Move orchestration semantics from convention toward machine-enforced execution.
@@ -80,7 +83,7 @@ Given a plan JSON document, the runtime can:
 
 ## v0.3 — Isolation, Parallelism, and Recovery
 
-Implementation scope: local trusted-command adapter, isolated Git worktrees, explicit integration, bounded retries, and resumable attempt records. See [ADR 0002](adr/0002-isolated-execution.md) and [Operations](OPERATIONS.md). [Validation and Definition of Done evidence](VALIDATION_V0_3.md) records the executed acceptance checks. v0.4 implementation/validation status is recorded in [its evidence report](VALIDATION_V0_4.md); v0.5 and later remain planned.
+Implementation scope: local trusted-command adapter, isolated Git worktrees, explicit integration, bounded retries, and resumable attempt records. See [ADR 0002](adr/0002-isolated-execution.md) and [Operations](OPERATIONS.md). [Validation and Definition of Done evidence](VALIDATION_V0_3.md) records the executed acceptance checks. v0.4 implementation/validation status is recorded in [its evidence report](VALIDATION_V0_4.md); v0.5 has implemented increments described above; later milestone acceptance remains separate.
 
 ### Goal
 Make concurrent multi-agent work safe enough for real repository and experiment work.
@@ -158,7 +161,8 @@ One non-trivial software project and one non-trivial human-specified computation
 Status: partially implemented. Cordis providers/catalog/native MCP and the optional
 [task-scoped capability pilot](CAPABILITIES.md) are integrated. The
 [incremental implementation plan](V0_5_PLAN.md) records the original design;
-general repository editing, managed leases and model-driven task execution remain pending.
+managed leases and task-bound execution are implemented. General host containment,
+authenticated multiuser policy and broad live acceptance remain pending.
 
 ### Goal
 Turn MCP/tool access into an explicit governed capability system, with MCP-One/MCP-Stack able to serve as a capability routing/infrastructure layer.
@@ -180,6 +184,11 @@ A run can demonstrate that agents receive only their declared capabilities, that
 ---
 
 ## v0.6 — Observability, Evaluation, and Cost Control
+
+Current increment: bounded metadata export and integrated read-only Stack dashboard,
+offline evaluation baseline and observed usage/cost when provided. Comparative
+live benchmarks, full tracing/replay and enforceable cross-provider budgets remain
+pending; this does not declare the milestone complete.
 
 ### Goal
 Make the orchestrator measurable instead of anecdotal.
@@ -246,6 +255,11 @@ A feature can move from issue/specification to reviewed PR using the orchestrato
 
 ## v0.8 — Packaging and Installation
 
+Current increment: [automatic local installer](INSTALLATION.md), locked dedicated
+runtime, native client detection/registration, backups and diagnostics. Tagged
+release lifecycle, platform coverage and complete milestone acceptance remain
+separate work.
+
 ### Goal
 Remove manual repository copying and make upgrades controlled.
 
@@ -266,6 +280,9 @@ A fresh machine can install a tagged release, initialize a repository, run diagn
 ---
 
 ## v0.9 — Codex Plugin Candidate
+
+Current increment: [shared native Codex/Claude plugin](PLUGINS.md) with supported
+client validation and installer. This does not declare a stable v1.0 release.
 
 ### Goal
 Package the mature orchestration primitives in the native Codex plugin distribution model available at that time.
@@ -315,7 +332,7 @@ A stable, documented, tested orchestration product suitable for professional sof
 
 Potential future work:
 
-- Claude/Claude Code adapter using the same core contracts;
+- additional Claude/Claude Code capabilities beyond the current read-only adapter;
 - other provider adapters;
 - distributed/remote agent execution;
 - budget-aware model routing;
@@ -327,7 +344,7 @@ Potential future work:
 - long-running project memory/state store;
 - multi-repository planning;
 - formal policy verification;
-- UI/dashboard for workflow graphs and interventions.
+- UI interventions beyond the implemented read-only workflow dashboard.
 
 These are intentionally deferred until the kernel is stable and measurable.
 
@@ -337,5 +354,6 @@ An optional task-scoped MCP facade and artifact-only Docker boundary now impleme
 one governed execution path; see [Capabilities](CAPABILITIES.md) and ADR 0005.
 Current gates/actor/revisions are checked per dispatch, direct concrete-name calls
 are denied, and worker outputs are evidence data. The legacy managed executor is
-unchanged. General repository work, managed leases, real Codex dispatch and full
-v0.5 acceptance remain future work; no version milestone is inferred from this pilot.
+unchanged by that pilot. Subsequent increments add managed leases, task-bound
+provider dispatch and bounded text-patch delivery. Full host containment and broad
+live acceptance remain future work; no version milestone is inferred from this pilot.

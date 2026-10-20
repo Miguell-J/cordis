@@ -318,4 +318,4 @@ def test_new_presets_do_not_broaden_managed_provider_mcp_commands(tmp_path, regi
     assert "--strict-mcp-config" in claude
     assert claude[claude.index("--mcp-config") + 1] == '{"mcpServers":{}}'
     assert claude[claude.index("--tools") + 1] == "Read,Grep,Glob"
-    assert len(Contracts().check_all()) == 16
+    assert len(Contracts().check_all()) == 19

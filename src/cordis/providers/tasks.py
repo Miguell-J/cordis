@@ -142,6 +142,14 @@ class AgentTasks:
         for task_id, path, content, digest, timeout in prepared:
             path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
             freeze_job(path, content)
+            verification = cast(
+                dict[str, object], options_by_task[task_id].get("delivery", {})
+            ).get("verification", [])
+            verification_seconds = sum(
+                cast(float, check["timeout_seconds"])
+                for check in cast(list[dict[str, object]], verification)
+            )
+            total_timeout = timeout + verification_seconds + 5
             commands[task_id] = CommandSpec(
                 argv=[
                     sys.executable,
@@ -151,7 +159,7 @@ class AgentTasks:
                     "--sha256",
                     digest,
                 ],
-                timeout_seconds=timeout + 5,
+                timeout_seconds=total_timeout,
             )
         return ExecutionSpec(schema_version="0.3", max_workers=1, commands=commands)
 

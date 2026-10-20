@@ -322,8 +322,12 @@ class Executor:
         successful = outcome.get("exit_code") == 0 and outcome.get("code") == "PROCESS_EXIT"
         commit = None
         changed: list[str] = []
+        delivery_receipt: dict[str, object] | None = None
         if successful:
             try:
+                from cordis.providers.delivery import validate_attempt_delivery
+
+                delivery_receipt = validate_attempt_delivery(run, attempt, outcome)
                 git = Worktrees(Path(state["repository"]), lease_fd=self._lease_fd)
                 task = next(t for t in run["plan"]["tasks"] if t["id"] == attempt["task_id"])
                 changed = git.changed(Path(attempt["workspace"]), attempt["base"])
@@ -356,6 +360,16 @@ class Executor:
                 folder="artifacts",
             )
             actor = current["task_actors"][attempt["task_id"]]
+            delivery_ref = (
+                self.store.put(
+                    current,
+                    canonical_json(delivery_receipt),
+                    kind="agent-delivery",
+                    folder="artifacts",
+                )
+                if successful and delivery_receipt is not None
+                else None
+            )
             result = AgentResult(
                 schema_version="0.1",
                 run_id=run_id,
@@ -375,6 +389,7 @@ class Executor:
                     "plan_revision": attempt["plan_revision"],
                     "work_revision": attempt["work_revision"],
                     "attempt_id": identifier,
+                    **({"delivery_ref": delivery_ref} if delivery_ref is not None else {}),
                 },
             )
             self.runtime._record_task(current, result, actor, "Ingest durable execution outcome")

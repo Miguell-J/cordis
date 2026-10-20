@@ -7,6 +7,12 @@ kernel remains provider-neutral; the v0.3 outer adapter executes explicit comman
 specifications in Git worktrees. Cordis 0.5 adds separate provider/capability/MCP
 adapters described in [ADR 0004](adr/0004-cordis-capability-adapters.md).
 
+Managed delivery applies bounded provider-proposed text patches, runs trusted
+verification commands and requires current independent gates before explicit
+source publication. A separate metadata exporter feeds the existing MCP Stack
+dashboard without exposing run artifacts or adding workflow mutation routes.
+See [ADR 0009](adr/0009-managed-delivery-and-observation.md).
+
 The system is designed for two primary domains:
 
 - large-scale software engineering;

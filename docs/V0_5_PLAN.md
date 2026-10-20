@@ -1,6 +1,11 @@
 # v0.5 implementation plan — MCP and capability governance
 
-Status: proposed, not implemented. The real v0.4 acceptance run and independent reviews completed locally on 2026-09-27; see [acceptance evidence](VALIDATION_V0_4.md). Version 0.4.0 remains the current implementation.
+Status: historical incremental design, partially implemented in Cordis 0.5.0
+(unreleased). Capability adapters, task-bound provider execution, managed MCP,
+plugins and installation have separate implementation/validation records. See
+[capabilities](CAPABILITIES.md), [agent tasks](AGENT_TASKS.md) and
+[delivery/dashboard](DELIVERY_AND_DASHBOARD.md) for current boundaries. Full host
+containment and authenticated multiuser authority are not implemented.
 
 ## Existing foundation
 

@@ -171,6 +171,23 @@ def build_parser() -> ArgumentParser:
             operation.add_argument("--change", required=True)
         if name == "classify":
             operation.add_argument("category", metavar="CATEGORY")
+    dashboard = commands.add_parser("dashboard", help="Export read-only orchestration metadata")
+    dashboard_commands = dashboard.add_subparsers(dest="dashboard_command", required=True)
+    export = dashboard_commands.add_parser("export")
+    export.add_argument("--output-dir", type=Path, required=True)
+    export.add_argument("--run", dest="run_ids", action="append")
+    export.add_argument("--limit", type=int, default=20)
+    export.add_argument("--watch", action="store_true")
+    export.add_argument("--interval", type=float, default=2)
+    delivery = commands.add_parser("delivery", help="Publish an independently reviewed integration")
+    delivery_commands = delivery.add_subparsers(dest="delivery_command", required=True)
+    publish = delivery_commands.add_parser("publish")
+    publish.add_argument("run_id", metavar="RUN")
+    publish.add_argument("--repository", type=Path, required=True)
+    publish.add_argument("--expected-head", required=True)
+    publish.add_argument("--expected-branch", required=True)
+    publish.add_argument("--recover", action="store_true")
+    _actor_options(publish, role="orchestrator")
     from cordis.extensions import register
 
     register(parser, commands, profile_commands)
@@ -300,6 +317,23 @@ def _mutate(runtime: Runtime, args: argparse.Namespace) -> dict[str, object]:
 
 
 def _dispatch(args: argparse.Namespace) -> tuple[dict[str, object], int]:
+    if args.command == "dashboard":
+        from cordis.observability.commands import export_command
+
+        return export_command(args), 0
+    if args.command == "delivery":
+        from cordis.application import Runtime
+        from cordis.providers.publication import Delivery
+
+        return Delivery(Runtime(RunStore(args.runs_dir))).publish(
+            args.run_id,
+            args.repository,
+            args.expected_head,
+            _actor(args),
+            args.reason,
+            expected_branch=args.expected_branch,
+            recover=args.recover,
+        ), 0
     from cordis.extensions import dispatch
 
     extended = dispatch(args)

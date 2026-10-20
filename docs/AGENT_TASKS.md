@@ -1,5 +1,8 @@
 # Managed read-only agent proposals
 
+For opt-in structured code patches, frozen verification commands and explicit
+gated source publication, see [Delivery and dashboard](DELIVERY_AND_DASHBOARD.md).
+
 `agents execute` connects Codex/Claude reasoning to actual managed task attempts.
 Use it for read-only analysis and implementation proposals with independent content
 validation. A task succeeds when its proposal file is collected and committed;
@@ -98,7 +101,9 @@ Proposal text is an explicit artifact and may contain business data. Routine com
 output carries only bounded status metadata, never the whole prompt or model text.
 
 After successful tasks, use normal integration and independent validation/audit
-reports. This command does not apply suggested patches or execute suggested tests.
+reports. Default proposal mode does not apply suggested patches or execute
+suggested tests. The explicit [delivery mode](DELIVERY_AND_DASHBOARD.md) applies
+bounded patches and runs operator-defined verification in the managed worktree.
 The controlled [example](../examples/agents/README.md) demonstrates the mechanics
 without claiming that its reviewer fixture labels are independent reviewers.
 
@@ -126,7 +131,7 @@ detach, and trusted host execution is not credential or network isolation. The
 separate Docker capability pilot retains its own stronger artifacts-only boundary.
 
 See [ADR 0007](adr/0007-managed-agent-proposals.md) for compatibility and process
-limits. This adapter does not establish live repository editing, portable managed
+limits. Default proposal mode does not establish live repository editing, portable managed
 execution or a completed v0.5 milestone. Governed MCP is an explicit opt-in below.
 
 [Validation evidence](VALIDATION_AGENT_TASKS.md) records the executed acceptance.
